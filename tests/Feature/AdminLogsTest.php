@@ -143,6 +143,10 @@ test('only admins can access failed IndexNow job details', function () {
     $this->actingAs($user)
         ->postJson(route('admin.logs.indexnow-failures.clear'))
         ->assertForbidden();
+
+    $this->actingAs($user)
+        ->postJson(route('admin.logs.clear'), ['period' => 'day'])
+        ->assertForbidden();
 });
 
 test('admin can load the latest bounded IndexNow failure details without job payloads', function () {
@@ -274,6 +278,52 @@ test('admin can clear IndexNow failed jobs without deleting other failed jobs', 
     $this->assertDatabaseMissing('failed_jobs', ['uuid' => $indexNowUuid]);
     $this->assertDatabaseHas('failed_jobs', ['uuid' => $otherUuid]);
     $this->assertDatabaseHas('failed_jobs', ['uuid' => $lookalikeUuid]);
+});
+
+test('admin can clear only IndexNow submissions older than the selected retention period', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+    $this->travelTo('2026-01-15 12:00:00');
+
+    $oldSubmission = IndexNowSubmission::create([
+        'url' => 'https://example.test/older-than-a-week',
+        'succeeded' => true,
+        'submitted_at' => '2026-01-08 11:59:59',
+    ]);
+    $boundarySubmission = IndexNowSubmission::create([
+        'url' => 'https://example.test/exactly-a-week-old',
+        'succeeded' => true,
+        'submitted_at' => '2026-01-08 12:00:00',
+    ]);
+    $recentSubmission = IndexNowSubmission::create([
+        'url' => 'https://example.test/newer-than-a-week',
+        'succeeded' => true,
+        'submitted_at' => '2026-01-08 12:00:01',
+    ]);
+
+    $this->actingAs($admin)
+        ->postJson(route('admin.logs.clear'), ['period' => 'week'])
+        ->assertOk()
+        ->assertJson(['cleared' => 1]);
+
+    $this->assertDatabaseMissing('index_now_submissions', ['id' => $oldSubmission->id]);
+    $this->assertDatabaseHas('index_now_submissions', ['id' => $boundarySubmission->id]);
+    $this->assertDatabaseHas('index_now_submissions', ['id' => $recentSubmission->id]);
+});
+
+test('admin cannot clear IndexNow submissions with an unsupported retention period', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+    $submission = IndexNowSubmission::create([
+        'url' => 'https://example.test/retained',
+        'succeeded' => true,
+        'submitted_at' => now()->subYear(),
+    ]);
+
+    $this->actingAs($admin)
+        ->postJson(route('admin.logs.clear'), ['period' => 'forever'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('period');
+
+    $this->assertDatabaseHas('index_now_submissions', ['id' => $submission->id]);
 });
 
 test('history retains model identifiers when related records no longer exist', function () {

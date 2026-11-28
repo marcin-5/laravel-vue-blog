@@ -1,9 +1,12 @@
 <script lang="ts" setup>
 import AppLayout from '@/layouts/AppLayout.vue';
 import IndexNowFailures from '@/components/admin/IndexNowFailures.vue';
+import { Button } from '@/components/ui/button';
 import type { BreadcrumbItem } from '@/types';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, useHttp } from '@inertiajs/vue3';
+import { LoaderCircle } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
+import { computed, shallowRef } from 'vue';
 
 interface Submission {
     id: number;
@@ -32,6 +35,13 @@ interface LogType {
     label: string;
 }
 
+interface ClearSubmissionsResponse {
+    cleared: number;
+}
+
+const retentionPeriods = ['day', 'week', 'month', 'three_months', 'year'] as const;
+type RetentionPeriod = (typeof retentionPeriods)[number];
+
 const props = defineProps<{
     logs: PaginatedSubmissions;
     type: string;
@@ -43,9 +53,34 @@ const props = defineProps<{
 
 const { t } = useI18n();
 const breadcrumbs: BreadcrumbItem[] = [{ title: t('admin.logs.title'), href: route('admin.logs.index') }];
+const http = useHttp({ period: 'month' as RetentionPeriod });
+const periodLabel = computed(() => t(`admin.logs.retention_periods.${http.period}`));
+const isClearing = shallowRef(false);
+const clearFailed = shallowRef(false);
+const clearedSubmissionCount = shallowRef<number | null>(null);
 
 function updateFilters(filters: Record<string, string | number>): void {
     router.get(route('admin.logs.index'), filters, { preserveState: true, preserveScroll: true, replace: true });
+}
+
+async function clearOldSubmissions(): Promise<void> {
+    if (isClearing.value || !window.confirm(t('admin.logs.clear_confirm', { period: periodLabel.value }))) {
+        return;
+    }
+
+    isClearing.value = true;
+    clearFailed.value = false;
+    clearedSubmissionCount.value = null;
+
+    try {
+        const response = (await http.post(route('admin.logs.clear'))) as unknown as ClearSubmissionsResponse;
+        clearedSubmissionCount.value = response.cleared;
+        router.reload();
+    } catch {
+        clearFailed.value = true;
+    } finally {
+        isClearing.value = false;
+    }
 }
 </script>
 
@@ -77,6 +112,34 @@ function updateFilters(filters: Record<string, string | number>): void {
                     </select>
                 </label>
             </div>
+
+            <section class="flex flex-wrap items-end gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
+                <div class="mr-auto min-w-48">
+                    <h2 class="text-sm font-semibold">{{ t('admin.logs.clear_title') }}</h2>
+                    <p class="text-sm text-muted-foreground">{{ t('admin.logs.clear_description') }}</p>
+                </div>
+                <label class="flex flex-col gap-2 text-sm font-medium">
+                    {{ t('admin.logs.retention_period') }}
+                    <select
+                        v-model="http.period"
+                        :disabled="isClearing"
+                        class="rounded-md border bg-background px-3 py-2"
+                        data-testid="logs-retention-period"
+                    >
+                        <option v-for="period in retentionPeriods" :key="period" :value="period">
+                            {{ t(`admin.logs.retention_periods.${period}`) }}
+                        </option>
+                    </select>
+                </label>
+                <Button :disabled="isClearing" data-testid="logs-clear-submissions" type="button" variant="destructive" @click="clearOldSubmissions">
+                    <LoaderCircle v-if="isClearing" aria-hidden="true" class="size-4 animate-spin" />
+                    {{ isClearing ? t('admin.logs.clearing') : t('admin.logs.clear_button') }}
+                </Button>
+                <p v-if="clearFailed" class="w-full text-sm text-red-700 dark:text-red-300" role="alert">{{ t('admin.logs.clear_failed') }}</p>
+                <p v-else-if="clearedSubmissionCount !== null" class="w-full text-sm text-muted-foreground" role="status">
+                    {{ t('admin.logs.clear_success', { count: clearedSubmissionCount, period: periodLabel }) }}
+                </p>
+            </section>
 
             <IndexNowFailures :failure-count="props.indexNowFailureCount" />
 

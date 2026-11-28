@@ -17,6 +17,8 @@ class LogsController extends Controller
 {
     private const array PER_PAGE_OPTIONS = [10, 25, 50, 100];
 
+    private const array SUBMISSION_RETENTION_PERIODS = ['day', 'week', 'month', 'three_months', 'year'];
+
     private const int INDEX_NOW_FAILURES_LIMIT = 10;
 
     public function index(Request $request): Response
@@ -59,6 +61,28 @@ class LogsController extends Controller
             ->get();
 
         return response()->json(['failures' => $failures]);
+    }
+
+    public function clearOldSubmissions(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'period' => ['required', 'string', Rule::in(self::SUBMISSION_RETENTION_PERIODS)],
+        ]);
+
+        $now = now();
+        $cutoff = match ($validated['period']) {
+            'day' => $now->copy()->subDay(),
+            'week' => $now->copy()->subWeek(),
+            'month' => $now->copy()->subMonth(),
+            'three_months' => $now->copy()->subMonths(3),
+            'year' => $now->copy()->subYear(),
+        };
+
+        $cleared = IndexNowSubmission::query()
+            ->where('submitted_at', '<', $cutoff)
+            ->delete();
+
+        return response()->json(['cleared' => $cleared]);
     }
 
     public function clearIndexNowFailures(): JsonResponse

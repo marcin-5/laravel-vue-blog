@@ -10,6 +10,9 @@ Route::prefix('admin')
         Route::get('logs', [LogsController::class, 'index'])
             ->name('logs.index');
 
+        Route::post('logs/clear', [LogsController::class, 'clearOldSubmissions'])
+            ->name('logs.clear');
+
         Route::get('logs/indexnow-failures', [LogsController::class, 'indexNowFailures'])
             ->name('logs.indexnow-failures');
 
