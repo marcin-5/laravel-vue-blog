@@ -22,10 +22,13 @@ const fontStyle = computed(() => ({
 </script>
 
 <template>
-    <div v-if="isAppPage" class="app-font-scope" :style="fontStyle">
+    <div class="app-font-scope" :style="isAppPage ? fontStyle : undefined">
         <slot />
     </div>
-    <template v-else>
-        <slot />
-    </template>
 </template>
+
+<style scoped>
+.app-font-scope {
+    display: contents;
+}
+</style>

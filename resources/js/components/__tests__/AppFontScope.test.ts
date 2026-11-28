@@ -40,11 +40,26 @@ describe('AppFontScope.vue', () => {
         mocks.reactivePage.props.auth.user = null;
     });
 
-    it('does not wrap public pages in an account font scope', () => {
+    it('keeps the wrapper and slotted content mounted across public and app pages', async () => {
         const wrapper = mountFontScope();
+        const fontScopeElement = wrapper.get('.app-font-scope').element;
+        const pageContentElement = wrapper.get('[data-test="page-content"]').element;
 
-        expect(wrapper.find('.app-font-scope').exists()).toBe(false);
-        expect(wrapper.find('[data-test="page-content"]').element.parentElement?.className).not.toBe('app-font-scope');
+        expect((fontScopeElement as HTMLElement).style.cssText).toBe('');
+        expect(pageContentElement.parentElement).toBe(fontScopeElement);
+
+        mocks.reactivePage.component = 'app/settings/Appearance';
+        await nextTick();
+
+        expect(wrapper.get('.app-font-scope').element).toBe(fontScopeElement);
+        expect(wrapper.get('[data-test="page-content"]').element).toBe(pageContentElement);
+
+        mocks.reactivePage.component = 'public/Blog';
+        await nextTick();
+
+        expect(wrapper.get('.app-font-scope').element).toBe(fontScopeElement);
+        expect(wrapper.get('[data-test="page-content"]').element).toBe(pageContentElement);
+        expect((fontScopeElement as HTMLElement).style.cssText).toBe('');
     });
 
     it('applies saved preferences only to private app pages', async () => {
@@ -68,7 +83,14 @@ describe('AppFontScope.vue', () => {
         mocks.reactivePage.component = 'public/Blog';
         await nextTick();
 
-        expect(wrapper.find('.app-font-scope').exists()).toBe(false);
+        expect(wrapper.get('.app-font-scope').element).toBe(fontScopeElement);
+        expect(fontScopeElement.style.getPropertyValue('--font-nav')).toBe('');
+
+        mocks.reactivePage.component = 'app/settings/Appearance';
+        await nextTick();
+
+        expect(wrapper.get('.app-font-scope').element).toBe(fontScopeElement);
+        expect(fontScopeElement.style.getPropertyValue('--font-nav')).toBe('var(--font-inter)');
     });
 
     it('uses the css font defaults when account preferences are unset', () => {
@@ -110,6 +132,7 @@ describe('AppFontScope.vue', () => {
         );
 
         expect(markup).toContain('Private page');
-        expect(markup).not.toContain('app-font-scope');
+        expect(markup).toContain('class="app-font-scope"');
+        expect(markup).not.toContain('--font-nav:');
     });
 });
