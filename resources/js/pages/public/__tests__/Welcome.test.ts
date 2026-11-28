@@ -77,6 +77,7 @@ describe('Welcome.vue', () => {
 
     it('forwards page data and renders the non-empty blog state', () => {
         const wrapper = mount(Welcome, {
+            global: { mocks: { route: (name: string) => `/${name}` } },
             props: { blogs, categories, selectedCategoryIds: [2], displayedSlogan: 'A stable slogan' },
         });
         const filter = wrapper.findComponent({ name: 'CategoriesFilter' });
@@ -93,6 +94,7 @@ describe('Welcome.vue', () => {
 
     it('does not render a slogan when it is not provided', () => {
         const wrapper = mount(Welcome, {
+            global: { mocks: { route: (name: string) => `/${name}` } },
             props: { blogs, categories },
         });
 
@@ -101,6 +103,7 @@ describe('Welcome.vue', () => {
 
     it('uses the empty state when no blogs are provided', () => {
         const wrapper = mount(Welcome, {
+            global: { mocks: { route: (name: string) => `/${name}` } },
             props: { blogs: [], categories },
         });
 
@@ -111,6 +114,7 @@ describe('Welcome.vue', () => {
 
     it('wires filter events to the composable actions', async () => {
         const wrapper = mount(Welcome, {
+            global: { mocks: { route: (name: string) => `/${name}` } },
             props: { blogs, categories, selectedCategoryIds: [2] },
         });
         const filter = wrapper.findComponent({ name: 'CategoriesFilter' });

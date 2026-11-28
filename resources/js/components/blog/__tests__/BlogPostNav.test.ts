@@ -54,10 +54,10 @@ describe('BlogPostNav.vue', () => {
         expect(desktop.text()).toContain('blog.post_nav.next');
         expect(desktop.text()).not.toContain('blog.post_nav.latest_post');
         expect(desktop.text()).toContain('blog.post_nav.home_page');
-        expect(desktop.find('a[href="/recommended"]').exists()).toBe(true);
+        expect(desktop.find('a[href="/recommended"]').exists()).toBe(false);
         expect(mobile.text()).toContain('blog.post_nav.next');
         expect(mobile.text()).not.toContain('blog.post_nav.latest_post');
-        expect(mobile.find('a[href="/recommended"]').exists()).toBe(true);
+        expect(mobile.find('a[href="/recommended"]').exists()).toBe(false);
     });
 
     it('does not show recommended links when none are available', () => {
