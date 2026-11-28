@@ -44,6 +44,8 @@ class User extends Authenticatable
         'role',
         'blog_quota',
         'locale',
+        'font_nav',
+        'font_body',
     ];
 
     // Ensure default role/blog_quota on create and adjust blog_quota when role changes

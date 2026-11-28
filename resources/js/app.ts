@@ -20,6 +20,7 @@ import '@fontsource/cinzel-decorative/900.css';
 import '@fontsource/cinzel/700.css';
 import '../css/app.css';
 
+import AppFontScope from '@/components/AppFontScope.vue';
 import { initializeVisitorId } from '@/composables/useVisitorId';
 import { createInertiaApp, router } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
@@ -58,7 +59,7 @@ createInertiaApp({
         const vueApp = createApp({
             render: () =>
                 h(Suspense, null, {
-                    default: () => h(App, props),
+                    default: () => h(AppFontScope, null, { default: () => h(App, props) }),
                     // Minimal fallback to satisfy Suspense during async setup
                     fallback: () => h('div', { class: 'inertia-suspense-fallback' }, 'Loading...'),
                 }),

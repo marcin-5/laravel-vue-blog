@@ -274,6 +274,8 @@
         "dark": "Dark",
         "system": "System",
         "language": "Language",
+        "navigation_font": "Navigation font",
+        "body_font": "Body font",
         "en": "English",
         "pl": "Polish"
     },

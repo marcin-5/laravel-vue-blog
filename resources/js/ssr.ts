@@ -8,6 +8,7 @@ import type { App, DefineComponent } from 'vue';
 import { createSSRApp, h, Suspense } from 'vue';
 import { createI18n } from 'vue-i18n';
 import { route as ziggyRoute, ZiggyVue } from 'ziggy-js';
+import AppFontScope from './components/AppFontScope.vue';
 import type { AppPageProps } from './types';
 
 // Constants for default values to avoid magic strings and duplication
@@ -213,7 +214,7 @@ export default function render(page: Page) {
             const app = createSSRApp({
                 render: () =>
                     h(Suspense, null, {
-                        default: () => h(App, props),
+                        default: () => h(AppFontScope, null, { default: () => h(App, props) }),
                     }),
             });
             const pageProps = page.props as unknown as AppPageProps;

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\AppearanceController;
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -18,7 +19,9 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:6,1')
         ->name('password.update');
 
-    Route::get('settings/appearance', function () {
+    Route::get('settings/appearance', static function () {
         return Inertia::render('app/settings/Appearance');
     })->name('appearance');
+
+    Route::patch('settings/appearance', [AppearanceController::class, 'update'])->name('appearance.update');
 });

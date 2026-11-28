@@ -275,6 +275,8 @@
         "dark": "Ciemny",
         "system": "Systemowy",
         "language": "Język",
+        "navigation_font": "Czcionka nawigacji",
+        "body_font": "Czcionka treści",
         "en": "Angielski",
         "pl": "Polski"
     },

@@ -108,11 +108,11 @@ const footerNavItems = computed<NavItem[]>(() => [
             </SidebarMenu>
         </SidebarHeader>
 
-        <SidebarContent>
+        <SidebarContent class="font-nav">
             <NavMain :items="mainNavItems" />
         </SidebarContent>
 
-        <SidebarFooter>
+        <SidebarFooter class="font-nav">
             <NavFooter :items="footerNavItems" />
             <NavUser />
         </SidebarFooter>

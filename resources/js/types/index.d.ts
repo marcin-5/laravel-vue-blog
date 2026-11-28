@@ -76,6 +76,8 @@ export interface User {
     avatar?: string;
     role: string;
     blog_quota?: number | null;
+    font_nav: string | null;
+    font_body: string | null;
     can_create_blog?: boolean;
     can?: Record<string, boolean>;
     email_verified_at: string | null;
