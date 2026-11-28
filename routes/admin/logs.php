@@ -13,6 +13,9 @@ Route::prefix('admin')
         Route::get('logs/indexnow-failures', [LogsController::class, 'indexNowFailures'])
             ->name('logs.indexnow-failures');
 
+        Route::post('logs/indexnow-failures/clear', [LogsController::class, 'clearIndexNowFailures'])
+            ->name('logs.indexnow-failures.clear');
+
         Route::post('logs/indexnow-failures/{uuid}/retry', [LogsController::class, 'retryIndexNowFailure'])
             ->name('logs.indexnow-failures.retry');
     });

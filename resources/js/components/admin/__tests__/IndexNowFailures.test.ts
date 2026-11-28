@@ -16,7 +16,7 @@ vi.mock('@inertiajs/vue3', () => ({
 
 vi.mock('vue-i18n', () => ({
     useI18n: () => ({
-        t: (key: string, values?: Record<string, unknown>) => (values ? `${key}:${values.count}` : key),
+        t: (key: string, values?: Record<string, unknown>) => (values ? `${key}:${values.count ?? values.cleared}` : key),
     }),
 }));
 
@@ -34,6 +34,10 @@ describe('IndexNowFailures.vue', () => {
         vi.stubGlobal('route', (name: string, parameters?: { uuid: string }) => {
             if (name === 'admin.logs.indexnow-failures.retry') {
                 return `/admin/logs/indexnow-failures/${parameters?.uuid}/retry`;
+            }
+
+            if (name === 'admin.logs.indexnow-failures.clear') {
+                return '/admin/logs/indexnow-failures/clear';
             }
 
             return '/admin/logs/indexnow-failures';
@@ -112,6 +116,48 @@ describe('IndexNowFailures.vue', () => {
 
         expect(wrapper.text()).toContain('admin.logs.indexnow_retry_failed');
         expect(wrapper.text()).toContain(failure.exception);
+    });
+
+    it('clears only IndexNow failure logs after confirmation', async () => {
+        const confirm = vi.fn(() => true);
+        vi.stubGlobal('confirm', confirm);
+        mocks.post.mockResolvedValue({ cleared: 1 });
+
+        const wrapper = mount(IndexNowFailures, { props: { failureCount: 1 } });
+        await wrapper.get('[data-testid="indexnow-clear-failures"]').trigger('click');
+        await flushPromises();
+
+        expect(confirm).toHaveBeenCalledWith('admin.logs.indexnow_clear_confirm');
+        expect(mocks.post).toHaveBeenCalledWith('/admin/logs/indexnow-failures/clear');
+        expect(wrapper.text()).toContain('admin.logs.indexnow_cleared:1');
+    });
+
+    it('does not clear IndexNow failure logs when the administrator cancels confirmation', async () => {
+        vi.stubGlobal(
+            'confirm',
+            vi.fn(() => false),
+        );
+
+        const wrapper = mount(IndexNowFailures, { props: { failureCount: 1 } });
+        await wrapper.get('[data-testid="indexnow-clear-failures"]').trigger('click');
+
+        expect(mocks.post).not.toHaveBeenCalled();
+        expect(wrapper.find('[data-testid="indexnow-failure-signal"]').exists()).toBe(true);
+    });
+
+    it('keeps the failure signal visible when clearing failed jobs is unsuccessful', async () => {
+        vi.stubGlobal(
+            'confirm',
+            vi.fn(() => true),
+        );
+        mocks.post.mockRejectedValue(new Error('Clear failed'));
+
+        const wrapper = mount(IndexNowFailures, { props: { failureCount: 1 } });
+        await wrapper.get('[data-testid="indexnow-clear-failures"]').trigger('click');
+        await flushPromises();
+
+        expect(wrapper.text()).toContain('admin.logs.indexnow_clear_failed');
+        expect(wrapper.find('[data-testid="indexnow-failure-signal"]').exists()).toBe(true);
     });
 
     it('copies the stack trace and constrains its display height', async () => {

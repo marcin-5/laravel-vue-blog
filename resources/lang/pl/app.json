@@ -113,6 +113,11 @@
             "indexnow_retry": "Ponów",
             "indexnow_retrying": "Ponawianie...",
             "indexnow_retry_failed": "Nie udało się ponowić tego zadania.",
+            "indexnow_clear": "Wyczyść błędy IndexNow",
+            "indexnow_clearing": "Czyszczenie...",
+            "indexnow_clear_confirm": "Wyczyścić wszystkie błędne zadania IndexNow? Tej operacji nie można cofnąć.",
+            "indexnow_clear_failed": "Nie udało się wyczyścić błędów IndexNow.",
+            "indexnow_cleared": "Wyczyszczono błędne zadania IndexNow: {count}.",
             "indexnow_copy": "Kopiuj do schowka",
             "indexnow_copied": "Skopiowano",
             "indexnow_copy_failed": "Nie udało się skopiować stack trace."

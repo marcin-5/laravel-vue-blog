@@ -112,6 +112,11 @@
             "indexnow_retry": "Retry",
             "indexnow_retrying": "Retrying...",
             "indexnow_retry_failed": "Could not retry this failed job.",
+            "indexnow_clear": "Clear IndexNow failures",
+            "indexnow_clearing": "Clearing...",
+            "indexnow_clear_confirm": "Clear all failed IndexNow job records? This cannot be undone.",
+            "indexnow_clear_failed": "Could not clear failed IndexNow jobs.",
+            "indexnow_cleared": "Cleared {count} failed IndexNow job(s).",
             "indexnow_copy": "Copy to clipboard",
             "indexnow_copied": "Copied",
             "indexnow_copy_failed": "Could not copy the stack trace."

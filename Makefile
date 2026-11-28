@@ -160,7 +160,8 @@ QUEUE_PAUSE_STATE_FILE ?= /tmp/laravel-blog-$(DOCKER_PROJECT_NAME_PROD)-queues-p
         prod-rebuild-pg-redis-preflight prod-backup-pg-redis \
         prod-db-dump \
         prod-prune prod-versions prod-check-assets prod-logs-queue prod-logs-app \
-        prod-health-runtime prod-health-queue prod-queue-diag prod-queue-pause-all \
+        prod-health-runtime prod-health-queue prod-queue-diag \
+        prod-queue-failed prod-queue-clear-failed prod-queue-pause-all \
         prod-queue-continue-all prod-indexnow prod-indexnow-retry prod-indexnow-history prod-indexnow-logs prod-diagnose prod-post-urls
 
 prod-up: ## Start production services
@@ -199,6 +200,16 @@ prod-indexnow-logs: ## 📜 Show recent IndexNow API response logs from producti
 
 prod-indexnow-history: ## 📜 Show recent IndexNow submission history (LIMIT=25)
 	$(DOCKER_COMPOSE_PROD) exec -T app php artisan blog:indexnow --history --limit=$(or $(LIMIT),25)
+
+prod-queue-failed: ## 📋 List failed production queue jobs
+	$(DOCKER_COMPOSE_PROD) exec -T app php artisan queue:failed
+
+prod-queue-clear-failed: ## 🧹 Clear all failed production jobs (CONFIRM=1 required)
+	@if [ "$(CONFIRM)" != "1" ]; then \
+		echo "❌ This clears failed jobs for all job types. Re-run with CONFIRM=1." >&2; exit 1; \
+	fi
+	$(DOCKER_COMPOSE_PROD) exec -T app php artisan queue:flush
+	@echo "✅ All failed production jobs cleared."
 
 prod-post-urls: ## List public post URLs for a production blog subdomain (HOST=blog.example.com)
 	@if [ -z "$(HOST)" ]; then \

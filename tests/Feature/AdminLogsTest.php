@@ -139,6 +139,10 @@ test('only admins can access failed IndexNow job details', function () {
     $this->actingAs($user)
         ->postJson(route('admin.logs.indexnow-failures.retry', (string) Str::uuid()))
         ->assertForbidden();
+
+    $this->actingAs($user)
+        ->postJson(route('admin.logs.indexnow-failures.clear'))
+        ->assertForbidden();
 });
 
 test('admin can load the latest bounded IndexNow failure details without job payloads', function () {
@@ -224,6 +228,52 @@ test('admin can retry one failed IndexNow job by UUID', function () {
         ->assertJson(['retried' => true]);
 
     $this->assertDatabaseMissing('failed_jobs', ['uuid' => $uuid]);
+});
+
+test('admin can clear IndexNow failed jobs without deleting other failed jobs', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+    $indexNowUuid = (string) Str::uuid();
+    $otherUuid = (string) Str::uuid();
+    $lookalikeUuid = (string) Str::uuid();
+    $lookalikePayload = json_decode(indexNowFailedJobPayload(IndexNowSubmitJob::class), true, flags: JSON_THROW_ON_ERROR);
+    $lookalikePayload['displayName'] = 'App\\Jobs\\OtherJob';
+    $lookalikePayload['data']['commandName'] = 'App\\Jobs\\OtherJob';
+
+    DB::table('failed_jobs')->insert([
+        [
+            'uuid' => $indexNowUuid,
+            'connection' => 'redis',
+            'queue' => 'default',
+            'payload' => indexNowFailedJobPayload(IndexNowSubmitJob::class),
+            'exception' => 'IndexNow failure',
+            'failed_at' => now(),
+        ],
+        [
+            'uuid' => $otherUuid,
+            'connection' => 'redis',
+            'queue' => 'default',
+            'payload' => indexNowFailedJobPayload('App\\Jobs\\OtherJob'),
+            'exception' => 'Other job failure',
+            'failed_at' => now(),
+        ],
+        [
+            'uuid' => $lookalikeUuid,
+            'connection' => 'redis',
+            'queue' => 'default',
+            'payload' => json_encode($lookalikePayload, JSON_THROW_ON_ERROR),
+            'exception' => 'Lookalike job failure',
+            'failed_at' => now(),
+        ],
+    ]);
+
+    $this->actingAs($admin)
+        ->postJson(route('admin.logs.indexnow-failures.clear'))
+        ->assertOk()
+        ->assertJson(['cleared' => 1]);
+
+    $this->assertDatabaseMissing('failed_jobs', ['uuid' => $indexNowUuid]);
+    $this->assertDatabaseHas('failed_jobs', ['uuid' => $otherUuid]);
+    $this->assertDatabaseHas('failed_jobs', ['uuid' => $lookalikeUuid]);
 });
 
 test('history retains model identifiers when related records no longer exist', function () {

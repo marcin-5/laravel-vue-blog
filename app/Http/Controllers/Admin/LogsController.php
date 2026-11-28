@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\IndexNowSubmitJob;
 use App\Models\IndexNowSubmission;
 use App\Services\IndexNowFailureRetryService;
 use Illuminate\Http\JsonResponse;
@@ -14,9 +15,9 @@ use Inertia\Response;
 
 class LogsController extends Controller
 {
-    private const PER_PAGE_OPTIONS = [10, 25, 50, 100];
+    private const array PER_PAGE_OPTIONS = [10, 25, 50, 100];
 
-    private const INDEX_NOW_FAILURES_LIMIT = 10;
+    private const int INDEX_NOW_FAILURES_LIMIT = 10;
 
     public function index(Request $request): Response
     {
@@ -58,6 +59,27 @@ class LogsController extends Controller
             ->get();
 
         return response()->json(['failures' => $failures]);
+    }
+
+    public function clearIndexNowFailures(): JsonResponse
+    {
+        $failedJobUuids = DB::table('failed_jobs')
+            ->select(['uuid', 'payload'])
+            ->where('payload', 'like', '%IndexNowSubmitJob%')
+            ->get()
+            ->filter(function (object $failedJob): bool {
+                $payload = json_decode($failedJob->payload, true, 512, JSON_THROW_ON_ERROR);
+
+                return is_array($payload) && ($payload['data']['commandName'] ?? null) === IndexNowSubmitJob::class;
+            })
+            ->pluck('uuid')
+            ->all();
+
+        $cleared = $failedJobUuids === []
+            ? 0
+            : DB::table('failed_jobs')->whereIn('uuid', $failedJobUuids)->delete();
+
+        return response()->json(['cleared' => $cleared]);
     }
 
     public function retryIndexNowFailure(string $uuid, IndexNowFailureRetryService $retryService): JsonResponse
