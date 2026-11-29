@@ -30,7 +30,11 @@ function createPublicBlogWithPosts(array $attributes = []): Blog
 }
 
 it('exposes grouped chrome and listing props on the landing page', function () {
-    $blog = createPublicBlogWithPosts();
+    $theme = [
+        'light' => ['--background' => '#ffffff'],
+        'dark' => ['--background' => '#111111'],
+    ];
+    $blog = createPublicBlogWithPosts(['theme' => $theme]);
 
     $this
         ->get(getBlogUrl($blog))
@@ -38,6 +42,7 @@ it('exposes grouped chrome and listing props on the landing page', function () {
         ->assertInertia(fn(Assert $page) => $page
             ->component('public/blog/Landing')
             ->has('blog')
+            ->where('blog.theme', $theme)
             ->where('blog.allowMultipleTagFiltering', false)
             ->has('landingHtml')
             ->where('chrome.locale', 'pl')

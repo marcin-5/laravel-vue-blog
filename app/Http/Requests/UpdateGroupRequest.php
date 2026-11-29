@@ -33,9 +33,11 @@ class UpdateGroupRequest extends FormRequest
                 'min:' . $config['limits']['page_size']['min'],
                 'max:' . $config['limits']['page_size']['max']
             ],
-            'theme' => ['nullable', 'array'],
+            'theme' => ['nullable', 'array:light,dark'],
             'theme.light' => ['nullable', 'array'],
+            'theme.light.*' => ['string'],
             'theme.dark' => ['nullable', 'array'],
+            'theme.dark.*' => ['string'],
         ];
     }
 

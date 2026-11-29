@@ -13,6 +13,10 @@ it('renders markdown content and footer to html on group landing page', function
         'slug' => 'test-group',
         'content' => '# Hello World',
         'footer' => '*Regards*, Team',
+        'theme' => [
+            'light' => ['--background' => '#ffffff'],
+            'dark' => ['--background' => '#111111'],
+        ],
     ]);
 
     $this->actingAs($user)
@@ -20,6 +24,8 @@ it('renders markdown content and footer to html on group landing page', function
         ->assertOk()
         ->assertInertia(fn($page) => $page
             ->component('app/group/Landing')
+            ->where('theme.light.--background', '#ffffff')
+            ->where('theme.dark.--background', '#111111')
             ->where('group.content', '<h1>Hello World</h1>')
             ->where('group.footer', '<p><em>Regards</em>, Team</p>'),
         );

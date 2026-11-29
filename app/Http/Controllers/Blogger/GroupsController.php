@@ -73,20 +73,32 @@ class GroupsController extends AuthenticatedController
             });
         }
 
-        $entities = $query
+        $groups = $query
             ->orderBy('name')
             ->get(['id', 'user_id', 'name', 'theme'])
             ->filter(fn(Group $group): bool => $user->can('update', $group))
+            ->values();
+        $requestedEntityId = $request->query('entity_id');
+        $selectedGroup = $groups->first(
+            fn(Group $group): bool => is_string($requestedEntityId) && (string) $group->id === $requestedEntityId,
+        ) ?? $groups->first();
+        $entities = $groups
             ->map(fn(Group $group): array => [
                 'id' => $group->id,
                 'name' => $group->name,
                 'theme' => $group->theme,
             ])
             ->values();
+        $selectedEntity = $selectedGroup ? [
+            'id' => $selectedGroup->id,
+            'name' => $selectedGroup->name,
+            'theme' => $selectedGroup->theme,
+        ] : null;
 
         return Inertia::render('app/blogger/ThemeManagement', [
             'entityType' => 'group',
             'entities' => $entities,
+            'selectedEntity' => $selectedEntity,
         ]);
     }
 

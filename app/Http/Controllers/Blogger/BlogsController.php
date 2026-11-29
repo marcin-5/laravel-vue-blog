@@ -69,21 +69,33 @@ class BlogsController extends AuthenticatedController
         $this->authorize('viewAny', Blog::class);
         $user = $request->user();
 
-        $entities = Blog::query()
+        $blogs = Blog::query()
             ->when(!$user->can('view_admin_users'), fn(Builder $query) => $query->where('user_id', $user->id))
             ->orderBy('name')
             ->get(['id', 'user_id', 'name', 'theme'])
             ->filter(fn(Blog $blog): bool => $user->can('update', $blog))
+            ->values();
+        $requestedEntityId = $request->query('entity_id');
+        $selectedBlog = $blogs->first(
+            fn(Blog $blog): bool => is_string($requestedEntityId) && (string) $blog->id === $requestedEntityId,
+        ) ?? $blogs->first();
+        $entities = $blogs
             ->map(fn(Blog $blog): array => [
                 'id' => $blog->id,
                 'name' => $blog->name,
                 'theme' => $blog->theme,
             ])
             ->values();
+        $selectedEntity = $selectedBlog ? [
+            'id' => $selectedBlog->id,
+            'name' => $selectedBlog->name,
+            'theme' => $selectedBlog->theme,
+        ] : null;
 
         return Inertia::render('app/blogger/ThemeManagement', [
             'entityType' => 'blog',
             'entities' => $entities,
+            'selectedEntity' => $selectedEntity,
         ]);
     }
 
