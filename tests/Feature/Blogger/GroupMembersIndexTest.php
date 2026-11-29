@@ -50,6 +50,15 @@ class GroupMembersIndexTest extends TestCase
         ]);
     }
 
+    public function test_index_request_caps_numeric_page_sizes_at_500(): void
+    {
+        $validated = $this->validatedIndexRequestFilters([
+            'per_page' => 501,
+        ]);
+
+        expect($validated['per_page'])->toBe(500);
+    }
+
     public function test_blogger_receives_only_their_groups_and_members(): void
     {
         $owner = User::factory()->create(['role' => 'blogger']);
@@ -145,6 +154,35 @@ class GroupMembersIndexTest extends TestCase
                 ->where('filters.per_page', 'all')
                 ->has('members', 2)
                 ->where('pagination.last_page', 1),
+            );
+    }
+
+    public function test_blogger_can_request_all_members_across_pages_with_a_500_member_limit(): void
+    {
+        $owner = User::factory()->create(['role' => 'blogger']);
+        $group = Group::factory()->create(['user_id' => $owner->id]);
+        $members = User::factory()->count(501)->create();
+        $group->members()->attach($members->pluck('id')->all(), ['role' => GroupMember::ROLE_MEMBER]);
+
+        $this->actingAs($owner)
+            ->get(route('blogger.groups.members.index', ['per_page' => 'all']))
+            ->assertSuccessful()
+            ->assertInertia(fn(Assert $page) => $page
+                ->where('filters.per_page', 'all')
+                ->has('members', 500)
+                ->where('pagination.current_page', 1)
+                ->where('pagination.last_page', 2)
+                ->where('pagination.nextUrl', fn(string $url) => str_contains($url, 'page=2')
+                    && str_contains($url, 'per_page=all')),
+            );
+
+        $this->get(route('blogger.groups.members.index', ['per_page' => 'all', 'page' => 2]))
+            ->assertSuccessful()
+            ->assertInertia(fn(Assert $page) => $page
+                ->where('filters.per_page', 'all')
+                ->has('members', 1)
+                ->where('pagination.current_page', 2)
+                ->where('pagination.last_page', 2),
             );
     }
 

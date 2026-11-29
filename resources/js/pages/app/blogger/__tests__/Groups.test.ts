@@ -43,22 +43,6 @@ vi.mock('@/components/ui/button', () => ({
     Button: { name: 'Button', inheritAttrs: false, template: '<button v-bind="$attrs"><slot /></button>' },
 }));
 
-// Mock composables
-vi.mock('@/composables/useGroupForm', () => ({
-    useGroupForm: () => ({
-        showCreate: { value: false },
-        editingId: { value: null },
-        createForm: {},
-        editForm: {},
-        openCreateForm: vi.fn(),
-        closeCreateForm: vi.fn(),
-        submitCreate: vi.fn(),
-        startEdit: vi.fn(),
-        cancelEdit: vi.fn(),
-        submitEdit: vi.fn(),
-    }),
-}));
-
 vi.mock('@/composables/usePostForm', () => ({
     usePostForm: () => ({
         creatingPostForId: { value: null },

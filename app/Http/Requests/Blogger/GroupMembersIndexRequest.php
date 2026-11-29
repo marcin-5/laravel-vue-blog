@@ -8,6 +8,8 @@ use Illuminate\Validation\Rule;
 
 class GroupMembersIndexRequest extends FormRequest
 {
+    private const int MAX_ITEMS_PER_PAGE = 500;
+
     private const array SORTABLE_COLUMNS = ['email', 'name', 'joined_at', 'role'];
 
     /**
@@ -45,6 +47,10 @@ class GroupMembersIndexRequest extends FormRequest
         if ((!is_string($perPage) && !is_int($perPage))
             || ($perPage !== 'all' && (!ctype_digit((string) $perPage) || (int) $perPage < 1))) {
             $perPage = 10;
+        }
+
+        if ($perPage !== 'all' && (int) $perPage > self::MAX_ITEMS_PER_PAGE) {
+            $perPage = self::MAX_ITEMS_PER_PAGE;
         }
 
         $sortBy = $this->query('sort_by', 'email');

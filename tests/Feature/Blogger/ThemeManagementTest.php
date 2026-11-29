@@ -4,6 +4,8 @@ use App\Models\Blog;
 use App\Models\Group;
 use App\Models\GroupMember;
 use App\Models\User;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('lists only blogs the current user can update for theme management', function () {
@@ -60,6 +62,41 @@ it('lists only owned or maintainable groups for theme management', function () {
             ->where('entities.0.id', $maintainableGroup->id)
             ->where('entities.1.id', $ownedGroup->id),
         );
+});
+
+it('checks maintainer access to multiple group themes with a fixed number of membership queries', function () {
+    $maintainer = User::factory()->create(['role' => 'blogger']);
+    $memberOnlyGroup = Group::factory()->create([
+        'user_id' => User::factory()->create()->id,
+        'name' => 'Member only group',
+    ]);
+    $memberOnlyGroup->members()->attach($maintainer->id, ['role' => GroupMember::ROLE_MEMBER]);
+
+    foreach (range(1, 4) as $index) {
+        $group = Group::factory()->create([
+            'user_id' => User::factory()->create()->id,
+            'name' => "Maintained group {$index}",
+        ]);
+        $group->members()->attach($maintainer->id, ['role' => GroupMember::ROLE_MAINTAINER]);
+    }
+
+    $membershipQueryCount = 0;
+    DB::listen(function (QueryExecuted $query) use (&$membershipQueryCount): void {
+        if (str_contains($query->sql, 'group_user')) {
+            $membershipQueryCount++;
+        }
+    });
+
+    $this->actingAs($maintainer)
+        ->get(route('blogger.groups.theme.index'))
+        ->assertSuccessful()
+        ->assertInertia(fn(Assert $page) => $page
+            ->where('entityType', 'group')
+            ->has('entities', 4)
+            ->where('entities.0.id', fn(int $id) => $id !== $memberOnlyGroup->id),
+        );
+
+    expect($membershipQueryCount)->toBe(3);
 });
 
 it('updates only the selected blog theme', function () {

@@ -9,7 +9,7 @@ import { ArrowLeft } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-type EditableGroup = Pick<Group, 'id' | 'name' | 'content' | 'footer' | 'is_published' | 'allow_registration' | 'locale' | 'sidebar' | 'page_size' | 'theme'>;
+type EditableGroup = Pick<Group, 'id' | 'name' | 'content' | 'footer' | 'is_published' | 'allow_registration' | 'locale' | 'sidebar' | 'page_size'>;
 
 const props = defineProps<{
     group: EditableGroup | null;

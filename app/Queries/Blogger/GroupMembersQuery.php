@@ -10,7 +10,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class GroupMembersQuery
 {
-    private const int MAX_ITEMS_PER_PAGE = 100000;
+    private const int MAX_ITEMS_PER_PAGE = 500;
 
     /**
      * Handle the query to fetch group members for a blog owner.
@@ -55,6 +55,6 @@ class GroupMembersQuery
             return self::MAX_ITEMS_PER_PAGE;
         }
 
-        return (int) $perPage;
+        return min((int) $perPage, self::MAX_ITEMS_PER_PAGE);
     }
 }

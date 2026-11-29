@@ -123,7 +123,6 @@ class GroupsController extends AuthenticatedController
                 'locale',
                 'sidebar',
                 'page_size',
-                'theme',
             ]),
             'isEdit' => true,
         ]);

@@ -4,7 +4,9 @@ namespace Tests\Feature\Blogger;
 
 use App\Models\Group;
 use App\Models\User;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -55,7 +57,8 @@ class GroupsTest extends TestCase
                 ->where('isEdit', true)
                 ->where('group.id', $group->id)
                 ->where('group.name', 'Editor Group')
-                ->where('group.allow_registration', true),
+                ->where('group.allow_registration', true)
+                ->missing('group.theme'),
             );
     }
 
@@ -79,6 +82,18 @@ class GroupsTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_group_member_cannot_view_group_editor(): void
+    {
+        $owner = User::factory()->create(['role' => 'blogger']);
+        $member = User::factory()->create(['role' => 'blogger']);
+        $group = Group::factory()->create(['user_id' => $owner->id]);
+        $group->members()->attach($member->id, ['role' => 'member']);
+
+        $this->actingAs($member)
+            ->get(route('blogger.groups.content.edit', $group))
+            ->assertForbidden();
+    }
+
     public function test_group_list_includes_edit_permission_from_policy(): void
     {
         $owner = User::factory()->create(['role' => 'blogger']);
@@ -97,6 +112,39 @@ class GroupsTest extends TestCase
             ->assertInertia(fn(Assert $page) => $page
                 ->where('groups.0.can_edit', false),
             );
+    }
+
+    public function test_maintainers_can_edit_multiple_groups_without_a_membership_query_per_group(): void
+    {
+        $maintainer = User::factory()->create(['role' => 'blogger']);
+        $membershipQueryCount = 0;
+
+        foreach (range(1, 4) as $index) {
+            $group = Group::factory()->create([
+                'user_id' => User::factory()->create()->id,
+                'name' => "Maintained group {$index}",
+            ]);
+            $group->members()->attach($maintainer->id, ['role' => 'maintainer']);
+        }
+
+        $memberOnlyGroup = Group::factory()->create(['user_id' => User::factory()->create()->id]);
+        $memberOnlyGroup->members()->attach($maintainer->id, ['role' => 'member']);
+
+        DB::listen(function (QueryExecuted $query) use (&$membershipQueryCount): void {
+            if (str_contains($query->sql, 'group_user')) {
+                $membershipQueryCount++;
+            }
+        });
+
+        $this->actingAs($maintainer)
+            ->get(route('blogger.groups.content.index'))
+            ->assertSuccessful()
+            ->assertInertia(fn(Assert $page) => $page
+                ->has('groups', 4)
+                ->where('groups.0.can_edit', true),
+            );
+
+        expect($membershipQueryCount)->toBe(3);
     }
 
     public function test_can_create_group_without_explicit_slug(): void

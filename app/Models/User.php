@@ -48,6 +48,9 @@ class User extends Authenticatable
         'font_body',
     ];
 
+    /** @var list<int>|null */
+    private ?array $maintainedGroupIds = null;
+
     // Ensure default role/blog_quota on create and adjust blog_quota when role changes
 
     /**
@@ -62,7 +65,7 @@ class User extends Authenticatable
 
     protected static function booted(): void
     {
-        static::creating(function (User $user): void {
+        static::creating(static function (User $user): void {
             if (empty($user->role)) {
                 $user->role = UserRole::User->value;
             }
@@ -71,7 +74,7 @@ class User extends Authenticatable
             }
         });
 
-        static::created(function (User $user): void {
+        static::created(static function (User $user): void {
             if (self::shouldSyncPermissions()) {
                 try {
                     $user->assignRole($user->role);
@@ -80,16 +83,14 @@ class User extends Authenticatable
             }
         });
 
-        static::updating(function (User $user): void {
+        static::updating(static function (User $user): void {
             if ($user->isDirty('role')) {
                 // If switching to blogger, default to 1 (unless explicitly set in code)
-                if ($user->role === UserRole::Blogger->value && $user->getOriginal(
+                if ($user->blog_quota === null && $user->role === UserRole::Blogger->value && $user->getOriginal(
                     'role',
                 ) !== UserRole::Blogger->value) {
                     // Only set when not explicitly provided by code performing the update
-                    if ($user->blog_quota === null) {
-                        $user->blog_quota = 1;
-                    }
+                    $user->blog_quota = 1;
                 }
 
                 // If switching to regular user, enforce 0
@@ -231,6 +232,16 @@ class User extends Authenticatable
             ->using(GroupMember::class)
             ->withPivot(['role', 'joined_at'])
             ->withTimestamps();
+    }
+
+    /** @return list<int> */
+    public function maintainedGroupIds(): array
+    {
+        return $this->maintainedGroupIds ??= $this->groups()
+            ->wherePivot('role', GroupRole::Maintainer->value)
+            ->pluck('groups.id')
+            ->map(static fn(mixed $groupId): int => (int) $groupId)
+            ->all();
     }
 
     /**

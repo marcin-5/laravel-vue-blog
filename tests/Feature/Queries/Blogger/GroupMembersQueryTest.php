@@ -87,7 +87,15 @@ it('handles per_page=all parameter', function () {
     $filters = ($this->filters)(['per_page' => 'all']);
     $result = $this->query->handle($filters, $this->owner->id);
 
-    expect($result->perPage())->toBe(100000);
+    expect($result->perPage())->toBe(500);
+    expect($result->total())->toBe(3);
+});
+
+it('caps numeric page sizes at 500', function () {
+    $filters = ($this->filters)(['per_page' => 501]);
+    $result = $this->query->handle($filters, $this->owner->id);
+
+    expect($result->perPage())->toBe(500);
     expect($result->total())->toBe(3);
 });
 

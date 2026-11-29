@@ -41,7 +41,8 @@ class GroupPolicy
     {
         return $user->isAdmin()
             || $group->user_id === $user->id
-            || $user->hasAbility('manage-group', $group);
+            || $user->hasAbility('manage-group')
+            || in_array($group->id, $user->maintainedGroupIds(), true);
     }
 
     public function manageMember(User $user, Group $group, User $member): bool
