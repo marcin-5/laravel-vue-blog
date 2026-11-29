@@ -10,6 +10,7 @@ import { useI18n } from 'vue-i18n';
 const props = defineProps<{
     entityType: 'blog' | 'group';
     entities: ThemeManagementEntity[];
+    selectedEntity: ThemeManagementEntity | null;
 }>();
 
 const { t } = useI18n();
@@ -26,6 +27,6 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
 <template>
     <Head :title="title" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <ThemeManagementForm :entities="props.entities" :entity-type="props.entityType" />
+        <ThemeManagementForm :entities="props.entities" :entity-type="props.entityType" :selected-entity="props.selectedEntity" />
     </AppLayout>
 </template>

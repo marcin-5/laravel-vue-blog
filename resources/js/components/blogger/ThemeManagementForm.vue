@@ -4,23 +4,24 @@ import FormSelectField from '@/components/blogger/FormSelectField.vue';
 import { Button } from '@/components/ui/button';
 import { useBloggerFormTranslations } from '@/composables/useBloggerFormTranslations';
 import type { BlogTheme, ThemeManagementEntity } from '@/types/blog.types';
-import { useForm } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
+import { router, useForm } from '@inertiajs/vue3';
+import { computed, onMounted, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 interface Props {
     entityType: 'blog' | 'group';
     entities: ThemeManagementEntity[];
+    selectedEntity: ThemeManagementEntity | null;
 }
 
 const props = defineProps<Props>();
 const { t } = useI18n();
 const { actionTranslations, themeSectionTranslations } = useBloggerFormTranslations();
 
-const selectedEntityId = ref(String(props.entities[0]?.id ?? ''));
+const selectedEntityId = shallowRef(String(props.selectedEntity?.id ?? ''));
 const selectedEntity = computed(() => props.entities.find((entity) => String(entity.id) === selectedEntityId.value));
 const entityOptions = computed(() => props.entities.map((entity) => ({ value: entity.id, label: entity.name })));
-const form = useForm<{ theme: BlogTheme }>({ theme: selectedEntity.value?.theme ?? {} });
+const form = useForm<{ theme: BlogTheme }>({ theme: props.selectedEntity?.theme ?? {} });
 const title = computed(() => t(props.entityType === 'blog' ? 'blogger.theme_management.blog_title' : 'blogger.theme_management.group_title'));
 const selectLabel = computed(() => t(props.entityType === 'blog' ? 'blogger.theme_management.select_blog' : 'blogger.theme_management.select_group'));
 const emptyMessage = computed(() => t(props.entityType === 'blog' ? 'blogger.theme_management.no_blogs' : 'blogger.theme_management.no_groups'));
@@ -29,6 +30,30 @@ watch(selectedEntity, (entity) => {
     form.theme = entity?.theme ?? {};
     form.clearErrors();
 });
+
+function syncSelectedEntityUrl(entityId: string): void {
+    if (typeof window === 'undefined') {
+        return;
+    }
+
+    const url = new URL(window.location.href);
+
+    if (entityId) {
+        url.searchParams.set('entity_id', entityId);
+    } else {
+        url.searchParams.delete('entity_id');
+    }
+
+    const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+
+    if (nextUrl !== currentUrl) {
+        router.replace({ url: nextUrl, preserveState: true });
+    }
+}
+
+watch(selectedEntityId, (entityId) => syncSelectedEntityUrl(entityId));
+onMounted(() => syncSelectedEntityUrl(selectedEntityId.value));
 
 function saveTheme(): void {
     if (!selectedEntity.value) {

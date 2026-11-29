@@ -311,6 +311,7 @@ describe('FormThemeSection.vue', () => {
             expect(exportEnvironment.createObjectURL).toHaveBeenCalled();
             expect(exportEnvironment.anchorClick).toHaveBeenCalled();
             expect(exportEnvironment.revokeObjectURL).toHaveBeenCalled();
+            expect(wrapper.emitted('update:colors')).toBeUndefined();
         } finally {
             exportEnvironment.restore();
         }
@@ -333,6 +334,7 @@ describe('FormThemeSection.vue', () => {
 
         expect(clipboard.writeText).toHaveBeenCalledWith(JSON.stringify(baseProps.colors, null, 2));
         expect(mockToast).toHaveBeenCalledWith({ title: 'Copy successful', variant: 'default' });
+        expect(wrapper.emitted('update:colors')).toBeUndefined();
     });
 
     it('reports clipboard write failures', async () => {
