@@ -1,26 +1,22 @@
 <script lang="ts" setup>
 import BloggerListItem from '@/components/blogger/BloggerListItem.vue';
-import GroupForm from '@/components/blogger/GroupForm.vue';
 import ItemActionGroup from '@/components/blogger/ItemActionGroup.vue';
 import PostForm from '@/components/blogger/PostForm.vue';
 import { Badge } from '@/components/ui/badge';
 import { TooltipButton } from '@/components/ui/tooltip';
 import { useGroupItemState } from '@/composables/useGroupItemState';
-import type { AppPageProps } from '@/types';
 import type { AdminGroup as Group, AdminPostItem as PostItem, BloggerItemContext } from '@/types/blog.types';
-import { router, usePage } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
 
-const page = usePage<AppPageProps>();
 const props = defineProps<{ item: Group }>();
 
-const canEdit = computed(() => page.props.auth.user?.id === props.item.user_id);
+const canEdit = computed(() => props.item.can_edit ?? false);
 const state = useGroupItemState(() => props.item);
 const {
-    editForm,
     editingPostId,
     isCreatingPost,
     isEditing,
@@ -45,6 +41,11 @@ const {
     togglePosts,
 } = state;
 const postForm = rawPostForm as any;
+function editGroup(): void {
+    edit();
+    router.visit(route('blogger.groups.content.edit', props.item.id));
+}
+
 const context = computed<BloggerItemContext<Group, PostItem>>(() => ({
     item: props.item,
     sourceContext: 'group',
@@ -53,10 +54,9 @@ const context = computed<BloggerItemContext<Group, PostItem>>(() => ({
     isCreatingPost: isCreatingPost.value,
     isPostsExpanded: isPostsExpanded.value,
     editingPostId: editingPostId.value,
-    editForm,
     postEditForm,
     actions: {
-        edit,
+        edit: editGroup,
         createPost,
         togglePosts,
         editPost,
@@ -101,12 +101,6 @@ const context = computed<BloggerItemContext<Group, PostItem>>(() => ({
                     </TooltipButton>
                 </template>
             </ItemActionGroup>
-        </template>
-
-        <template #edit-form="{ handleCancelEdit }">
-            <div class="mt-4 border-t pt-4">
-                <GroupForm :form="editForm" :group="item" is-edit @cancel="handleCancelEdit" @submit="submitEdit" />
-            </div>
         </template>
 
         <template #create-post-form="">

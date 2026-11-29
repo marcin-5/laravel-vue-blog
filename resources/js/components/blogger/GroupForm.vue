@@ -5,9 +5,8 @@ import FormPublishingSettings from '@/components/blogger/FormPublishingSettings.
 import FormSubmitActions from '@/components/blogger/FormSubmitActions.vue';
 import PostFormField from '@/components/blogger/PostFormField.vue';
 import { useBloggerFormTranslations } from '@/composables/useBloggerFormTranslations';
-import { useGroupFormLogic } from '@/composables/useGroupFormLogic';
 import type { AdminGroup as Group, GroupFormData } from '@/types/blog.types';
-import { InertiaForm } from '@inertiajs/vue3';
+import type { InertiaForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -15,29 +14,26 @@ const { t } = useI18n();
 const { actionTranslations, createMarkdownTranslations } = useBloggerFormTranslations();
 
 interface Props {
-    group?: Group;
+    group?: Pick<Group, 'id'>;
     isEdit?: boolean;
     idPrefix?: string;
-    form?: InertiaForm<GroupFormData>;
+    form: InertiaForm<GroupFormData>;
 }
 
 interface Emits {
-    submit: [form: InertiaForm<GroupFormData>];
+    submit: [];
     cancel: [];
 }
 
 const props = withDefaults(defineProps<Props>(), {
     isEdit: false,
-    idPrefix: 'group',
+    idPrefix: 'new',
 });
 
 const emit = defineEmits<Emits>();
 
-const { form, fieldIdPrefix } = useGroupFormLogic({
-    group: props.group,
-    isEdit: props.isEdit,
-    externalForm: props.form,
-});
+const form = props.form;
+const fieldIdPrefix = computed(() => `${props.isEdit ? 'edit' : 'create'}-group-${props.group?.id ?? props.idPrefix}`);
 
 const baseTranslations = computed(() => ({
     name: t('blogger.group_form.name_label'),
@@ -53,15 +49,7 @@ const contentTranslations = createMarkdownTranslations();
 const footerTranslations = createMarkdownTranslations();
 
 function handleSubmit() {
-    emit('submit', form);
-}
-
-function handleApply() {
-    if (!props.group?.id) return;
-    form.patch(route('blogger.groups.content.update', props.group.id), {
-        preserveScroll: true,
-        preserveState: true,
-    });
+    emit('submit');
 }
 
 function handleCancel() {
@@ -128,7 +116,7 @@ function handleCancel() {
                     creating: actionTranslations.creating,
                     saving: actionTranslations.saving,
                 }"
-                @apply="handleApply"
+                @apply="handleSubmit"
                 @cancel="handleCancel"
                 @submit="handleSubmit"
             />

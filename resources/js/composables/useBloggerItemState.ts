@@ -14,7 +14,7 @@ export interface BloggerEntityState<TEntity extends ManageableItem> {
 
 export interface UseBloggerItemStateOptions<TEntity extends ManageableItem> {
     item: MaybeRefOrGetter<TEntity>;
-    entityState: BloggerEntityState<TEntity>;
+    entityState?: BloggerEntityState<TEntity>;
     startCreatePost(postState: ReturnType<typeof usePostForm>): void;
 }
 
@@ -23,13 +23,15 @@ export function useBloggerItemState<TEntity extends ManageableItem>({ item, enti
     const uiState = useUIState();
     const getItem = () => toValue(item);
 
-    const isEditing = computed(() => entityState.editingId.value === getItem().id);
+    const isEditing = computed(() => entityState?.editingId.value === getItem().id);
     const isCreatingPost = computed(() => postState.creatingPostForId.value === getItem().id);
     const isPostsExpanded = computed(() => uiState.expandedPostsForId.value === getItem().id);
 
     function resetEntityEdit() {
-        entityState.editingId.value = null;
-        entityState.editForm.reset();
+        if (entityState) {
+            entityState.editingId.value = null;
+            entityState.editForm.reset();
+        }
     }
 
     function resetPostCreation() {
@@ -56,7 +58,7 @@ export function useBloggerItemState<TEntity extends ManageableItem>({ item, enti
     function edit() {
         resetPostInteraction();
         uiState.expandedPostsForId.value = null;
-        entityState.startEdit(getItem());
+        entityState?.startEdit(getItem());
     }
 
     function createPost() {
@@ -94,6 +96,7 @@ export function useBloggerItemState<TEntity extends ManageableItem>({ item, enti
         createPost,
         togglePosts,
         editPost,
-        submitEdit: () => entityState.submitEdit(getItem()),
+        cancelEdit: () => entityState?.cancelEdit(),
+        submitEdit: () => entityState?.submitEdit(getItem()),
     };
 }

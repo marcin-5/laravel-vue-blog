@@ -317,6 +317,7 @@ export interface AdminGroup {
     is_published: boolean;
     allow_registration: boolean;
     locale: string;
+    can_edit?: boolean;
     sidebar?: number;
     page_size?: number;
     theme?: BlogTheme;

@@ -1,7 +1,7 @@
 import GroupListItem from '@/components/blogger/GroupListItem.vue';
-import GroupCreateSection from '@/pages/app/blogger/components/GroupCreateSection.vue';
 import GroupList from '@/pages/app/blogger/components/GroupList.vue';
 import type { AdminGroup } from '@/types/blog.types';
+import { router } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import Groups from '../Groups.vue';
@@ -20,8 +20,10 @@ vi.mock('@inertiajs/vue3', () => ({
     })),
     Head: { name: 'Head', template: '<div><slot /></div>' },
     router: {
+        visit: vi.fn(),
         reload: vi.fn(),
     },
+    Link: { name: 'Link', props: ['href'], template: '<a :href="href"><slot /></a>' },
 }));
 
 // Mock components
@@ -80,6 +82,7 @@ vi.mock('@/composables/useUIState', () => ({
 }));
 
 describe('Groups.vue', () => {
+    (global as any).route = vi.fn((name: string) => `/${name}`);
     const mockGroups: AdminGroup[] = [
         {
             id: 1,
@@ -125,8 +128,9 @@ describe('Groups.vue', () => {
 
         const groupItems = wrapper.findAllComponents(GroupListItem);
         expect(groupItems.length).toBe(mockGroups.length);
-        expect(wrapper.findComponent(GroupCreateSection).exists()).toBe(true);
         expect(wrapper.findComponent(GroupList).props('groups')).toEqual(mockGroups);
+        expect(wrapper.find('a').attributes('href')).toBe('/blogger.groups.content.create');
+        expect(wrapper.text()).toContain('blogger.groups.create_button');
     });
 
     it('renders empty state when no groups are provided', () => {
@@ -149,7 +153,7 @@ describe('Groups.vue', () => {
         expect(wrapper.find('button').exists()).toBe(true);
     });
 
-    it('composes the management panel with group props', () => {
+    it('navigates to the dedicated editor from the list empty-state action', async () => {
         const wrapper = mount(Groups, {
             props: defaultProps,
             global: {
@@ -162,9 +166,8 @@ describe('Groups.vue', () => {
             },
         });
 
-        const panel = wrapper.findComponent({ name: 'BloggerManagementPanel' });
+        wrapper.findComponent(GroupList).vm.$emit('create');
 
-        expect(panel.exists()).toBe(true);
-        expect(panel.props()).toMatchObject({ items: mockGroups, canCreate: true });
+        expect(router.visit).toHaveBeenCalledWith('/blogger.groups.content.create');
     });
 });

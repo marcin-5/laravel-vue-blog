@@ -1,38 +1,16 @@
 <script lang="ts" setup>
-import CreateEntitySection from '@/components/blogger/CreateEntitySection.vue';
-import GroupForm from '@/components/blogger/GroupForm.vue';
-import { useGroupForm } from '@/composables/useGroupForm';
-import { computed } from 'vue';
+import { Button } from '@/components/ui/button';
+import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 
-const props = defineProps<{
-    canCreate: boolean;
-    showCreate: boolean;
-    open: () => void;
-    close: () => void;
-}>();
+const props = defineProps<{ canCreate: boolean }>();
 
 const { t } = useI18n();
-const showCreate = computed({
-    get: () => props.showCreate,
-    set: (value: boolean) => (value ? props.open() : props.close()),
-});
-const { createForm, closeCreateForm, submitCreate } = useGroupForm({ showCreate });
+const createUrl = route('blogger.groups.content.create');
 </script>
 
 <template>
-    <CreateEntitySection
-        v-model:show-create="showCreate"
-        :can-create="canCreate"
-        :form="createForm"
-        :title="t('blogger.groups.create_section_title')"
-        :tooltip-create="t('blogger.groups.create_group_tooltip')"
-        :tooltip-limit="t('blogger.groups.limit_reached_tooltip')"
-        @cancel="closeCreateForm"
-        @submit="submitCreate"
-    >
-        <template #form="{ form, onCancel, onSubmit }">
-            <GroupForm :form="form" :is-edit="false" id-prefix="new" @cancel="onCancel" @submit="onSubmit" />
-        </template>
-    </CreateEntitySection>
+    <Button v-if="props.canCreate" as-child variant="constructive">
+        <Link :href="createUrl">{{ t('blogger.groups.create_button') }}</Link>
+    </Button>
 </template>

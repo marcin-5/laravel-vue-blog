@@ -38,6 +38,10 @@ Route::middleware(['auth', 'verified', 'noindex'])->group(function () {
 
     // Groups - content management
     Route::get('groups/content/theme', [GroupsController::class, 'theme'])->name('blogger.groups.theme.index');
+    Route::get('groups/content/create', [GroupsController::class, 'create'])
+        ->name('blogger.groups.content.create');
+    Route::get('groups/content/{group}/edit', [GroupsController::class, 'edit'])
+        ->name('blogger.groups.content.edit');
     Route::resource('groups/content', GroupsController::class)
         ->only(['index', 'store', 'update'])
         ->names([

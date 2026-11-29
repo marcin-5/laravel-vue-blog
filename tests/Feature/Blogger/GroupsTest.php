@@ -5,11 +5,99 @@ namespace Tests\Feature\Blogger;
 use App\Models\Group;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class GroupsTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_guest_is_redirected_to_login_from_group_editor_routes(): void
+    {
+        $owner = User::factory()->create(['role' => 'blogger']);
+        $group = Group::factory()->create(['user_id' => $owner->id]);
+
+        $this->get(route('blogger.groups.content.create'))
+            ->assertRedirect(route('login'));
+
+        $this->get(route('blogger.groups.content.edit', $group))
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_blogger_can_view_group_creation_editor(): void
+    {
+        $user = User::factory()->create(['role' => 'blogger']);
+
+        $this->actingAs($user)
+            ->get(route('blogger.groups.content.create'))
+            ->assertSuccessful()
+            ->assertInertia(fn(Assert $page) => $page
+                ->component('app/blogger/GroupEditor')
+                ->where('isEdit', false)
+                ->where('group', null),
+            );
+    }
+
+    public function test_group_owner_can_view_editor_with_group_props(): void
+    {
+        $owner = User::factory()->create(['role' => 'blogger']);
+        $group = Group::factory()->create([
+            'user_id' => $owner->id,
+            'name' => 'Editor Group',
+            'allow_registration' => true,
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('blogger.groups.content.edit', $group))
+            ->assertSuccessful()
+            ->assertInertia(fn(Assert $page) => $page
+                ->component('app/blogger/GroupEditor')
+                ->where('isEdit', true)
+                ->where('group.id', $group->id)
+                ->where('group.name', 'Editor Group')
+                ->where('group.allow_registration', true),
+            );
+    }
+
+    public function test_user_without_create_permission_cannot_view_group_creation_editor(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('blogger.groups.content.create'))
+            ->assertForbidden();
+    }
+
+    public function test_non_owner_cannot_view_group_editor(): void
+    {
+        $owner = User::factory()->create(['role' => 'blogger']);
+        $otherUser = User::factory()->create(['role' => 'blogger']);
+        $group = Group::factory()->create(['user_id' => $owner->id]);
+
+        $this->actingAs($otherUser)
+            ->get(route('blogger.groups.content.edit', $group))
+            ->assertForbidden();
+    }
+
+    public function test_group_list_includes_edit_permission_from_policy(): void
+    {
+        $owner = User::factory()->create(['role' => 'blogger']);
+        $contributor = User::factory()->create(['role' => 'blogger']);
+        $group = Group::factory()->create(['user_id' => $owner->id]);
+        $group->members()->attach($contributor->id, ['role' => 'contributor']);
+
+        $this->actingAs($owner)
+            ->get(route('blogger.groups.content.index'))
+            ->assertInertia(fn(Assert $page) => $page
+                ->where('groups.0.can_edit', true),
+            );
+
+        $this->actingAs($contributor)
+            ->get(route('blogger.groups.content.index'))
+            ->assertInertia(fn(Assert $page) => $page
+                ->where('groups.0.can_edit', false),
+            );
+    }
 
     public function test_can_create_group_without_explicit_slug(): void
     {
@@ -32,6 +120,19 @@ class GroupsTest extends TestCase
             'slug' => 'a-team',
             'allow_registration' => false,
         ]);
+    }
+
+    public function test_group_creation_validation_errors_are_preserved(): void
+    {
+        $user = User::factory()->create(['role' => 'blogger']);
+
+        $this->actingAs($user)
+            ->from(route('blogger.groups.content.create'))
+            ->post(route('blogger.groups.content.store'), [
+                'name' => '',
+            ])
+            ->assertRedirect(route('blogger.groups.content.create'))
+            ->assertSessionHasErrors(['name']);
     }
 
     public function test_can_update_group(): void

@@ -1,7 +1,7 @@
 import BloggerListItem from '@/components/blogger/BloggerListItem.vue';
-import GroupForm from '@/components/blogger/GroupForm.vue';
 import PostForm from '@/components/blogger/PostForm.vue';
 import type { AdminGroup, BloggerItemContext } from '@/types/blog.types';
+import { router } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
@@ -24,13 +24,6 @@ vi.mock('@inertiajs/vue3', () => ({
         post: vi.fn(),
         patch: vi.fn(),
     })),
-    usePage: () => ({
-        props: {
-            auth: {
-                user: { id: 1 },
-            },
-        },
-    }),
     router: {
         visit: vi.fn(),
         reload: vi.fn(),
@@ -65,11 +58,12 @@ vi.mock('@/components/blogger/BloggerListItem.vue', async () => {
         }),
     };
 });
-vi.mock('@/components/blogger/GroupForm.vue', () => ({
-    default: { name: 'GroupForm', template: '<div>GroupForm</div>', props: ['form', 'group', 'isEdit', 'idPrefix'] },
-}));
 vi.mock('@/components/blogger/ItemActionGroup.vue', () => ({
-    default: { name: 'ItemActionGroup', template: '<div><slot name="prefix" />ItemActionGroup</div>' },
+    default: {
+        name: 'ItemActionGroup',
+        props: ['canEdit', 'isCreatingPost', 'isEditing', 'isPostsExpanded'],
+        template: '<div><slot name="prefix" />ItemActionGroup</div>',
+    },
 }));
 vi.mock('@/components/blogger/PostForm.vue', () => ({
     default: { name: 'PostForm', template: '<div>PostForm</div>', props: ['form', 'groupId'] },
@@ -88,6 +82,7 @@ describe('GroupListItem.vue', () => {
     const mockGroup: AdminGroup = {
         id: 1,
         user_id: 1,
+        can_edit: true,
         name: 'Test Group',
         slug: 'test-group',
         content: 'Test Content',
@@ -110,29 +105,20 @@ describe('GroupListItem.vue', () => {
         expect(context.subtitle).toBe(mockGroup.slug);
     });
 
-    it('renders GroupForm in edit-form slot', async () => {
+    it('navigates to the dedicated group editor when edit is selected', async () => {
         const wrapper = mount(GroupListItem, { props: defaultProps });
         const { context } = wrapper.findComponent(BloggerListItem).props() as { context: BloggerItemContext<AdminGroup> };
         context.actions.edit();
-        await nextTick();
 
-        const groupForm = wrapper.findComponent(GroupForm);
-        expect(groupForm.exists()).toBe(true);
-        expect(groupForm.props('isEdit')).toBeDefined();
-        expect(groupForm.props('group')).toEqual(mockGroup);
+        expect(router.visit).toHaveBeenCalledWith('mock-route');
+        expect((global as any).route).toHaveBeenCalledWith('blogger.groups.content.edit', mockGroup.id);
+        expect(wrapper.findComponent({ name: 'GroupForm' }).exists()).toBe(false);
     });
 
-    it('uses the latest group props when opening the edit form', async () => {
-        const wrapper = mount(GroupListItem, { props: defaultProps });
-        const updatedGroup = { ...mockGroup, name: 'Updated Group' };
+    it('shows edit action according to the policy-derived item permission', async () => {
+        const wrapper = mount(GroupListItem, { props: { item: { ...mockGroup, can_edit: false } } });
 
-        await wrapper.setProps({ item: updatedGroup });
-        const { context } = wrapper.findComponent(BloggerListItem).props() as { context: BloggerItemContext<AdminGroup> };
-        context.actions.edit();
-        await nextTick();
-
-        expect(wrapper.findComponent(GroupForm).props('group')).toEqual(updatedGroup);
-        expect(context.editForm.name).toBe('Updated Group');
+        expect(wrapper.findComponent({ name: 'ItemActionGroup' }).props('canEdit')).toBe(false);
     });
 
     it('renders PostForm in create-post-form slot', async () => {
@@ -146,16 +132,4 @@ describe('GroupListItem.vue', () => {
         expect(postForm.props('groupId')).toBe(mockGroup.id);
     });
 
-    it('submits the local entity form when GroupForm emits submit', async () => {
-        const wrapper = mount(GroupListItem, { props: defaultProps });
-        const { context } = wrapper.findComponent(BloggerListItem).props() as { context: BloggerItemContext<AdminGroup> };
-        context.actions.edit();
-        await nextTick();
-
-        const groupForm = wrapper.findComponent(GroupForm);
-        const mockForm = { name: 'Updated Group' };
-        groupForm.vm.$emit('submit', mockForm);
-
-        expect(groupForm.exists()).toBe(true);
-    });
 });

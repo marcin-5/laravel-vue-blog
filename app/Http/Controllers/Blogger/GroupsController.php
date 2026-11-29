@@ -37,7 +37,12 @@ class GroupsController extends AuthenticatedController
         $this->authorize('viewAny', Group::class);
         $user = $request->user();
 
-        $groups = $this->groupService->getUserGroups($user);
+        $groups = $this->groupService->getUserGroups($user)
+            ->map(function (Group $group) use ($user): Group {
+                $group->setAttribute('can_edit', $user->can('update', $group));
+
+                return $group;
+            });
 
         return Inertia::render('app/blogger/Groups', [
             'groups' => $groups,
@@ -82,6 +87,33 @@ class GroupsController extends AuthenticatedController
         return Inertia::render('app/blogger/ThemeManagement', [
             'entityType' => 'group',
             'entities' => $entities,
+        ]);
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('app/blogger/GroupEditor', [
+            'group' => null,
+            'isEdit' => false,
+        ]);
+    }
+
+    public function edit(Group $group): Response
+    {
+        return Inertia::render('app/blogger/GroupEditor', [
+            'group' => $group->only([
+                'id',
+                'name',
+                'content',
+                'footer',
+                'is_published',
+                'allow_registration',
+                'locale',
+                'sidebar',
+                'page_size',
+                'theme',
+            ]),
+            'isEdit' => true,
         ]);
     }
 
