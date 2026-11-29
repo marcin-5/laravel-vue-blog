@@ -7,7 +7,6 @@ namespace App\Queries\Blogger;
 use App\Builders\UserBuilder;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Http\Request;
 
 class GroupMembersQuery
 {
@@ -15,21 +14,25 @@ class GroupMembersQuery
 
     /**
      * Handle the query to fetch group members for a blog owner.
+     *
+     * @param array{
+     *     per_page: int|string,
+     *     sort_by: 'email'|'name'|'joined_at'|'role',
+     *     sort_dir: 'asc'|'desc',
+     *     group_id?: mixed
+     * } $filters
      */
-    public function handle(Request $request, int $ownerId): LengthAwarePaginator
+    public function handle(array $filters, int $ownerId): LengthAwarePaginator
     {
-        $groupId = $this->getGroupId($request->input('group_id'));
-        $sortBy = $this->getSortBy($request->input('sort_by'));
-        $sortDirection = $this->getSortDirection($request->input('sort_dir', 'asc'));
+        $groupId = $this->getGroupId($filters['group_id'] ?? null);
 
         return User::query()
             ->select(['users.id', 'users.name', 'users.email'])
             ->withGroupMembership()
             ->forGroupOwner($ownerId)
             ->when($groupId !== null, fn(UserBuilder $query) => $query->inGroup($groupId))
-            ->orderByMemberField($sortBy, $sortDirection)
-            ->paginate($this->getPerPage($request))
-            ->withQueryString();
+            ->orderByMemberField($filters['sort_by'], $filters['sort_dir'])
+            ->paginate($this->getPerPage($filters['per_page']));
     }
 
     private function getGroupId(mixed $groupId): ?int
@@ -43,35 +46,15 @@ class GroupMembersQuery
         return is_int($validatedGroupId) && $validatedGroupId > 0 ? $validatedGroupId : null;
     }
 
-    private function getSortBy(mixed $sortBy): string
-    {
-        return in_array($sortBy, ['email', 'name', 'joined_at', 'role'], true)
-            ? $sortBy
-            : 'email';
-    }
-
-    private function getSortDirection(mixed $direction): string
-    {
-        return in_array($direction, ['asc', 'desc'], true)
-            ? $direction
-            : 'asc';
-    }
-
     /**
      * Get the number of items per page.
      */
-    private function getPerPage(Request $request): int
+    private function getPerPage(int|string $perPage): int
     {
-        $perPage = $request->input('per_page', 10);
-
         if ($perPage === 'all') {
             return self::MAX_ITEMS_PER_PAGE;
         }
 
-        if ((!is_string($perPage) && !is_int($perPage)) || !ctype_digit((string) $perPage)) {
-            return 10;
-        }
-
-        return max(1, (int) $perPage);
+        return (int) $perPage;
     }
 }

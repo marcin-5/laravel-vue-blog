@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Blogger;
 use App\Builders\SimpleSeoBuilder;
 use App\Http\Controllers\Concerns\FormatsPaginator;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Blogger\GroupMembersIndexRequest;
 use App\Http\Requests\Blogger\StoreGroupMemberRequest;
 use App\Http\Requests\Blogger\UpdateGroupMemberRequest;
 use App\Models\Group;
@@ -16,7 +17,6 @@ use App\Services\TranslationService;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -33,7 +33,7 @@ class GroupMembersController extends Controller
     /**
      * @throws FileNotFoundException
      */
-    public function index(Request $request, GroupMembersQuery $query): Response
+    public function index(GroupMembersIndexRequest $request, GroupMembersQuery $query): Response
     {
         $user = $request->user();
         $isAdmin = $user->isAdmin();
@@ -42,25 +42,13 @@ class GroupMembersController extends Controller
             ? $request->integer('owner_id')
             : (int) $user->id;
 
-        $perPage = $request->query('per_page', 10);
-        if ((!is_string($perPage) && !is_int($perPage))
-            || ($perPage !== 'all' && (!ctype_digit((string) $perPage) || (int) $perPage < 1))) {
-            $perPage = 10;
-        }
-
-        $sortBy = $request->query('sort_by', 'email');
-        if (!in_array($sortBy, ['email', 'name', 'joined_at', 'role'], true)) {
-            $sortBy = 'email';
-        }
-
-        $sortDirection = $request->query('sort_dir', 'asc');
-        if (!in_array($sortDirection, ['asc', 'desc'], true)) {
-            $sortDirection = 'asc';
-        }
-
-        $request->query->set('per_page', $perPage);
-        $request->query->set('sort_by', $sortBy);
-        $request->query->set('sort_dir', $sortDirection);
+        /** @var array{
+         *     per_page: int|string,
+         *     sort_by: 'email'|'name'|'joined_at'|'role',
+         *     sort_dir: 'asc'|'desc'
+         * } $filters
+         */
+        $filters = $request->validated();
 
         $groups = Group::query()
             ->where('user_id', $ownerId)
@@ -68,7 +56,12 @@ class GroupMembersController extends Controller
             ->orderBy('name')
             ->get();
 
-        $members = $query->handle($request, $ownerId);
+        $queryParameters = array_replace($request->query(), $filters);
+        unset($queryParameters['page']);
+
+        $members = $query->handle($filters + [
+            'group_id' => $request->query('group_id'),
+        ], $ownerId)->appends($queryParameters);
 
         // List of owners (users with at least one group) – for admin only
         $owners = [];
@@ -85,9 +78,9 @@ class GroupMembersController extends Controller
         return Inertia::render('app/blogger/GroupMembers', [
             'filters' => [
                 'group_id' => $request->integer('group_id') ?: null,
-                'per_page' => $perPage,
-                'sort_by' => $sortBy,
-                'sort_dir' => $sortDirection,
+                'per_page' => $filters['per_page'],
+                'sort_by' => $filters['sort_by'],
+                'sort_dir' => $filters['sort_dir'],
                 'owner_id' => $ownerId,
             ],
             'isAdmin' => $isAdmin,

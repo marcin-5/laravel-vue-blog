@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Blogger;
 
+use App\Http\Requests\Blogger\GroupMembersIndexRequest;
 use App\Models\Group;
 use App\Models\GroupMember;
 use App\Models\User;
@@ -17,6 +18,36 @@ class GroupMembersIndexTest extends TestCase
     {
         $this->get(route('blogger.groups.members.index'))
             ->assertRedirect(route('login'));
+    }
+
+    public function test_index_request_normalizes_invalid_filters_to_defaults(): void
+    {
+        $validated = $this->validatedIndexRequestFilters([
+            'per_page' => 0,
+            'sort_by' => ['role'],
+            'sort_dir' => ['desc'],
+        ]);
+
+        expect($validated)->toMatchArray([
+            'per_page' => 10,
+            'sort_by' => 'email',
+            'sort_dir' => 'asc',
+        ]);
+    }
+
+    public function test_index_request_preserves_all_and_allowed_sorting_filters(): void
+    {
+        $validated = $this->validatedIndexRequestFilters([
+            'per_page' => 'all',
+            'sort_by' => 'joined_at',
+            'sort_dir' => 'desc',
+        ]);
+
+        expect($validated)->toMatchArray([
+            'per_page' => 'all',
+            'sort_by' => 'joined_at',
+            'sort_dir' => 'desc',
+        ]);
     }
 
     public function test_blogger_receives_only_their_groups_and_members(): void
@@ -71,6 +102,52 @@ class GroupMembersIndexTest extends TestCase
             );
     }
 
+    public function test_blogger_receives_the_default_page_size_when_zero_is_requested(): void
+    {
+        $owner = User::factory()->create(['role' => 'blogger']);
+        $group = Group::factory()->create(['user_id' => $owner->id]);
+        $members = User::factory()->count(11)->create();
+        $group->members()->attach($members->pluck('id')->all(), ['role' => GroupMember::ROLE_MEMBER]);
+
+        $this->actingAs($owner)
+            ->get(route('blogger.groups.members.index', ['per_page' => 0]))
+            ->assertSuccessful()
+            ->assertInertia(fn(Assert $page) => $page
+                ->component('app/blogger/GroupMembers')
+                ->where('filters.per_page', 10)
+                ->where('filters.sort_by', 'email')
+                ->where('filters.sort_dir', 'asc')
+                ->has('members', 10)
+                ->where('pagination.last_page', 2)
+                ->where('pagination.nextUrl', function (string $url): bool {
+                    expect($url)
+                        ->toContain('per_page=10')
+                        ->toContain('sort_by=email')
+                        ->toContain('sort_dir=asc');
+
+                    return true;
+                }),
+            );
+    }
+
+    public function test_blogger_can_request_all_members(): void
+    {
+        $owner = User::factory()->create(['role' => 'blogger']);
+        $group = Group::factory()->create(['user_id' => $owner->id]);
+        $members = User::factory()->count(2)->create();
+        $group->members()->attach($members->pluck('id')->all(), ['role' => GroupMember::ROLE_MEMBER]);
+
+        $this->actingAs($owner)
+            ->get(route('blogger.groups.members.index', ['per_page' => 'all']))
+            ->assertSuccessful()
+            ->assertInertia(fn(Assert $page) => $page
+                ->component('app/blogger/GroupMembers')
+                ->where('filters.per_page', 'all')
+                ->has('members', 2)
+                ->where('pagination.last_page', 1),
+            );
+    }
+
     public function test_admin_can_filter_by_owner_group_sorting_and_pagination(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
@@ -119,5 +196,16 @@ class GroupMembersIndexTest extends TestCase
                     && str_contains($url, 'sort_dir=desc')
                     && str_contains($url, 'page=2')),
             );
+    }
+
+    private function validatedIndexRequestFilters(array $query): array
+    {
+        $request = GroupMembersIndexRequest::create('/', 'GET', $query);
+        $request->setContainer($this->app);
+        $request->setRedirector($this->app['redirect']);
+        $request->setUserResolver(fn(): User => new User);
+        $request->validateResolved();
+
+        return $request->validated();
     }
 }

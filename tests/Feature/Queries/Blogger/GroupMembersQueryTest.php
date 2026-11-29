@@ -7,7 +7,6 @@ use App\Models\GroupMember;
 use App\Models\User;
 use App\Queries\Blogger\GroupMembersQuery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\Request;
 
 uses(RefreshDatabase::class);
 
@@ -40,11 +39,15 @@ beforeEach(function () {
     $this->otherGroup->members()->attach($this->user1->id, ['role' => GroupMember::ROLE_MEMBER, 'joined_at' => now()]);
 
     $this->query = new GroupMembersQuery;
+    $this->filters = fn(array $overrides = []): array => array_replace([
+        'per_page' => 10,
+        'sort_by' => 'email',
+        'sort_dir' => 'asc',
+    ], $overrides);
 });
 
 it('returns members of all groups owned by the owner', function () {
-    $request = new Request;
-    $result = $this->query->handle($request, $this->owner->id);
+    $result = $this->query->handle(($this->filters)(), $this->owner->id);
 
     expect($result->total())->toBe(3);
     $emails = $result->pluck('email')->toArray();
@@ -53,8 +56,8 @@ it('returns members of all groups owned by the owner', function () {
 });
 
 it('filters members by group_id', function () {
-    $request = new Request(['group_id' => $this->group1->id]);
-    $result = $this->query->handle($request, $this->owner->id);
+    $filters = ($this->filters)(['group_id' => $this->group1->id]);
+    $result = $this->query->handle($filters, $this->owner->id);
 
     expect($result->total())->toBe(2);
     $emails = $result->pluck('email')->toArray();
@@ -63,17 +66,17 @@ it('filters members by group_id', function () {
 });
 
 it('does not return members of groups not owned by the owner', function () {
-    $request = new Request(['group_id' => $this->otherGroup->id]);
+    $filters = ($this->filters)(['group_id' => $this->otherGroup->id]);
     // The query has ->where('g.user_id', $ownerId) and joins groups as g
     // So if we filter by a group that doesn't belong to the owner, it should return empty
-    $result = $this->query->handle($request, $this->owner->id);
+    $result = $this->query->handle($filters, $this->owner->id);
 
     expect($result->total())->toBe(0);
 });
 
 it('handles per_page parameter', function () {
-    $request = new Request(['per_page' => 1]);
-    $result = $this->query->handle($request, $this->owner->id);
+    $filters = ($this->filters)(['per_page' => 1]);
+    $result = $this->query->handle($filters, $this->owner->id);
 
     expect($result->perPage())->toBe(1);
     expect($result->count())->toBe(1);
@@ -81,16 +84,15 @@ it('handles per_page parameter', function () {
 });
 
 it('handles per_page=all parameter', function () {
-    $request = new Request(['per_page' => 'all']);
-    $result = $this->query->handle($request, $this->owner->id);
+    $filters = ($this->filters)(['per_page' => 'all']);
+    $result = $this->query->handle($filters, $this->owner->id);
 
     expect($result->perPage())->toBe(100000);
     expect($result->total())->toBe(3);
 });
 
 it('sorts members by email ascending by default', function () {
-    $request = new Request;
-    $result = $this->query->handle($request, $this->owner->id);
+    $result = $this->query->handle(($this->filters)(), $this->owner->id);
 
     $emails = $result->pluck('email')->toArray();
     expect($emails[0])->toBe('alice@example.com');
@@ -99,8 +101,8 @@ it('sorts members by email ascending by default', function () {
 });
 
 it('sorts members by name descending', function () {
-    $request = new Request(['sort_by' => 'name', 'sort_dir' => 'desc']);
-    $result = $this->query->handle($request, $this->owner->id);
+    $filters = ($this->filters)(['sort_by' => 'name', 'sort_dir' => 'desc']);
+    $result = $this->query->handle($filters, $this->owner->id);
 
     $names = $result->pluck('name')->toArray();
     expect($names[0])->toBe('John Doe');
@@ -109,8 +111,8 @@ it('sorts members by name descending', function () {
 });
 
 it('sorts members by role', function () {
-    $request = new Request(['sort_by' => 'role', 'sort_dir' => 'asc']);
-    $result = $this->query->handle($request, $this->owner->id);
+    $filters = ($this->filters)(['sort_by' => 'role', 'sort_dir' => 'asc']);
+    $result = $this->query->handle($filters, $this->owner->id);
 
     $roles = $result->pluck('role')->toArray();
     // member, member, moderator (alphabetical)
@@ -122,8 +124,8 @@ it('sorts members by role', function () {
 });
 
 it('sorts members by joined_at', function () {
-    $request = new Request(['sort_by' => 'joined_at', 'sort_dir' => 'desc']);
-    $result = $this->query->handle($request, $this->owner->id);
+    $filters = ($this->filters)(['sort_by' => 'joined_at', 'sort_dir' => 'desc']);
+    $result = $this->query->handle($filters, $this->owner->id);
 
     $emails = $result->pluck('email')->toArray();
     // user3 (now), user2 (now-1), user1 (now-2)
@@ -132,9 +134,9 @@ it('sorts members by joined_at', function () {
     expect($emails[2])->toBe('john@example.com');
 });
 
-it('falls back to ascending order when the requested sort direction is invalid', function () {
-    $request = new Request(['sort_by' => 'name', 'sort_dir' => 'desc;drop table users']);
-    $result = $this->query->handle($request, $this->owner->id);
+it('sorts members by name ascending using normalized filters', function () {
+    $filters = ($this->filters)(['sort_by' => 'name', 'sort_dir' => 'asc']);
+    $result = $this->query->handle($filters, $this->owner->id);
 
     expect($result->pluck('name')->toArray())->toBe([
         'Alice Brown',
@@ -143,9 +145,8 @@ it('falls back to ascending order when the requested sort direction is invalid',
     ]);
 });
 
-it('falls back to the default page size when per_page is an array', function () {
-    $request = new Request(['per_page' => ['25']]);
-    $result = $this->query->handle($request, $this->owner->id);
+it('uses the normalized default page size', function () {
+    $result = $this->query->handle(($this->filters)(), $this->owner->id);
 
     expect($result->perPage())->toBe(10);
     expect($result->total())->toBe(3);
