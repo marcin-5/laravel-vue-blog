@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -9,7 +10,9 @@ import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
+    errors?: Record<string, string>;
     groupId: string;
+    processing?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -20,7 +23,7 @@ const { t } = useI18n();
 const email = shallowRef('');
 const role = shallowRef<GroupRole>('member');
 
-const canSubmit = computed(() => props.groupId !== 'all' && email.value.trim().length > 0);
+const canSubmit = computed(() => props.groupId !== 'all' && email.value.trim().length > 0 && !props.processing);
 
 function isGroupRole(value: AcceptableValue | undefined): value is GroupRole {
     return typeof value === 'string' && GROUP_MEMBER_ROLES.includes(value as GroupRole);
@@ -50,13 +53,27 @@ function handleSubmit(): void {
 <template>
     <form class="grid grid-cols-1 items-end gap-3 md:grid-cols-5" @submit.prevent="handleSubmit">
         <div class="md:col-span-2">
-            <label class="mb-1 block text-sm text-muted-foreground">{{ t('list.email') }}</label>
-            <Input v-model="email" :placeholder="t('list.email')" required type="email" />
+            <label class="mb-1 block text-sm text-muted-foreground" for="group-member-email">{{ t('list.email') }}</label>
+            <Input
+                id="group-member-email"
+                v-model="email"
+                :aria-describedby="props.errors?.email ? 'group-member-email-error' : undefined"
+                :aria-invalid="props.errors?.email ? 'true' : undefined"
+                :disabled="props.processing"
+                :placeholder="t('list.email')"
+                required
+                type="email"
+            />
+            <InputError id="group-member-email-error" role="alert" :message="props.errors?.email" />
         </div>
         <div>
-            <label class="mb-1 block text-sm text-muted-foreground">{{ t('list.role') }}</label>
-            <Select :model-value="role" @update:model-value="handleRoleChange">
-                <SelectTrigger>
+            <label class="mb-1 block text-sm text-muted-foreground" for="group-member-role">{{ t('list.role') }}</label>
+            <Select :disabled="props.processing" :model-value="role" @update:model-value="handleRoleChange">
+                <SelectTrigger
+                    id="group-member-role"
+                    :aria-describedby="props.errors?.role ? 'group-member-role-error' : undefined"
+                    :aria-invalid="props.errors?.role ? 'true' : undefined"
+                >
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -65,9 +82,12 @@ function handleSubmit(): void {
                     </SelectItem>
                 </SelectContent>
             </Select>
+            <InputError id="group-member-role-error" role="alert" :message="props.errors?.role" />
         </div>
         <div>
-            <Button :disabled="!canSubmit" type="submit">{{ t('list.add') }}</Button>
+            <Button :disabled="!canSubmit" type="submit">
+                {{ props.processing ? t('blogger.group_members.adding') : t('list.add') }}
+            </Button>
         </div>
     </form>
 </template>

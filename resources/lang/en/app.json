@@ -324,6 +324,13 @@
             "stats": "Statistics",
             "groups_members": "Group members"
         },
+        "group_members": {
+            "add_success": "Member added successfully.",
+            "role_updated": "Member role updated successfully.",
+            "member_removed": "Member removed successfully.",
+            "confirm_remove": "Remove {email} from this group?",
+            "adding": "Adding…"
+        },
         "groups": {
             "title": "Groups",
             "empty": "No groups found.",

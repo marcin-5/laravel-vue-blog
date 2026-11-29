@@ -325,6 +325,13 @@
             "stats": "Statystyki",
             "groups_members": "Członkowie grup"
         },
+        "group_members": {
+            "add_success": "Członek został dodany.",
+            "role_updated": "Rola członka została zmieniona.",
+            "member_removed": "Członek został usunięty.",
+            "confirm_remove": "Czy na pewno usunąć {email} z tej grupy?",
+            "adding": "Dodawanie…"
+        },
         "groups": {
             "title": "Grupy",
             "empty": "Nie znaleziono grup.",

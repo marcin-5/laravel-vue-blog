@@ -1,10 +1,13 @@
 <script lang="ts" setup>
 import GroupMemberRow from '@/pages/app/blogger/components/GroupMemberRow.vue';
+import InputError from '@/components/InputError.vue';
 import type { GroupMember, GroupRole } from '@/types/group-members.types';
 import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
+    isProcessing?: boolean;
     members: GroupMember[];
+    roleError?: string;
 }>();
 
 const emit = defineEmits<{
@@ -21,6 +24,7 @@ function handleRoleChange(member: GroupMember, role: GroupRole): void {
 
 <template>
     <div class="overflow-x-auto">
+        <InputError role="alert" :message="props.roleError" />
         <table class="w-full text-left text-sm">
             <thead class="border-b">
                 <tr>
@@ -36,6 +40,7 @@ function handleRoleChange(member: GroupMember, role: GroupRole): void {
                     v-for="member in props.members"
                     :key="member.id"
                     :member="member"
+                    :processing="props.isProcessing"
                     @remove="emit('remove', $event)"
                     @role-change="handleRoleChange"
                 />

@@ -8,6 +8,7 @@ import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
     member: GroupMember;
+    processing?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -28,6 +29,14 @@ function handleRoleChange(value: AcceptableValue | undefined): void {
 
     emit('roleChange', props.member, value);
 }
+
+function requestRemoval(): void {
+    if (!window.confirm(t('blogger.group_members.confirm_remove', { email: props.member.email }))) {
+        return;
+    }
+
+    emit('remove', props.member);
+}
 </script>
 
 <template>
@@ -36,7 +45,7 @@ function handleRoleChange(value: AcceptableValue | undefined): void {
         <td class="py-2 pr-2">{{ props.member.name }}</td>
         <td class="py-2 pr-2">{{ props.member.joined_at }}</td>
         <td class="py-2 pr-2">
-            <Select :model-value="props.member.role" @update:model-value="handleRoleChange">
+            <Select :disabled="props.processing" :model-value="props.member.role" @update:model-value="handleRoleChange">
                 <SelectTrigger class="w-40">
                     <SelectValue />
                 </SelectTrigger>
@@ -48,7 +57,9 @@ function handleRoleChange(value: AcceptableValue | undefined): void {
             </Select>
         </td>
         <td class="py-2 pr-2 text-right">
-            <Button variant="destructive" @click="emit('remove', props.member)">{{ t('list.remove') }}</Button>
+            <Button :disabled="props.processing" type="button" variant="destructive" @click="requestRemoval">
+                {{ t('list.remove') }}
+            </Button>
         </td>
     </tr>
 </template>

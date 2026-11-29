@@ -1,6 +1,6 @@
 import type { GroupMember } from '@/types/group-members.types';
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent } from 'vue';
 import GroupMembersTable from '../GroupMembersTable.vue';
 
@@ -41,6 +41,10 @@ function mountTable(members: GroupMember[]) {
 }
 
 describe('GroupMembersTable.vue', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
     it('renders one row per member and forwards row actions', async () => {
         const wrapper = mountTable([member]);
 
@@ -50,6 +54,7 @@ describe('GroupMembersTable.vue', () => {
         await wrapper.find('select').setValue('moderator');
         expect(wrapper.emitted('roleChange')).toEqual([[member, 'moderator']]);
 
+        vi.spyOn(window, 'confirm').mockReturnValue(true);
         await wrapper.find('button').trigger('click');
         expect(wrapper.emitted('remove')).toEqual([[member]]);
     });

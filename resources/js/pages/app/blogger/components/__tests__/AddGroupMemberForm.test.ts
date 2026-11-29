@@ -14,9 +14,9 @@ const Select = defineComponent({
     template: '<select :value="modelValue ?? \'\'" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
 });
 
-function mountForm(groupId = 'all') {
+function mountForm(groupId = 'all', errors: Record<string, string> = {}, processing = false) {
     return mount(AddGroupMemberForm, {
-        props: { groupId },
+        props: { groupId, errors, processing },
         global: {
             stubs: {
                 Button: { template: '<button v-bind="$attrs"><slot /></button>' },
@@ -57,8 +57,25 @@ describe('AddGroupMemberForm.vue', () => {
 
         const onSuccess = submissions?.[0]?.[1];
         expect(onSuccess).toEqual(expect.any(Function));
+        expect((wrapper.find('input[type="email"]').element as HTMLInputElement).value).toBe('member@example.com');
         (onSuccess as () => void)();
         await nextTick();
         expect((wrapper.find('input[type="email"]').element as HTMLInputElement).value).toBe('');
+    });
+
+    it('shows field validation errors and disables submission while processing', () => {
+        const wrapper = mountForm(
+            '4',
+            {
+                email: 'The selected user is already a member of this group.',
+                role: 'Select a valid role.',
+            },
+            true,
+        );
+
+        expect(wrapper.text()).toContain('The selected user is already a member of this group.');
+        expect(wrapper.text()).toContain('Select a valid role.');
+        expect(wrapper.find('input[type="email"]').attributes('aria-invalid')).toBe('true');
+        expect(wrapper.find('button').attributes('disabled')).toBeDefined();
     });
 });

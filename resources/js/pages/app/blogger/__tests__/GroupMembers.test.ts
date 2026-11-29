@@ -5,7 +5,7 @@ import GroupMembersTable from '@/pages/app/blogger/components/GroupMembersTable.
 import type { GroupMember } from '@/types/group-members.types';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
-import { defineComponent, shallowRef } from 'vue';
+import { defineComponent, nextTick, shallowRef } from 'vue';
 import GroupMembers from '../GroupMembers.vue';
 
 const mocks = vi.hoisted(() => ({
@@ -46,15 +46,18 @@ const defaultProps = {
     members: [member],
     owners: [{ id: 7, name: 'Jane Doe', email: 'jane@example.com' }],
     pagination: undefined,
+    errors: {},
 };
 
 function setComposableState() {
-    mocks.useGroupMembers.mockReturnValue({
+    const state = {
         groupId: shallowRef('all'),
         ownerId: shallowRef(null),
         perPage: shallowRef('10'),
         sortBy: shallowRef('email'),
         sortDir: shallowRef('asc'),
+        isAdding: shallowRef(false),
+        isMutating: shallowRef(false),
         changeGroup: vi.fn(),
         changeOwner: vi.fn(),
         changePerPage: vi.fn(),
@@ -64,31 +67,38 @@ function setComposableState() {
         addMember: vi.fn(),
         removeMember: vi.fn(),
         visitPage: vi.fn(),
-    });
+    };
+
+    mocks.useGroupMembers.mockReturnValue(state);
+
+    return state;
 }
 
 function mountPage(props = defaultProps) {
-    setComposableState();
+    const state = setComposableState();
 
-    return mount(GroupMembers, {
-        props,
-        global: {
-            stubs: {
-                AppLayout: { name: 'AppLayout', template: '<div><slot /></div>' },
-                Button: { template: '<button v-bind="$attrs"><slot /></button>' },
-                Select,
-                SelectContent: { template: '<slot />' },
-                SelectItem: { template: '<option :value="$attrs.value"><slot /></option>' },
-                SelectTrigger: { template: '<span><slot /></span>' },
-                SelectValue: { template: '<span />' },
+    return {
+        state,
+        wrapper: mount(GroupMembers, {
+            props,
+            global: {
+                stubs: {
+                    AppLayout: { name: 'AppLayout', template: '<div><slot /></div>' },
+                    Button: { template: '<button v-bind="$attrs"><slot /></button>' },
+                    Select,
+                    SelectContent: { template: '<slot />' },
+                    SelectItem: { template: '<option :value="$attrs.value"><slot /></option>' },
+                    SelectTrigger: { template: '<span><slot /></span>' },
+                    SelectValue: { template: '<span />' },
+                },
             },
-        },
-    });
+        }),
+    };
 }
 
 describe('GroupMembers.vue', () => {
     it('composes filters, add form, table, and pagination with page props', () => {
-        const wrapper = mountPage();
+        const { wrapper } = mountPage();
 
         expect(wrapper.findComponent(GroupMembersFilters).props()).toMatchObject({
             groups: defaultProps.groups,
@@ -103,11 +113,27 @@ describe('GroupMembers.vue', () => {
     });
 
     it('shows the owner selector for administrators and an empty state for empty lists', () => {
-        const adminWrapper = mountPage();
+        const { wrapper: adminWrapper } = mountPage();
         expect(adminWrapper.text()).toContain('list.owner');
 
-        const bloggerWrapper = mountPage({ ...defaultProps, isAdmin: false, members: [], owners: [] });
+        const { wrapper: bloggerWrapper } = mountPage({ ...defaultProps, isAdmin: false, members: [], owners: [] });
         expect(bloggerWrapper.text()).not.toContain('list.owner');
         expect(bloggerWrapper.text()).toContain('list.no_results');
+    });
+
+    it('shows a success status after adding a member', async () => {
+        const { state, wrapper } = mountPage();
+        const resetEmail = vi.fn();
+
+        wrapper.findComponent(AddGroupMemberForm).vm.$emit('submit', { email: 'new@example.com', role: 'member' }, resetEmail);
+
+        const onSuccess = state.addMember.mock.calls[0]?.[1];
+        expect(onSuccess).toEqual(expect.any(Function));
+
+        onSuccess?.();
+        await nextTick();
+
+        expect(resetEmail).toHaveBeenCalledOnce();
+        expect(wrapper.get('[role="status"]').text()).toContain('blogger.group_members.add_success');
     });
 });

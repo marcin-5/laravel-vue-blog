@@ -111,16 +111,33 @@ describe('useGroupMembers', () => {
         const onSuccess = vi.fn();
 
         state.addMember({ email: 'new@example.com', role: 'contributor' }, onSuccess);
+        expect(state.isAdding.value).toBe(true);
         state.changeRole(member, 'moderator');
+        expect(state.isMutating.value).toBe(true);
+        mocks.patch.mock.calls[0]?.[2]?.onFinish?.();
+        expect(state.isMutating.value).toBe(false);
         state.removeMember(member);
+        expect(state.isMutating.value).toBe(true);
 
         expect(mocks.post).toHaveBeenCalledWith(
             '/blogger.groups.members.store/4',
             { email: 'new@example.com', role: 'contributor' },
-            { preserveScroll: true, onSuccess },
+            expect.objectContaining({ preserveScroll: true, onSuccess, onFinish: expect.any(Function) }),
         );
-        expect(mocks.patch).toHaveBeenCalledWith('/blogger.groups.members.update/4/12', { role: 'moderator' }, { preserveScroll: true });
-        expect(mocks.delete).toHaveBeenCalledWith('/blogger.groups.members.destroy/4/12', { preserveScroll: true });
+        expect(mocks.patch).toHaveBeenCalledWith(
+            '/blogger.groups.members.update/4/12',
+            { role: 'moderator' },
+            expect.objectContaining({ preserveScroll: true, onFinish: expect.any(Function) }),
+        );
+        expect(mocks.delete).toHaveBeenCalledWith(
+            '/blogger.groups.members.destroy/4/12',
+            expect.objectContaining({ preserveScroll: true, onFinish: expect.any(Function) }),
+        );
+
+        mocks.post.mock.calls[0]?.[2]?.onFinish?.();
+        expect(state.isAdding.value).toBe(false);
+        mocks.delete.mock.calls[0]?.[1]?.onFinish?.();
+        expect(state.isMutating.value).toBe(false);
     });
 
     it('does not add a member to all groups and visits only valid pagination URLs', () => {

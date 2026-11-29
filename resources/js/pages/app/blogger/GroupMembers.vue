@@ -7,9 +7,11 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem, Pagination } from '@/types';
 import type { GroupMember, GroupMemberFilters, GroupOwner, GroupRole, SimpleGroup } from '@/types/group-members.types';
 import { useGroupMembers } from '@/composables/useGroupMembers';
+import { shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
+    errors?: Record<string, string>;
     filters: GroupMemberFilters;
     groups: SimpleGroup[];
     isAdmin: boolean;
@@ -33,6 +35,8 @@ const {
     changeSortBy,
     changeSortDir,
     addMember,
+    isAdding,
+    isMutating,
     removeMember,
     visitPage,
 } = useGroupMembers({ filters: props.filters, isAdmin: props.isAdmin });
@@ -42,12 +46,28 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: t('blogger.breadcrumb.groups_members'), href: route('blogger.groups.members.index') },
 ];
 
+const successMessage = shallowRef<string | null>(null);
+
 function handleAddMember(payload: Parameters<typeof addMember>[0], onSuccess: () => void): void {
-    addMember(payload, onSuccess);
+    successMessage.value = null;
+    addMember(payload, () => {
+        onSuccess();
+        successMessage.value = t('blogger.group_members.add_success');
+    });
 }
 
 function handleRoleChange(member: GroupMember, role: GroupRole): void {
-    changeRole(member, role);
+    successMessage.value = null;
+    changeRole(member, role, () => {
+        successMessage.value = t('blogger.group_members.role_updated');
+    });
+}
+
+function handleMemberRemoval(member: GroupMember): void {
+    successMessage.value = null;
+    removeMember(member, () => {
+        successMessage.value = t('blogger.group_members.member_removed');
+    });
 }
 </script>
 
@@ -65,8 +85,17 @@ function handleRoleChange(member: GroupMember, role: GroupRole): void {
                 @sort-by-change="changeSortBy"
                 @sort-dir-change="changeSortDir"
             />
-            <AddGroupMemberForm :group-id="groupId" @submit="handleAddMember" />
-            <GroupMembersTable :members="props.members" @remove="removeMember" @role-change="handleRoleChange" />
+            <AddGroupMemberForm :errors="props.errors" :group-id="groupId" :processing="isAdding" @submit="handleAddMember" />
+            <p v-if="successMessage" class="text-sm text-green-700 dark:text-green-400" role="status" aria-live="polite">
+                {{ successMessage }}
+            </p>
+            <GroupMembersTable
+                :is-processing="isMutating"
+                :members="props.members"
+                :role-error="props.errors?.role"
+                @remove="handleMemberRemoval"
+                @role-change="handleRoleChange"
+            />
             <GroupMembersPagination :pagination="props.pagination" @visit-page="visitPage" />
         </div>
     </AppLayout>

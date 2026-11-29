@@ -1,6 +1,6 @@
 import type { GroupMember } from '@/types/group-members.types';
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent } from 'vue';
 import GroupMemberRow from '../GroupMemberRow.vue';
 
@@ -41,6 +41,10 @@ function mountRow() {
 }
 
 describe('GroupMemberRow.vue', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
     it('renders member details and emits role changes with the member', async () => {
         const wrapper = mountRow();
 
@@ -55,9 +59,20 @@ describe('GroupMemberRow.vue', () => {
 
     it('emits the complete member when removal is requested', async () => {
         const wrapper = mountRow();
+        vi.spyOn(window, 'confirm').mockReturnValue(true);
 
         await wrapper.find('button').trigger('click');
 
         expect(wrapper.emitted('remove')).toEqual([[member]]);
+    });
+
+    it('does not emit a removal when confirmation is cancelled', async () => {
+        const wrapper = mountRow();
+        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+        await wrapper.find('button').trigger('click');
+
+        expect(confirm).toHaveBeenCalledWith('blogger.group_members.confirm_remove');
+        expect(wrapper.emitted('remove')).toBeUndefined();
     });
 });

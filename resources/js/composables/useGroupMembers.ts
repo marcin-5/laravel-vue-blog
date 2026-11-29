@@ -23,6 +23,8 @@ export function useGroupMembers(options: UseGroupMembersOptions) {
     const sortBy = shallowRef<GroupMemberSortField>(options.filters.sort_by ?? 'email');
     const sortDir = shallowRef<GroupMemberSortDirection>(options.filters.sort_dir ?? 'asc');
     const ownerId = shallowRef<string | null>(options.filters.owner_id ? String(options.filters.owner_id) : null);
+    const isAdding = shallowRef(false);
+    const isMutating = shallowRef(false);
 
     const query = computed<GroupMembersQuery>(() => ({
         ...(groupId.value !== 'all' ? { group_id: groupId.value } : {}),
@@ -86,25 +88,49 @@ export function useGroupMembers(options: UseGroupMembersOptions) {
     }
 
     function addMember(payload: AddGroupMemberPayload, onSuccess?: () => void): void {
-        if (groupId.value === 'all') {
+        if (groupId.value === 'all' || isAdding.value) {
             return;
         }
 
+        isAdding.value = true;
         router.post(route('blogger.groups.members.store', groupId.value), payload, {
             preserveScroll: true,
             onSuccess,
+            onFinish: () => {
+                isAdding.value = false;
+            },
         });
     }
 
-    function changeRole(member: GroupMember, role: GroupMember['role']): void {
+    function changeRole(member: GroupMember, role: GroupMember['role'], onSuccess?: () => void): void {
+        if (isMutating.value) {
+            return;
+        }
+
         const payload: ChangeGroupMemberRolePayload = { role };
 
-        router.patch(route('blogger.groups.members.update', { group: member.group_id, user: member.id }), payload, { preserveScroll: true });
+        isMutating.value = true;
+        router.patch(route('blogger.groups.members.update', { group: member.group_id, user: member.id }), payload, {
+            preserveScroll: true,
+            onSuccess,
+            onFinish: () => {
+                isMutating.value = false;
+            },
+        });
     }
 
-    function removeMember(member: GroupMember): void {
+    function removeMember(member: GroupMember, onSuccess?: () => void): void {
+        if (isMutating.value) {
+            return;
+        }
+
+        isMutating.value = true;
         router.delete(route('blogger.groups.members.destroy', { group: member.group_id, user: member.id }), {
             preserveScroll: true,
+            onSuccess,
+            onFinish: () => {
+                isMutating.value = false;
+            },
         });
     }
 
@@ -122,6 +148,8 @@ export function useGroupMembers(options: UseGroupMembersOptions) {
         sortBy: readonly(sortBy),
         sortDir: readonly(sortDir),
         ownerId: readonly(ownerId),
+        isAdding: readonly(isAdding),
+        isMutating: readonly(isMutating),
         query,
         reload,
         changeOwner,
