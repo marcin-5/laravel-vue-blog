@@ -44,6 +44,12 @@ class GroupPolicy
             || $user->hasAbility('manage-group', $group);
     }
 
+    public function manageMember(User $user, Group $group, User $member): bool
+    {
+        return $this->update($user, $group)
+            && $group->members()->whereKey($member->getKey())->exists();
+    }
+
     /**
      * Determine whether the user can delete the model.
      */

@@ -131,3 +131,22 @@ it('sorts members by joined_at', function () {
     expect($emails[1])->toBe('jane@example.com');
     expect($emails[2])->toBe('john@example.com');
 });
+
+it('falls back to ascending order when the requested sort direction is invalid', function () {
+    $request = new Request(['sort_by' => 'name', 'sort_dir' => 'desc;drop table users']);
+    $result = $this->query->handle($request, $this->owner->id);
+
+    expect($result->pluck('name')->toArray())->toBe([
+        'Alice Brown',
+        'Jane Smith',
+        'John Doe',
+    ]);
+});
+
+it('falls back to the default page size when per_page is an array', function () {
+    $request = new Request(['per_page' => ['25']]);
+    $result = $this->query->handle($request, $this->owner->id);
+
+    expect($result->perPage())->toBe(10);
+    expect($result->total())->toBe(3);
+});

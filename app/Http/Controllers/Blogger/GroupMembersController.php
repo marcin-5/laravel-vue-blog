@@ -42,6 +42,26 @@ class GroupMembersController extends Controller
             ? $request->integer('owner_id')
             : (int) $user->id;
 
+        $perPage = $request->query('per_page', 10);
+        if ((!is_string($perPage) && !is_int($perPage))
+            || ($perPage !== 'all' && (!ctype_digit((string) $perPage) || (int) $perPage < 1))) {
+            $perPage = 10;
+        }
+
+        $sortBy = $request->query('sort_by', 'email');
+        if (!in_array($sortBy, ['email', 'name', 'joined_at', 'role'], true)) {
+            $sortBy = 'email';
+        }
+
+        $sortDirection = $request->query('sort_dir', 'asc');
+        if (!in_array($sortDirection, ['asc', 'desc'], true)) {
+            $sortDirection = 'asc';
+        }
+
+        $request->query->set('per_page', $perPage);
+        $request->query->set('sort_by', $sortBy);
+        $request->query->set('sort_dir', $sortDirection);
+
         $groups = Group::query()
             ->where('user_id', $ownerId)
             ->select(['id', 'name'])
@@ -65,9 +85,9 @@ class GroupMembersController extends Controller
         return Inertia::render('app/blogger/GroupMembers', [
             'filters' => [
                 'group_id' => $request->integer('group_id') ?: null,
-                'per_page' => $request->query('per_page', 10),
-                'sort_by' => $request->query('sort_by', 'email'),
-                'sort_dir' => $request->query('sort_dir', 'asc') === 'desc' ? 'desc' : 'asc',
+                'per_page' => $perPage,
+                'sort_by' => $sortBy,
+                'sort_dir' => $sortDirection,
                 'owner_id' => $ownerId,
             ],
             'isAdmin' => $isAdmin,
@@ -96,8 +116,6 @@ class GroupMembersController extends Controller
 
     public function update(UpdateGroupMemberRequest $request, Group $group, User $user): RedirectResponse
     {
-        $this->authorize('update', $group);
-
         $this->memberService->updateMember($group, $user, $request->validated('role'));
 
         return back()->with('success', __('Role updated'));
@@ -105,7 +123,7 @@ class GroupMembersController extends Controller
 
     public function destroy(Group $group, User $user): RedirectResponse
     {
-        $this->authorize('update', $group);
+        $this->authorize('manageMember', [$group, $user]);
 
         $this->memberService->removeMember($group, $user);
 

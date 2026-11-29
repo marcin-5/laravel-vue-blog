@@ -18,29 +18,43 @@ class GroupMembersQuery
      */
     public function handle(Request $request, int $ownerId): LengthAwarePaginator
     {
+        $groupId = $this->getGroupId($request->input('group_id'));
+        $sortBy = $this->getSortBy($request->input('sort_by'));
+        $sortDirection = $this->getSortDirection($request->input('sort_dir', 'asc'));
+
         return User::query()
             ->select(['users.id', 'users.name', 'users.email'])
             ->withGroupMembership()
             ->forGroupOwner($ownerId)
-            ->when($request->integer('group_id'), fn(UserBuilder $q, int $id) => $q->inGroup($id))
-            ->when(
-                $this->isValidSort($request->input('sort_by')),
-                fn(UserBuilder $q) => $q->orderByMemberField(
-                    $request->input('sort_by'),
-                    $request->input('sort_dir', 'asc'),
-                ),
-                fn(UserBuilder $q) => $q->orderBy('users.email', 'asc'),
-            )
+            ->when($groupId !== null, fn(UserBuilder $query) => $query->inGroup($groupId))
+            ->orderByMemberField($sortBy, $sortDirection)
             ->paginate($this->getPerPage($request))
             ->withQueryString();
     }
 
-    /**
-     * Determine if the provided sort field is valid.
-     */
-    private function isValidSort(?string $sortBy): bool
+    private function getGroupId(mixed $groupId): ?int
     {
-        return in_array($sortBy, ['email', 'name', 'joined_at', 'role'], true);
+        if (!is_string($groupId) && !is_int($groupId)) {
+            return null;
+        }
+
+        $validatedGroupId = filter_var($groupId, FILTER_VALIDATE_INT);
+
+        return is_int($validatedGroupId) && $validatedGroupId > 0 ? $validatedGroupId : null;
+    }
+
+    private function getSortBy(mixed $sortBy): string
+    {
+        return in_array($sortBy, ['email', 'name', 'joined_at', 'role'], true)
+            ? $sortBy
+            : 'email';
+    }
+
+    private function getSortDirection(mixed $direction): string
+    {
+        return in_array($direction, ['asc', 'desc'], true)
+            ? $direction
+            : 'asc';
     }
 
     /**
@@ -52,6 +66,10 @@ class GroupMembersQuery
 
         if ($perPage === 'all') {
             return self::MAX_ITEMS_PER_PAGE;
+        }
+
+        if ((!is_string($perPage) && !is_int($perPage)) || !ctype_digit((string) $perPage)) {
+            return 10;
         }
 
         return max(1, (int) $perPage);

@@ -2,8 +2,12 @@
 
 namespace App\Http\Requests\Blogger;
 
+use App\Enums\GroupRole;
+use App\Models\Group;
+use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateGroupMemberRequest extends FormRequest
 {
@@ -12,7 +16,12 @@ class UpdateGroupMemberRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        $group = $this->route('group');
+        $member = $this->route('user');
+
+        return $group instanceof Group
+            && $member instanceof User
+            && ($this->user()?->can('manageMember', [$group, $member]) ?? false);
     }
 
     /**
@@ -23,7 +32,7 @@ class UpdateGroupMemberRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'role' => ['required', 'string', \Illuminate\Validation\Rule::enum(\App\Enums\GroupRole::class)],
+            'role' => ['required', Rule::enum(GroupRole::class)],
         ];
     }
 }

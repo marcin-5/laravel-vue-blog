@@ -5,6 +5,7 @@ namespace App\Services\Blogger;
 use App\Models\Group;
 use App\Models\GroupMember;
 use App\Models\User;
+use Illuminate\Validation\ValidationException;
 
 class GroupMemberService
 {
@@ -15,11 +16,15 @@ class GroupMemberService
     {
         $userToAdd = User::where('email', $email)->firstOrFail();
 
-        $group->members()->syncWithoutDetaching([
-            $userToAdd->id => [
-                'role' => $role,
-                'joined_at' => now(),
-            ],
+        if ($group->members()->whereKey($userToAdd->getKey())->exists()) {
+            throw ValidationException::withMessages([
+                'email' => __('The selected user is already a member of this group.'),
+            ]);
+        }
+
+        $group->members()->attach($userToAdd->id, [
+            'role' => $role,
+            'joined_at' => now(),
         ]);
     }
 

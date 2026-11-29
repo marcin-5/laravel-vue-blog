@@ -47,6 +47,30 @@ class GroupMembersIndexTest extends TestCase
             );
     }
 
+    public function test_blogger_receives_an_empty_result_and_normalized_filters_for_malformed_query_parameters(): void
+    {
+        $owner = User::factory()->create(['role' => 'blogger']);
+        $group = Group::factory()->create(['user_id' => $owner->id]);
+
+        $this->actingAs($owner)
+            ->get(route('blogger.groups.members.index', [
+                'group_id' => $group->id,
+                'per_page' => ['25'],
+                'sort_by' => ['role'],
+                'sort_dir' => ['desc'],
+            ]))
+            ->assertSuccessful()
+            ->assertInertia(fn(Assert $page) => $page
+                ->component('app/blogger/GroupMembers')
+                ->where('filters.group_id', $group->id)
+                ->where('filters.per_page', 10)
+                ->where('filters.sort_by', 'email')
+                ->where('filters.sort_dir', 'asc')
+                ->has('members', 0)
+                ->where('pagination.total', 0),
+            );
+    }
+
     public function test_admin_can_filter_by_owner_group_sorting_and_pagination(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
@@ -87,7 +111,13 @@ class GroupMembersIndexTest extends TestCase
                 ->has('members', 1)
                 ->where('members.0.name', $beta->name)
                 ->where('pagination.total', 2)
-                ->where('pagination.last_page', 2),
+                ->where('pagination.last_page', 2)
+                ->where('pagination.nextUrl', fn(string $url) => str_contains($url, 'owner_id=' . $otherOwner->id)
+                    && str_contains($url, 'group_id=' . $group->id)
+                    && str_contains($url, 'per_page=1')
+                    && str_contains($url, 'sort_by=name')
+                    && str_contains($url, 'sort_dir=desc')
+                    && str_contains($url, 'page=2')),
             );
     }
 }
