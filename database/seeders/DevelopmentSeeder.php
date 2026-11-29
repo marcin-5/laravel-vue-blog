@@ -58,16 +58,30 @@ class DevelopmentSeeder extends Seeder
     private const array COLOR_PALETTES = [
         [
             'light' => [
-                '--primary' => 'hsl(200 65% 38%)',
-                '--primary-foreground' => 'hsl(220 70% 56%)',
-                '--secondary' => 'hsl(220 35% 88%)',
-                '--link' => 'hsl(180 75% 42%)',
+                '--primary' => 'hsl(200 25% 25%)',
+                '--background' => 'hsl(212 12% 97%)',
+                '--primary-foreground' => 'hsl(220 50% 50%)',
+                '--secondary' => 'hsl(220 30% 88%)',
+                '--link' => 'hsl(180 25% 35%)',
+                '--foreground' => 'hsl(200 15% 12%)',
+                '--breadcrumb-link' => 'hsl(0 50% 50%)',
+                '--breadcrumb-link-active' => 'hsl(355 55% 55%)',
+                '--border' => 'hsl(200 20% 82%)',
+                '--secondary-foreground' => 'hsl(102 75% 5%)',
+                '--font-motto' => 'var(--font-rokkitt)',
             ],
             'dark' => [
-                '--primary' => 'hsl(180 55% 72%)',
-                '--primary-foreground' => 'hsl(220 65% 82%)',
+                '--primary' => 'hsl(200 50% 90%)',
+                '--primary-foreground' => 'hsl(200 65% 82%)',
                 '--secondary' => 'hsl(220 30% 24%)',
                 '--link' => 'hsl(200 75% 78%)',
+                '--foreground' => 'hsl(200 50% 80%)',
+                '--breadcrumb-link' => 'hsl(0 50% 70%)',
+                '--breadcrumb-link-active' => 'hsl(355 55% 75%)',
+                '--border' => 'hsl(200 25% 18%)',
+                '--secondary-foreground' => 'hsl(202 95% 93%)',
+                '--font-motto' => 'var(--font-rokkitt)',
+                '--motto-style' => 'normal',
             ],
         ],
         [
@@ -86,16 +100,29 @@ class DevelopmentSeeder extends Seeder
         ],
         [
             'light' => [
-                '--primary' => 'hsl(355 60% 43%)',
-                '--primary-foreground' => 'hsl(345 70% 78%)',
+                '--primary' => 'hsl(355 60% 20%)',
+                '--primary-foreground' => 'hsl(345 35% 45%)',
                 '--secondary' => 'hsl(5 35% 90%)',
                 '--link' => 'hsl(345 70% 42%)',
+                '--link-hover' => 'hsl(345 55% 25%)',
+                '--foreground' => 'hsl(355 40% 10%)',
+                '--font-motto' => 'var(--font-bitter)',
+                '--breadcrumb-link' => 'hsl(0 20% 50%)',
+                '--breadcrumb-link-active' => 'hsl(0 30% 50%)',
+                '--background' => 'hsl(0 22% 99%)',
             ],
             'dark' => [
-                '--primary' => 'hsl(325 55% 72%)',
-                '--primary-foreground' => 'hsl(345 65% 72%)',
+                '--primary' => 'hsl(0 55% 96%)',
+                '--primary-foreground' => 'hsl(345 55% 75%)',
                 '--secondary' => 'hsl(345 30% 25%)',
                 '--link' => 'hsl(355 75% 78%)',
+                '--foreground' => 'hsl(0 25% 96%)',
+                '--link-hover' => 'hsl(9 9% 79%)',
+                '--secondary-foreground' => 'hsl(9 39% 89%)',
+                '--font-motto' => 'var(--font-bitter)',
+                '--breadcrumb-link' => 'hsl(0 30% 70%)',
+                '--breadcrumb-link-active' => 'hsl(0 40% 82%)',
+                '--background' => 'hsl(0 2% 6%)',
             ],
         ],
     ];
@@ -184,33 +211,33 @@ class DevelopmentSeeder extends Seeder
                 ->create();
 
             $blogs->each(
-                /**
-                 * @throws RandomException
-                 */ function (Blog $blog) use ($categories): void {
-                    $topic = self::CONTENT_TOPICS[array_rand(self::CONTENT_TOPICS)];
-                    $categoryCount = random_int(self::BLOG_CATEGORIES_MIN, self::BLOG_CATEGORIES_MAX);
+            /**
+             * @throws RandomException
+             */ function (Blog $blog) use ($categories): void {
+                $topic = self::CONTENT_TOPICS[array_rand(self::CONTENT_TOPICS)];
+                $categoryCount = random_int(self::BLOG_CATEGORIES_MIN, self::BLOG_CATEGORIES_MAX);
 
-                    $blog->categories()->attach(
-                        $categories->random($categoryCount),
-                    );
+                $blog->categories()->attach(
+                    $categories->random($categoryCount),
+                );
 
-                    LandingPage::factory()->create([
+                LandingPage::factory()->create([
+                    'blog_id' => $blog->id,
+                    'content' => $this->generateMarkdownContent($topic),
+                ]);
+
+                $postCount = random_int(self::POSTS_PER_BLOG_MIN, self::POSTS_PER_BLOG_MAX);
+                $seeder = $this;
+
+                $posts = Post::factory($postCount)
+                    ->state(fn(): array => ['content' => $seeder->generateMarkdownContent($topic)])
+                    ->create([
                         'blog_id' => $blog->id,
-                        'content' => $this->generateMarkdownContent($topic),
+                        'user_id' => $blog->user_id,
                     ]);
 
-                    $postCount = random_int(self::POSTS_PER_BLOG_MIN, self::POSTS_PER_BLOG_MAX);
-                    $seeder = $this;
-
-                    $posts = Post::factory($postCount)
-                        ->state(fn(): array => ['content' => $seeder->generateMarkdownContent($topic)])
-                        ->create([
-                            'blog_id' => $blog->id,
-                            'user_id' => $blog->user_id,
-                        ]);
-
-                    $this->seedRelationsForPosts($posts, $blog);
-                },
+                $this->seedRelationsForPosts($posts, $blog);
+            },
             );
         });
     }
@@ -257,41 +284,41 @@ class DevelopmentSeeder extends Seeder
     private function seedRelationsForPosts($posts, Blog $blog): void
     {
         $posts->each(
-            /**
-             * @throws RandomException
-             */ function (Post $post) use ($posts, $blog): void {
-                // Seeding related posts: 0 or 1, then if 1, then 1 or 2
-                if (random_int(0, 1) === 1) {
-                    $count = random_int(1, 2);
-                    $potentialRelated = $posts->reject(fn(Post $p) => $p->id === $post->id);
+        /**
+         * @throws RandomException
+         */ function (Post $post) use ($posts, $blog): void {
+            // Seeding related posts: 0 or 1, then if 1, then 1 or 2
+            if (random_int(0, 1) === 1) {
+                $count = random_int(1, 2);
+                $potentialRelated = $posts->reject(fn(Post $p) => $p->id === $post->id);
 
-                    if ($potentialRelated->isNotEmpty()) {
-                        $countToTake = min($count, $potentialRelated->count());
-                        $relatedToCreate = $potentialRelated->random($countToTake);
+                if ($potentialRelated->isNotEmpty()) {
+                    $countToTake = min($count, $potentialRelated->count());
+                    $relatedToCreate = $potentialRelated->random($countToTake);
 
-                        if ($relatedToCreate instanceof Post) {
-                            $relatedToCreate = collect([$relatedToCreate]);
-                        }
-
-                        $relatedToCreate->each(function (Post $rp, int $index) use ($post, $blog): void {
-                            RelatedPost::factory()->create([
-                                'post_id' => $post->id,
-                                'blog_id' => $blog->id,
-                                'related_post_id' => $rp->id,
-                                'display_order' => $index,
-                            ]);
-                        });
+                    if ($relatedToCreate instanceof Post) {
+                        $relatedToCreate = collect([$relatedToCreate]);
                     }
-                }
 
-                // Seeding external links (optional, but good for completeness)
-                if (random_int(0, 1) === 1) {
-                    $count = random_int(1, 3);
-                    ExternalLink::factory($count)->create([
-                        'post_id' => $post->id,
-                    ]);
+                    $relatedToCreate->each(function (Post $rp, int $index) use ($post, $blog): void {
+                        RelatedPost::factory()->create([
+                            'post_id' => $post->id,
+                            'blog_id' => $blog->id,
+                            'related_post_id' => $rp->id,
+                            'display_order' => $index,
+                        ]);
+                    });
                 }
-            },
+            }
+
+            // Seeding external links (optional, but good for completeness)
+            if (random_int(0, 1) === 1) {
+                $count = random_int(1, 3);
+                ExternalLink::factory($count)->create([
+                    'post_id' => $post->id,
+                ]);
+            }
+        },
         );
     }
 
