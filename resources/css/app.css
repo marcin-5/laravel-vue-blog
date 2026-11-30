@@ -9,6 +9,8 @@
     --font-baloo-2: 'Baloo 2 Variable', sans-serif;
     --font-dosis: 'Dosis Variable', sans-serif;
     --font-figtree: 'Figtree Variable', sans-serif;
+    --font-roboto-flex: 'Roboto Flex Variable', sans-serif;
+    --font-source-sans-3: 'Source Sans 3 Variable', sans-serif;
     --font-inter: 'Inter Variable', sans-serif;
     --font-montserrat: 'Montserrat Variable', sans-serif;
     --font-nunito: 'Nunito Variable', sans-serif;
@@ -146,7 +148,7 @@
     --font-nav-default: var(--font-recursive);
     --font-body-default: var(--font-figtree);
     --font-motto-default: var(--font-vollkorn);
-    --font-excerpt-default: var(--font-sofia-sans);
+    --font-excerpt-default: var(--font-source-sans-3);
     --font-footer-default: var(--font-nunito);
 
     --background: hsl(60 22% 99%);
