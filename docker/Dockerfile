@@ -71,7 +71,9 @@ RUN npm ci \
     && composer install --no-dev --no-scripts --no-autoloader --no-interaction
 
 COPY . .
-RUN mkdir -p bootstrap/cache \
+# Git-ignored runtime directories are absent in a clean checkout, but Laravel (Blade compiler,
+# Wayfinder generation) requires them while Vite builds the assets.
+RUN mkdir -p bootstrap/cache storage/logs storage/framework/cache/data storage/framework/sessions storage/framework/views \
     && composer dump-autoload --no-dev --optimize --no-interaction --no-scripts \
     && php artisan package:discover --ansi \
     && npm run build:ssr \
