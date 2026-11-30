@@ -1,15 +1,6 @@
-# Stage 1: Build frontend assets
+# Stage 1: Node.js runtime shared by the asset builder and runtime images
 ARG NODE_VERSION=26
-FROM node:${NODE_VERSION}-trixie-slim AS node-builder
-WORKDIR /app
-
-# It's better to install all dependencies for building
-COPY package*.json ./
-RUN npm ci
-
-COPY . .
-RUN npm run build:ssr \
-    && find public bootstrap/ssr -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d ' ' -f1 > assets.sha256
+FROM node:${NODE_VERSION}-trixie-slim AS node-runtime
 
 # Stage 2: Base PHP image with common dependencies
 FROM php:8.5-fpm-trixie AS base
@@ -66,7 +57,27 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 
 ENTRYPOINT ["entrypoint.sh"]
 
-# Stage 3: Production image (lean and optimized)
+# Stage 3: Build frontend assets with PHP available for Wayfinder generation
+FROM base AS node-builder
+
+# Use the same Node.js runtime as the SSR image.
+COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
+COPY --from=node-runtime /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -sf /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+
+COPY package*.json ./
+RUN npm ci \
+    && composer install --no-dev --no-scripts --no-autoloader --no-interaction
+
+COPY . .
+RUN mkdir -p bootstrap/cache \
+    && composer dump-autoload --no-dev --optimize --no-interaction --no-scripts \
+    && php artisan package:discover --ansi \
+    && npm run build:ssr \
+    && find public bootstrap/ssr -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d ' ' -f1 > assets.sha256
+
+# Stage 4: Production image (lean and optimized)
 FROM base AS production
 
 # Install production PHP dependencies
@@ -78,10 +89,10 @@ RUN mkdir -p bootstrap/cache \
     && composer dump-autoload --no-dev --optimize --no-interaction --no-scripts \
     && php artisan package:discover --ansi
 
-# Copy built assets from node builder
-COPY --from=node-builder /app/public/build ./public/build
-COPY --from=node-builder /app/bootstrap/ssr ./bootstrap/ssr
-COPY --from=node-builder /app/assets.sha256 /opt/built/assets.sha256
+# Copy built assets from the asset builder
+COPY --from=node-builder /var/www/html/public/build ./public/build
+COPY --from=node-builder /var/www/html/bootstrap/ssr ./bootstrap/ssr
+COPY --from=node-builder /var/www/html/assets.sha256 /opt/built/assets.sha256
 
 # Prepare snapshots of built assets for seeding into mounted volumes at runtime
 RUN mkdir -p /opt/built/public/build /opt/built/public/img /opt/built/public/pl /opt/built/public/en /opt/built/bootstrap/ssr \
@@ -105,7 +116,7 @@ EXPOSE 9000
 CMD ["php-fpm"]
 
 
-# Stage 4: Development image (with dev tools and full dependencies)
+# Stage 5: Development image (with dev tools and full dependencies)
 FROM base AS development
 
 ARG USER_ID=1000
@@ -124,18 +135,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gnupg \
     && rm -rf /var/lib/apt/lists/*
 
-# Use the same Node.js runtime as the asset builder and SSR image. Installing
+# Use the same Node.js runtime as the SSR image. Installing
 # Debian's nodejs/npm here would otherwise select the older distribution version.
-COPY --from=node-builder /usr/local/bin/node /usr/local/bin/node
-COPY --from=node-builder /usr/local/lib/node_modules /usr/local/lib/node_modules
+COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
+COPY --from=node-runtime /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -sf /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
 # FIX: Copy the application code and assets BEFORE running composer install.
 COPY . .
-COPY --from=node-builder /app/public/build ./public/build
-COPY --from=node-builder /app/bootstrap/ssr ./bootstrap/ssr
-COPY --from=node-builder /app/assets.sha256 /opt/built/assets.sha256
+COPY --from=node-builder /var/www/html/public/build ./public/build
+COPY --from=node-builder /var/www/html/bootstrap/ssr ./bootstrap/ssr
+COPY --from=node-builder /var/www/html/assets.sha256 /opt/built/assets.sha256
 
 # Install all PHP dependencies, including dev
 RUN mkdir -p storage/app/public storage/framework/cache storage/framework/sessions storage/framework/testing storage/framework/views storage/logs bootstrap/cache \
@@ -176,8 +187,8 @@ COPY docker/supervisor/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 EXPOSE 9000
 CMD ["php-fpm"]
 
-# Stage 5: SSR runtime image for running Inertia SSR server
-FROM node:${NODE_VERSION}-trixie-slim AS ssr-runtime
+# Stage 6: SSR runtime image for running Inertia SSR server
+FROM node-runtime AS ssr-runtime
 WORKDIR /var/www/html
 # Install only runtime Node dependencies required by the SSR server
 # We need netcat for the deploy.sh script's health check
@@ -186,8 +197,8 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 # Copy the application code (for env, config references if needed)
 COPY . .
-# Copy the built SSR bundle from the node-builder stage
-COPY --from=node-builder /app/bootstrap/ssr ./bootstrap/ssr
+# Copy the built SSR bundle from the asset builder
+COPY --from=node-builder /var/www/html/bootstrap/ssr ./bootstrap/ssr
 # Default SSR port used by inertia-laravel
 ENV PORT=13714
 EXPOSE 13714
