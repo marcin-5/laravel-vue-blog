@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/vue3';
+import { home } from '@/routes';
 
 export interface WelcomeCategoryFilterActions {
     toggleCategory: (selectedIds: readonly number[] | undefined, categoryId: number) => void;
@@ -20,7 +21,7 @@ export function toggleCategorySelection(selectedIds: readonly number[] | undefin
 }
 
 function navigate(query: WelcomeCategoryQuery): void {
-    router.get(route('home'), query, {
+    router.get(home.url(), query, {
         preserveScroll: true,
         preserveState: true,
         replace: true,

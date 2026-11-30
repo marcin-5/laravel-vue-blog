@@ -5,6 +5,9 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
+import { index as linksIndex } from '@/routes/blogger/recommended-links';
+import { destroy, index, reorder } from '@/routes/blogger/recommended-link-categories';
+import { dashboard } from '@/routes';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ArrowLeft } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
@@ -28,10 +31,10 @@ const categories = ref([...props.categories]);
 const isReordering = ref(false);
 const title = computed(() => t('blogger.recommended_link_categories.title', { blog: props.blog.name }));
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
-    { title: t('blogger.breadcrumb.dashboard'), href: '/dashboard' },
-    { title: t('blogger.breadcrumb.index'), href: '/blogs' },
-    { title: t('blogger.recommended_links.breadcrumb'), href: route('blogger.recommended-links.index', props.blog.id) },
-    { title: t('blogger.recommended_link_categories.breadcrumb'), href: route('blogger.recommended-link-categories.index', props.blog.id) },
+    { title: t('blogger.breadcrumb.dashboard'), href: dashboard.url() },
+    { title: t('blogger.breadcrumb.index'), href: linksIndex.url(props.blog.id) },
+    { title: t('blogger.recommended_links.breadcrumb'), href: linksIndex.url(props.blog.id) },
+    { title: t('blogger.recommended_link_categories.breadcrumb'), href: index.url(props.blog.id) },
 ]);
 
 watch(
@@ -55,7 +58,7 @@ function moveCategory(index: number, direction: -1 | 1) {
     isReordering.value = true;
 
     router.put(
-        route('blogger.recommended-link-categories.reorder', props.blog.id),
+        reorder.url(props.blog.id),
         { category_ids: reorderedCategories.map((item) => item.id) },
         {
             only: ['categories'],
@@ -83,7 +86,7 @@ function deleteCategory(category: RecommendedLinkCategory) {
         return;
     }
 
-    router.delete(route('blogger.recommended-link-categories.destroy', [props.blog.id, category.id]), {
+    router.delete(destroy.url([props.blog.id, category.id]), {
         preserveScroll: true,
         onSuccess: () => {
             if (editingCategory.value?.id === category.id) {
@@ -107,7 +110,7 @@ function deleteCategory(category: RecommendedLinkCategory) {
                         <p class="max-w-xl text-sm leading-relaxed text-muted-foreground">{{ t('blogger.recommended_link_categories.description') }}</p>
                     </div>
                     <Button as-child variant="outline">
-                        <Link :href="route('blogger.recommended-links.index', props.blog.id)">
+                        <Link :href="linksIndex.url(props.blog.id)">
                             <ArrowLeft class="mr-2 size-4" />
                             {{ t('blogger.recommended_link_categories.back_to_links') }}
                         </Link>

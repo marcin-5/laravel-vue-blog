@@ -6,6 +6,7 @@ import UserRow from '../UserRow.vue';
 
 const mocks = vi.hoisted(() => ({
     patch: vi.fn(),
+    updateUserUrl: vi.fn((id: number) => `/admin/users/${id}`),
 }));
 
 vi.mock('vue-i18n', () => ({
@@ -16,7 +17,9 @@ vi.mock('@inertiajs/vue3', () => ({
     router: { patch: mocks.patch },
 }));
 
-(global as any).route = vi.fn((_name: string, id: number) => `/admin/users/${id}`);
+vi.mock('@/routes/admin/users', () => ({
+    update: { url: mocks.updateUserUrl },
+}));
 
 const user: UserRowType = {
     id: 1,
@@ -87,7 +90,7 @@ describe('UserRow.vue', () => {
         await wrapper.find('input[type="number"]').setValue(5);
         await wrapper.find('button').trigger('click');
 
-        expect((global as any).route).toHaveBeenCalledWith('admin.users.update', user.id);
+        expect(mocks.updateUserUrl).toHaveBeenCalledWith(user.id);
         expect(mocks.patch).toHaveBeenCalledWith(
             `/admin/users/${user.id}`,
             { role: 'admin', blog_quota: 5 },

@@ -5,6 +5,8 @@ import { useHttp } from '@inertiajs/vue3';
 import { AlertTriangle, Check, ChevronDown, Copy, LoaderCircle, RotateCcw } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { shallowRef, watch } from 'vue';
+import { clear as clearIndexNowFailures, retry as retryIndexNowFailure } from '@/routes/admin/logs/indexnow-failures';
+import { index as indexAdminLogs } from '@/routes/admin/logs';
 
 interface FailedIndexNowJob {
     uuid: string;
@@ -57,7 +59,7 @@ async function loadFailures(): Promise<void> {
     loadFailed.value = false;
 
     try {
-        const response = (await http.get(route('admin.logs.indexnow-failures'))) as unknown as FailureResponse;
+        const response = (await http.get(indexAdminLogs.url())) as unknown as FailureResponse;
         failures.value = response.failures;
         hasLoaded.value = true;
     } catch {
@@ -84,7 +86,7 @@ async function retryFailure(failure: FailedIndexNowJob): Promise<void> {
     retryFailedUuid.value = null;
 
     try {
-        await http.post(route('admin.logs.indexnow-failures.retry', { uuid: failure.uuid }));
+        await http.post(retryIndexNowFailure.url({ uuid: failure.uuid }));
         failures.value = failures.value.filter((failedJob) => failedJob.uuid !== failure.uuid);
         displayedFailureCount.value = Math.max(0, displayedFailureCount.value - 1);
     } catch {
@@ -104,7 +106,7 @@ async function clearFailures(): Promise<void> {
     clearCompletedCount.value = null;
 
     try {
-        const response = (await http.post(route('admin.logs.indexnow-failures.clear'))) as unknown as ClearResponse;
+        const response = (await http.post(clearIndexNowFailures.url())) as unknown as ClearResponse;
         displayedFailureCount.value = 0;
         failures.value = [];
         hasLoaded.value = true;

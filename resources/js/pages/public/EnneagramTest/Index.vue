@@ -23,7 +23,7 @@ locale.value = props.initialLocale;
 
 const autoConfirmSingle = shallowRef(props.autoConfirmSingleDefault);
 const preferences = useEnneagramPreferences(props.initialLocale, props.initialTheme);
-const session = useEnneagramTestSession();
+const session = useEnneagramTestSession(props.enneagramDomain);
 const state = computed(() => session.state.value);
 const processing = session.processing;
 const hasSession = session.hasSession;

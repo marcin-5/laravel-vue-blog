@@ -40,19 +40,15 @@ describe('RecommendedLinkSections.vue', () => {
     });
 
     it('sends an Inertia reorder and restores the previous link order on validation errors', async () => {
-        const route = vi.fn((name: string, id: number) => `${name}/${id}`);
-        (global as any).route = route;
         const wrapper = mount(RecommendedLinkSections, {
             props: { blogId: 7, categories: [], recommendedLinks: initialLinks },
-            global: { mocks: { route } },
         });
 
         await wrapper.findAll('button[aria-label="blogger.recommended_links.move_up"]')[1].trigger('click');
 
         expect(wrapper.findAll('a.font-medium.break-all').map((link) => link.text())).toEqual(['Link two', 'Link one']);
-        expect(route).toHaveBeenCalledWith('blogger.recommended-links.reorder', 7);
         expect(router.put).toHaveBeenCalledWith(
-            'blogger.recommended-links.reorder/7',
+            '/blogs/7/recommended-links/reorder',
             { category_id: null, link_ids: [2, 1] },
             expect.objectContaining({ only: ['recommendedLinks'], preserveScroll: true, onError: expect.any(Function) }),
         );

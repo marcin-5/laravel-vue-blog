@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { clear, index as logsIndex } from '@/routes/admin/logs';
 import AppLayout from '@/layouts/AppLayout.vue';
 import IndexNowFailures from '@/components/admin/IndexNowFailures.vue';
 import { Button } from '@/components/ui/button';
@@ -52,7 +53,7 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
-const breadcrumbs: BreadcrumbItem[] = [{ title: t('admin.logs.title'), href: route('admin.logs.index') }];
+const breadcrumbs: BreadcrumbItem[] = [{ title: t('admin.logs.title'), href: logsIndex.url() }];
 const http = useHttp({ period: 'month' as RetentionPeriod });
 const periodLabel = computed(() => t(`admin.logs.retention_periods.${http.period}`));
 const isClearing = shallowRef(false);
@@ -60,7 +61,7 @@ const clearFailed = shallowRef(false);
 const clearedSubmissionCount = shallowRef<number | null>(null);
 
 function updateFilters(filters: Record<string, string | number>): void {
-    router.get(route('admin.logs.index'), filters, { preserveState: true, preserveScroll: true, replace: true });
+    router.get(logsIndex.url(), filters, { preserveState: true, preserveScroll: true, replace: true });
 }
 
 async function clearOldSubmissions(): Promise<void> {
@@ -73,7 +74,7 @@ async function clearOldSubmissions(): Promise<void> {
     clearedSubmissionCount.value = null;
 
     try {
-        const response = (await http.post(route('admin.logs.clear'))) as unknown as ClearSubmissionsResponse;
+        const response = (await http.post(clear.url())) as unknown as ClearSubmissionsResponse;
         clearedSubmissionCount.value = response.cleared;
         router.reload();
     } catch {

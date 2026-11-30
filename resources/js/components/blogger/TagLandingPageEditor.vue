@@ -2,6 +2,7 @@
 import EntityMarkdownField from '@/components/blogger/EntityMarkdownField.vue';
 import { Button } from '@/components/ui/button';
 import type { MarkdownPreviewTranslations } from '@/types/blog.types';
+import { update as updateTagLandingPage } from '@/routes/blogger/tags/landing-page';
 import { useForm } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 
@@ -15,7 +16,7 @@ const { t } = useI18n();
 const form = useForm({ content: props.tag.landing_page_content });
 
 function submit() {
-    form.put(route('blogger.tags.landing-page.update', [props.blogId, props.tag.slug]), {
+    form.put(updateTagLandingPage.url([props.blogId, props.tag.slug]), {
         only: ['tags'],
         preserveScroll: true,
     });

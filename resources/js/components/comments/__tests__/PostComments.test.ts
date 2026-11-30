@@ -81,8 +81,6 @@ describe('PostComments.vue', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         usePage.mockReturnValue({ props: { auth: { user: { id: 1 } }, registrationEnabled: true } });
-        (globalThis as { route?: (name: string, params?: Record<string, number>) => string }).route = (name, params) =>
-            `/${name}/${Object.values(params ?? {})[0] ?? ''}`;
         vi.stubGlobal(
             'fetch',
             vi.fn().mockResolvedValue({

@@ -1,8 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import { useBlogForm } from '../useBlogForm';
 
-// Mock route
-(global as any).route = vi.fn((name) => name);
+const routeMocks = vi.hoisted(() => ({
+    store: vi.fn(() => '/blogs'),
+    update: vi.fn((id: number) => `/blogs/${id}`),
+}));
+
+vi.mock('@/actions/App/Http/Controllers/Blogger/BlogsController', () => ({
+    store: { url: routeMocks.store },
+    update: { url: routeMocks.update },
+}));
 
 // Mock useI18n
 vi.mock('vue-i18n', () => ({
@@ -34,9 +41,11 @@ describe('useBlogForm', () => {
         expect(createForm.page_size).toBe(10);
 
         submitCreate();
-        expect(postMock).toHaveBeenCalledWith('blogs.store', expect.any(Object));
+        expect(routeMocks.store).toHaveBeenCalledOnce();
+        expect(postMock).toHaveBeenCalledWith('/blogs', expect.any(Object));
 
         submitEdit({ id: 1 } as any);
-        expect(patchMock).toHaveBeenCalledWith('blogs.update', expect.any(Object));
+        expect(routeMocks.update).toHaveBeenCalledWith(1);
+        expect(patchMock).toHaveBeenCalledWith('/blogs/1', expect.any(Object));
     });
 });

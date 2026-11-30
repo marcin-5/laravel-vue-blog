@@ -9,6 +9,7 @@ import { ChevronDown, ChevronUp, Info } from '@lucide/vue';
 import type { AcceptableValue } from 'reka-ui';
 import { computed, onMounted, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { dashboard } from '@/routes';
 
 const props = defineProps<{
     stats: FontUsageStats;
@@ -48,7 +49,7 @@ watch(
 function updateBloggerFilter(value: AcceptableValue | undefined): void {
     selectedBloggerId.value = typeof value === 'number' ? value : undefined;
 
-    router.get(route('dashboard'), selectedBloggerId.value ? { blogger_id: selectedBloggerId.value } : {}, {
+    router.get(dashboard.url(), selectedBloggerId.value ? { blogger_id: selectedBloggerId.value } : {}, {
         only: ['fontUsageStats'],
         preserveScroll: true,
         preserveState: true,

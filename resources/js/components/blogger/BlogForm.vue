@@ -5,9 +5,9 @@ import BlogSeoFields from '@/components/blogger/BlogSeoFields.vue';
 import FormPublishingSettings from '@/components/blogger/FormPublishingSettings.vue';
 import FormSubmitActions from '@/components/blogger/FormSubmitActions.vue';
 import { useBlogFormLogic } from '@/composables/useBlogFormLogic';
-import { createApplyHandler } from '@/composables/useFormApply';
 import { useBloggerFormTranslations } from '@/composables/useBloggerFormTranslations';
 import type { AdminBlog as Blog, BlogContentTranslations, BlogFormData, Category } from '@/types/blog.types';
+import { update as updateBlogRoute } from '@/routes/blogs';
 import { InertiaForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -87,7 +87,12 @@ function handleSubmit() {
     emit('submit', form);
 }
 
-const handleApply = createApplyHandler(form, 'blogs.update', props.blog?.id ?? 0);
+const handleApply = () => {
+    form.patch(updateBlogRoute.patch(props.blog?.id ?? 0).url, {
+        preserveScroll: true,
+        preserveState: true,
+    });
+};
 
 function handleCancel() {
     emit('cancel');

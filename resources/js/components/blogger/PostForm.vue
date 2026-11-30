@@ -11,8 +11,8 @@ import { useMarkdownPreviewSection } from '@/composables/useMarkdownPreviewSecti
 import { usePostFormLogic } from '@/composables/usePostFormLogic';
 import { useSeoLengthClasses } from '@/composables/useSeoLengthClasses';
 import { useBloggerFormTranslations } from '@/composables/useBloggerFormTranslations';
-import { createApplyHandler } from '@/composables/useFormApply';
 import type { AdminPostItem as PostItem, PostFormData } from '@/types/blog.types';
+import { update as updatePostRoute } from '@/routes/posts';
 import type { InertiaForm } from '@inertiajs/vue3';
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -42,10 +42,10 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<Emits>();
 
 // Preview functionality for content
-const contentPreview = useMarkdownPreviewSection('markdown.preview');
+const contentPreview = useMarkdownPreviewSection();
 
 // Preview functionality for summary
-const summaryPreview = useMarkdownPreviewSection('markdown.preview');
+const summaryPreview = useMarkdownPreviewSection();
 
 // Form initialization and post/blogId population logic
 const { form } = usePostFormLogic({
@@ -179,7 +179,12 @@ watch(isExtension, (newValue) => {
 
 // Event handlers
 const handleSubmit = () => emit('submit', form);
-const handleApply = createApplyHandler(form, 'posts.update', props.post?.id ?? 0);
+const handleApply = () => {
+    form.patch(updatePostRoute.patch(props.post?.id ?? 0).url, {
+        preserveScroll: true,
+        preserveState: true,
+    });
+};
 const handleCancel = () => emit('cancel');
 
 const handleToggleContentPreview = () => contentPreview.togglePreview(form.content);

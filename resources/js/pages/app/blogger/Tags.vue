@@ -6,6 +6,9 @@ import { Button } from '@/components/ui/button';
 import { useBloggerFormTranslations } from '@/composables/useBloggerFormTranslations';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
+import { destroy, index, store, update } from '@/routes/blogger/tags';
+import { dashboard } from '@/routes';
+import { index as blogsIndex } from '@/routes/blogs';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ArrowLeft } from '@lucide/vue';
 import { computed, shallowRef } from 'vue';
@@ -28,9 +31,9 @@ const { createMarkdownTranslations } = useBloggerFormTranslations();
 const markdownTranslations = createMarkdownTranslations();
 const title = computed(() => t('blogger.tags.title', { blog: props.blog.name }));
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
-    { title: t('blogger.breadcrumb.dashboard'), href: '/dashboard' },
-    { title: t('blogger.breadcrumb.index'), href: '/blogs' },
-    { title: title.value, href: route('blogger.tags.index', props.blog.id) },
+    { title: t('blogger.breadcrumb.dashboard'), href: dashboard.url() },
+    { title: t('blogger.breadcrumb.index'), href: blogsIndex.url() },
+    { title: title.value, href: index.url(props.blog.id) },
 ]);
 
 const createForm = useForm({ name: '' });
@@ -41,7 +44,7 @@ const editingTag = computed(() => props.tags.find((tag) => tag.id === editingTag
 const selectedLandingPageTag = computed(() => props.tags.find((tag) => tag.id === selectedLandingPageTagId.value) ?? null);
 
 function submitCreate() {
-    createForm.post(route('blogger.tags.store', props.blog.id), {
+    createForm.post(store.url(props.blog.id), {
         only: ['tags'],
         preserveScroll: true,
         onSuccess: () => createForm.reset(),
@@ -65,7 +68,7 @@ function submitUpdate() {
         return;
     }
 
-    editForm.patch(route('blogger.tags.update', [props.blog.id, editingTag.value.slug]), {
+    editForm.patch(update.url([props.blog.id, editingTag.value.slug]), {
         only: ['tags'],
         preserveScroll: true,
         onSuccess: () => {
@@ -75,7 +78,7 @@ function submitUpdate() {
 }
 
 function deleteTag(tag: Tag) {
-    router.delete(route('blogger.tags.destroy', [props.blog.id, tag.slug]), {
+    router.delete(destroy.url([props.blog.id, tag.slug]), {
         only: ['tags'],
         preserveScroll: true,
         onBefore: () => window.confirm(t('blogger.tags.confirm_delete', { name: tag.name })),
@@ -106,7 +109,7 @@ function selectLandingPage(tag: Tag) {
                     <p class="max-w-xl text-sm leading-relaxed text-muted-foreground">{{ t('blogger.tags.description') }}</p>
                 </div>
                 <Button as-child variant="outline">
-                    <Link :href="route('blogs.index')">
+                    <Link :href="blogsIndex.url()">
                         <ArrowLeft class="mr-2 size-4" />
                         {{ t('blogger.tags.back_to_blogs') }}
                     </Link>

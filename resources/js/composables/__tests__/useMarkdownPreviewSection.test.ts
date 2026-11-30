@@ -9,7 +9,9 @@ vi.mock('@inertiajs/vue3', () => ({
     }),
 }));
 
-(global as any).route = vi.fn(() => 'mock-route');
+vi.mock('@/routes/markdown', () => ({
+    preview: { url: vi.fn(() => '/markdown/preview') },
+}));
 
 describe('useMarkdownPreviewSection', () => {
     beforeEach(() => {
@@ -71,12 +73,12 @@ describe('useMarkdownPreviewSection', () => {
         expect(previewHtml.value).toBe('<p>Full</p>');
     });
 
-    it('uses custom routeName when provided', async () => {
+    it('posts to the generated markdown preview route', async () => {
         postMock.mockResolvedValueOnce({ html: '<p>ok</p>' });
 
-        const { handleInput } = useMarkdownPreviewSection('custom.route');
+        const { handleInput } = useMarkdownPreviewSection();
         await handleInput('content');
 
-        expect((global as any).route).toHaveBeenCalledWith('custom.route');
+        expect(postMock).toHaveBeenCalledWith('/markdown/preview');
     });
 });

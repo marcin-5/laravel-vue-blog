@@ -4,6 +4,8 @@ import { Input } from '@/components/ui/input/index';
 import { Label } from '@/components/ui/label/index';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select/index';
 import type { RelatedPostItem } from '@/types/blog.types';
+import { blogs as bloggerBlogsRoute, posts as bloggerPostsRoute } from '@/routes/blogger/data';
+import { post as publicPostRoute } from '@/routes/blog/public';
 import { Link, useHttp } from '@inertiajs/vue3';
 import { Plus, Trash2 } from '@lucide/vue';
 import { computed, onMounted, ref, watch } from 'vue';
@@ -50,7 +52,7 @@ const http = useHttp();
 const fetchBlogs = async () => {
     isLoadingBlogs.value = true;
     try {
-        availableBlogs.value = (await http.get(route('blogger.data.blogs'))) as unknown as {
+        availableBlogs.value = (await http.get(bloggerBlogsRoute.url())) as unknown as {
             id: number;
             name: string;
             slug: string;
@@ -70,7 +72,7 @@ const fetchPosts = async (blogId: string) => {
     }
     isLoadingPosts.value = true;
     try {
-        allAvailablePosts.value = (await http.get(route('blogger.data.posts', { blog: blogId }))) as unknown as {
+        allAvailablePosts.value = (await http.get(bloggerPostsRoute.url({ blog: Number(blogId) }))) as unknown as {
             id: number;
             title: string;
         }[];
@@ -119,7 +121,7 @@ const getPostUrl = (rp: RelatedPostItem) => {
     const postSlug = rp.related_post?.slug;
 
     if (blogSlug && postSlug) {
-        return route('blog.public.post', {
+        return publicPostRoute.url({
             blog: blogSlug,
             mainDomain: blog?.main_domain,
             postSlug,

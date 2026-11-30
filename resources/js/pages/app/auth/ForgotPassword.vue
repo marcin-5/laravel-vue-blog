@@ -8,6 +8,8 @@ import AuthLayout from '@/layouts/AuthLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
+import { email as sendResetEmail } from '@/routes/password';
+import { login } from '@/routes';
 
 const { t } = useI18n();
 
@@ -20,7 +22,7 @@ const form = useForm({
 });
 
 const submit = () => {
-    form.post(route('password.email'));
+    form.post(sendResetEmail.url());
 };
 </script>
 
@@ -49,7 +51,7 @@ const submit = () => {
             </form>
 
             <div class="space-x-1 text-center text-sm text-muted-foreground">
-                <TextLink :href="route('login')">{{ t('auth.forgot_password.login_link') }}</TextLink>
+                <TextLink :href="login.url()">{{ t('auth.forgot_password.login_link') }}</TextLink>
             </div>
         </div>
     </AuthLayout>

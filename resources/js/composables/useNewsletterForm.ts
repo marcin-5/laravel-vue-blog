@@ -10,6 +10,7 @@ import type {
 } from '@/types/newsletter.types';
 import { useForm, type InertiaForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import { store as newsletterStore } from '@/actions/App/Http/Controllers/NewsletterController';
 
 interface UseNewsletterFormOptions {
     mode: 'subscribe' | 'manage';
@@ -69,7 +70,7 @@ export function useNewsletterForm(options: UseNewsletterFormOptions) {
     const unsubscribeForm: InertiaForm<{ email: string }> = useForm<{ email: string }>({ email: displayEmail.value });
     const isManageMode = computed(() => options.mode === 'manage');
     const hasSelectedBlogs = computed(() => newsletterForm.subscriptions.some((subscription) => subscription.selected));
-    const submitUrl = computed(() => (isManageMode.value ? options.updateUrl || '' : route('newsletter.store')));
+    const submitUrl = computed(() => (isManageMode.value ? options.updateUrl || '' : newsletterStore.url()));
     const { toast } = useToast();
 
     const submit = (): void => {

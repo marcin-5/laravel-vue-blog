@@ -8,6 +8,7 @@ import AuthBase from '@/layouts/AuthLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
+import { home, login, register } from '@/routes';
 
 const { t } = useI18n();
 
@@ -26,7 +27,7 @@ const form = useForm({
 
 const submit = () => {
     if (!props.registrationEnabled) return;
-    form.post(props.registrationAction ?? route('register'), {
+    form.post(props.registrationAction ?? register.url(), {
         onFinish: () => form.reset('password', 'password_confirmation'),
     });
 };
@@ -115,7 +116,7 @@ const submit = () => {
 
                 <div class="text-center text-sm text-muted-foreground">
                     {{ t('auth.register.already_have_account') }}
-                    <TextLink :href="route('login')" :tabindex="6" class="underline underline-offset-4">
+                    <TextLink :href="login.url()" :tabindex="6" class="underline underline-offset-4">
                         {{ t('auth.register.login_link') }}
                     </TextLink>
                 </div>
@@ -125,11 +126,11 @@ const submit = () => {
             <div class="flex flex-col gap-2 text-center text-sm text-muted-foreground">
                 <div>
                     {{ t('auth.register.already_have_account') }}
-                    <TextLink :href="route('login')" class="font-light underline underline-offset-4">
+                    <TextLink :href="login.url()" class="font-light underline underline-offset-4">
                         {{ t('auth.register.login_link') }}
                     </TextLink>
                 </div>
-                <TextLink :href="route('home')" class="mt-4 underline underline-offset-4">
+                <TextLink :href="home.url()" class="mt-4 underline underline-offset-4">
                     {{ t('auth.register.home_page_link') }}
                 </TextLink>
             </div>

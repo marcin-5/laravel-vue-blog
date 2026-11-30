@@ -45,8 +45,6 @@ vi.mock('@lucide/vue', () => ({
     Info: { template: '<span />' },
 }));
 
-(global as any).route = vi.fn(() => '/dashboard');
-
 const stats = {
     bloggers: [{ id: 7, name: 'Blogger Seven' }],
     selectedBloggerId: null,

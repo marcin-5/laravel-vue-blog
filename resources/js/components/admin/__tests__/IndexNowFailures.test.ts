@@ -14,6 +14,15 @@ vi.mock('@inertiajs/vue3', () => ({
     }),
 }));
 
+vi.mock('@/routes/admin/logs', () => ({
+    index: { url: vi.fn(() => '/admin/logs/indexnow-failures') },
+}));
+
+vi.mock('@/routes/admin/logs/indexnow-failures', () => ({
+    clear: { url: vi.fn(() => '/admin/logs/indexnow-failures/clear') },
+    retry: { url: vi.fn(({ uuid }: { uuid: string }) => `/admin/logs/indexnow-failures/${uuid}/retry`) },
+}));
+
 vi.mock('vue-i18n', () => ({
     useI18n: () => ({
         t: (key: string, values?: Record<string, unknown>) => (values ? `${key}:${values.count ?? values.cleared}` : key),
@@ -31,17 +40,6 @@ const originalClipboard = navigator.clipboard;
 describe('IndexNowFailures.vue', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        vi.stubGlobal('route', (name: string, parameters?: { uuid: string }) => {
-            if (name === 'admin.logs.indexnow-failures.retry') {
-                return `/admin/logs/indexnow-failures/${parameters?.uuid}/retry`;
-            }
-
-            if (name === 'admin.logs.indexnow-failures.clear') {
-                return '/admin/logs/indexnow-failures/clear';
-            }
-
-            return '/admin/logs/indexnow-failures';
-        });
     });
 
     afterEach(() => {

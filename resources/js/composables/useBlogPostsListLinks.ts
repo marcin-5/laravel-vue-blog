@@ -1,4 +1,7 @@
 import type { PostItem, Tag } from '@/types/blog.types';
+import { landing as groupLanding, post as groupPost } from '@/routes/group';
+import { landing as blogLanding, post as blogPost, tag as blogTag } from '@/routes/blog/public';
+import { index as newsletterIndex } from '@/routes/newsletter';
 import { computed } from 'vue';
 
 export type ActiveTag = Pick<Tag, 'id' | 'name' | 'slug'>;
@@ -25,19 +28,7 @@ export type BlogPostsListLinkProps = {
     allowMultipleTagFiltering?: boolean;
 };
 
-const POST_ROUTE_NAMES = {
-    group: 'group.post',
-    blog: 'blog.public.post',
-} as const;
-
-const ROUTE_NAMES = {
-    blogLanding: 'blog.public.landing',
-    blogTag: 'blog.public.tag',
-    newsletter: 'newsletter.index',
-} as const;
-
 export function useBlogPostsListLinks(props: BlogPostsListLinkProps) {
-    const postRouteName = computed(() => (props.isGroup ? POST_ROUTE_NAMES.group : POST_ROUTE_NAMES.blog));
     const anchorId = computed(() => (props.isGroup ? '#group-posts-list' : '#posts-list'));
     const isMultiTagMode = computed(() => !props.isGroup && props.allowMultipleTagFiltering);
     const selectedTags = computed(() => props.activeTags ?? (props.activeTag ? [props.activeTag] : []));
@@ -59,14 +50,29 @@ export function useBlogPostsListLinks(props: BlogPostsListLinkProps) {
     }
 
     function getPostHref(post: PostItem): string {
-        return route(postRouteName.value, getPostRouteParams(post));
+        const params = getPostRouteParams(post);
+        const query = {
+            ...(params.tag ? { tag: params.tag } : {}),
+            ...(params.tags ? { tags: params.tags } : {}),
+            ...(params.operator ? { operator: params.operator } : {}),
+        };
+        const queryOptions = Object.keys(query).length > 0 ? { query } : undefined;
+
+        return props.isGroup
+            ? groupPost.url({ group: props.blogSlug, postSlug: post.slug }, queryOptions)
+            : blogPost.url(
+                  { blog: props.blogSlug, mainDomain: props.mainDomain ?? '', postSlug: post.slug },
+                  queryOptions,
+              );
     }
 
     function getBlogLandingHref(): string {
-        const params = props.isGroup ? { blog: props.blogSlug } : { blog: props.blogSlug, mainDomain: props.mainDomain };
-
         if (!isMultiTagMode.value) {
-            return `${route(ROUTE_NAMES.blogLanding, params)}${anchorId.value}`;
+            const href = props.isGroup
+                ? groupLanding.url({ group: props.blogSlug })
+                : blogLanding.url({ blog: props.blogSlug, mainDomain: props.mainDomain ?? '' });
+
+            return `${href}${anchorId.value}`;
         }
 
         return getMultiTagFilterHref([], activeOperator.value, anchorId.value);
@@ -84,16 +90,14 @@ export function useBlogPostsListLinks(props: BlogPostsListLinkProps) {
             return getMultiTagFilterHref([...selectedSlugs], activeOperator.value, anchorId.value);
         }
 
-        const params = props.isGroup
-            ? { blog: props.blogSlug, tag: tag.slug }
-            : { blog: props.blogSlug, mainDomain: props.mainDomain, tag: tag.slug };
+        const href = blogTag.url(
+            { blog: props.blogSlug, mainDomain: props.mainDomain ?? '', tag: tag.slug },
+        );
 
-        return `${route(ROUTE_NAMES.blogTag, params)}${anchorId.value}`;
+        return `${href}${anchorId.value}`;
     }
 
     function getMultiTagFilterHref(slugs: string[], operator: TagOperator, anchor: string): string {
-        const params = { blog: props.blogSlug, mainDomain: props.mainDomain };
-        const landingRoute = route(ROUTE_NAMES.blogLanding, params);
         const query = new URLSearchParams();
 
         if (typeof window !== 'undefined') {
@@ -108,11 +112,15 @@ export function useBlogPostsListLinks(props: BlogPostsListLinkProps) {
         slugs.forEach((slug) => query.append('tags[]', slug));
         query.set('operator', operator);
 
+        const landingRoute = props.isGroup
+            ? groupLanding.url({ group: props.blogSlug })
+            : blogLanding.url({ blog: props.blogSlug, mainDomain: props.mainDomain ?? '' });
+
         return `${landingRoute}${landingRoute.includes('?') ? '&' : '?'}${query.toString()}${anchor}`;
     }
 
     function getNewsletterHref(): string {
-        return route(ROUTE_NAMES.newsletter, { blog_id: props.blogId });
+        return newsletterIndex.url({ query: { blog_id: props.blogId } });
     }
 
     return {

@@ -5,6 +5,8 @@ import ItemActionGroup from '@/components/blogger/ItemActionGroup.vue';
 import PostForm from '@/components/blogger/PostForm.vue';
 import { useBlogItemState } from '@/composables/useBlogItemState';
 import type { AdminBlog as Blog, AdminPostItem as PostItem, BloggerItemContext, Category } from '@/types/blog.types';
+import { index as recommendedLinksIndex } from '@/routes/blogger/recommended-links';
+import { index as tagsIndex } from '@/routes/blogger/tags';
 import { localizedName } from '@/utils/localization';
 import { router } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -95,11 +97,11 @@ const context = computed<BloggerItemContext<Blog, PostItem>>(() => ({
                     :is-creating-post="isCreatingPost"
                     :is-editing="isEditing"
                     :is-posts-expanded="isPostsExpanded"
-                    :recommended-links-url="route('blogger.recommended-links.index', item.id)"
-                    :tags-url="route('blogger.tags.index', item.id)"
+                    :recommended-links-url="recommendedLinksIndex.url(item.id)"
+                    :tags-url="tagsIndex.url(item.id)"
                     @edit="handleEdit"
-                    @manage-recommended-links="router.visit(route('blogger.recommended-links.index', item.id))"
-                    @manage-tags="router.visit(route('blogger.tags.index', item.id))"
+                    @manage-recommended-links="router.visit(recommendedLinksIndex.url(item.id))"
+                    @manage-tags="router.visit(tagsIndex.url(item.id))"
                     @create-post="handleCreatePost"
                     @toggle-posts="handleTogglePosts"
                 />

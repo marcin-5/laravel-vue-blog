@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
+import { store as storeRecommendedLinkCategory, update as updateRecommendedLinkCategory } from '@/routes/blogger/recommended-link-categories';
 import { useForm } from '@inertiajs/vue3';
 import { watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -35,7 +36,7 @@ watch(
 
 function submit() {
     if (props.category) {
-        form.patch(route('blogger.recommended-link-categories.update', [props.blogId, props.category.id]), {
+        form.patch(updateRecommendedLinkCategory.url([props.blogId, props.category.id]), {
             preserveScroll: true,
             onSuccess: () => emit('saved'),
         });
@@ -43,7 +44,7 @@ function submit() {
         return;
     }
 
-    form.post(route('blogger.recommended-link-categories.store', props.blogId), {
+    form.post(storeRecommendedLinkCategory.url(props.blogId), {
         preserveScroll: true,
         onSuccess: () => {
             form.reset();

@@ -4,6 +4,8 @@ import FormSelectField from '@/components/blogger/FormSelectField.vue';
 import { Button } from '@/components/ui/button';
 import { useBloggerFormTranslations } from '@/composables/useBloggerFormTranslations';
 import type { BlogTheme, ThemeManagementEntity } from '@/types/blog.types';
+import { update as updateBlogRoute } from '@/routes/blogs';
+import { update as updateGroupRoute } from '@/routes/blogger/groups/content';
 import { router, useForm } from '@inertiajs/vue3';
 import { computed, onMounted, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -60,9 +62,9 @@ function saveTheme(): void {
         return;
     }
 
-    const updateRoute = props.entityType === 'blog' ? 'blogs.update' : 'blogger.groups.content.update';
+    const updateRoute = props.entityType === 'blog' ? updateBlogRoute : updateGroupRoute;
 
-    form.patch(route(updateRoute, selectedEntity.value.id), { preserveScroll: true });
+    form.patch(updateRoute.url(selectedEntity.value.id), { preserveScroll: true });
 }
 </script>
 

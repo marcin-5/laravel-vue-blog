@@ -8,6 +8,8 @@ import BlogVerificationList from '@/components/admin/BlogVerificationList.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BlogVerificationRow } from '@/types/admin.types';
 import type { BreadcrumbItem } from '@/types';
+import { dashboard } from '@/routes';
+import { index as blogsIndex } from '@/routes/blogs';
 import type { AdminBlog as Blog, Category } from '@/types/blog.types';
 import { ChevronDown } from '@lucide/vue';
 import { shallowRef } from 'vue';
@@ -23,8 +25,8 @@ const { t } = useI18n();
 const selectedView = shallowRef<'blogger' | 'admin'>('blogger');
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: t('blogger.breadcrumb.dashboard'), href: '/dashboard' },
-    { title: t('blogger.breadcrumb.index'), href: '/blogs' },
+    { title: t('blogger.breadcrumb.dashboard'), href: dashboard.url() },
+    { title: t('blogger.breadcrumb.index'), href: blogsIndex.url() },
 ];
 </script>
 

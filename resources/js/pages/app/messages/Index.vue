@@ -8,6 +8,9 @@ import type {
     PrivateConversationPagination as PrivateConversationPaginationData,
 } from '@/types/private-messaging.types';
 import { Head, usePage } from '@inertiajs/vue3';
+import { dashboard } from '@/routes';
+import { index as blogConversationsIndex, show as showBlogConversation } from '@/routes/blog-private-conversations';
+import { index as groupConversationsIndex, show as showGroupConversation } from '@/routes/group-private-conversations';
 import { useI18n } from 'vue-i18n';
 import PrivateConversationDetails from './components/PrivateConversationDetails.vue';
 import PrivateConversationList from './components/PrivateConversationList.vue';
@@ -29,11 +32,10 @@ const { t } = useI18n();
 const { sortBy, sortDir, perPage, contextId, changeContext, changeSortBy, changeSortDir, changePerPage, visitPage } = usePrivateMessages(
     props.filters,
 );
-const indexRoute = props.filters.context === 'blog' ? 'blog-private-conversations.index' : 'group-private-conversations.index';
-const showRoute = props.filters.context === 'blog' ? 'blog-private-conversations.show' : 'group-private-conversations.show';
+const conversationIndexUrl = props.filters.context === 'blog' ? blogConversationsIndex.url() : groupConversationsIndex.url();
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: t('blogger.breadcrumb.dashboard'), href: route('dashboard') },
-    { title: t('messages.private_messaging.panel.title', 'Private messages'), href: route(indexRoute) },
+    { title: t('blogger.breadcrumb.dashboard'), href: dashboard.url() },
+    { title: t('messages.private_messaging.panel.title', 'Private messages'), href: conversationIndexUrl },
 ];
 </script>
 
@@ -62,7 +64,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                 <PrivateConversationList
                     :conversations="props.conversations"
                     :selected-id="props.selectedConversation?.id"
-                    @select="(conversation) => visitPage(route(showRoute, conversation.id))"
+                    @select="(conversation) => visitPage(props.filters.context === 'blog' ? showBlogConversation.url(conversation.id) : showGroupConversation.url(conversation.id))"
                 />
                 <PrivateConversationDetails
                     v-if="props.selectedConversation"

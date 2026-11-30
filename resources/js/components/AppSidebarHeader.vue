@@ -3,6 +3,7 @@ import DashboardViewSwitcher from '@/components/app/DashboardViewSwitcher.vue';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import ThemeToggle from '@/components/ThemeToggle.vue';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { dashboard } from '@/routes';
 import type { BreadcrumbItemType } from '@/types';
 import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -17,7 +18,7 @@ withDefaults(
 );
 
 const page = usePage();
-const isDashboard = computed(() => page.url === '/dashboard');
+const isDashboard = computed(() => page.url === dashboard().url);
 </script>
 
 <template>

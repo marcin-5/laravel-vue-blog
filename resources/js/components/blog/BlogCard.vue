@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { Card } from '@/components/ui/card';
 import { getCategoryDisplayName } from '@/types/blog';
+import { landing as publicLanding } from '@/routes/blog/public';
 import type { BlogItem } from '@/types/blog.types';
 import { handleContentClick } from '@/utils/domUtils';
 import { hasContent } from '@/utils/stringUtils';
@@ -12,7 +13,7 @@ const props = defineProps<{ blog: BlogItem }>();
 const { t } = useI18n();
 
 // Computed properties
-const blogUrl = computed(() => props.blog.url || `/${props.blog.slug}`);
+const blogUrl = computed(() => props.blog.url || publicLanding({ blog: props.blog.slug, mainDomain: props.blog.main_domain ?? '' }).url);
 const authorLabel = computed(() => t('blog.author', 'Author:'));
 const hasAuthor = computed(() => hasContent(props.blog.author));
 const hasDescription = computed(() => hasContent(props.blog.descriptionHtml));

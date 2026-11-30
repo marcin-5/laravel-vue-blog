@@ -7,6 +7,13 @@ import RecommendedLinkCategories from '../RecommendedLinkCategories.vue';
 const mocks = vi.hoisted(() => ({
     put: vi.fn(),
     toast: vi.fn(),
+    reorderUrl: vi.fn((blogId: number) => `/blogs/${blogId}/recommended-link-categories/reorder`),
+}));
+
+vi.mock('@/routes/blogger/recommended-link-categories', () => ({
+    destroy: { url: vi.fn() },
+    index: { url: vi.fn((blogId: number) => `/blogs/${blogId}/recommended-link-categories`) },
+    reorder: { url: mocks.reorderUrl },
 }));
 
 vi.mock('@inertiajs/vue3', () => ({
@@ -46,8 +53,6 @@ describe('RecommendedLinkCategories.vue', () => {
     });
 
     it('uses optimistic category ordering and rolls back when Inertia returns validation errors', async () => {
-        const route = vi.fn((name: string, id: number) => `${name}/${id}`);
-        (global as any).route = route;
         const wrapper = mount(RecommendedLinkCategories, {
             props: {
                 blog: { id: 4, name: 'Example blog' },
@@ -56,7 +61,6 @@ describe('RecommendedLinkCategories.vue', () => {
                     { id: 2, name: 'Second', display_order: 1 },
                 ],
             },
-            global: { mocks: { route } },
         });
 
         const list = wrapper.findComponent({ name: 'RecommendedLinkCategoryList' });
@@ -65,7 +69,7 @@ describe('RecommendedLinkCategories.vue', () => {
 
         expect(list.props('categories').map((category: { name: string }) => category.name)).toEqual(['Second', 'First']);
         expect(router.put).toHaveBeenCalledWith(
-            'blogger.recommended-link-categories.reorder/4',
+            '/blogs/4/recommended-link-categories/reorder',
             { category_ids: [2, 1] },
             expect.objectContaining({ only: ['categories'], preserveScroll: true, onError: expect.any(Function) }),
         );

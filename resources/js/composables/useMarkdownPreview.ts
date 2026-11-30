@@ -2,8 +2,9 @@ import { type MarkdownPreviewSection, type PreviewLayout } from '@/types/blog.ty
 import { useHttp } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
 import { ref, type Ref } from 'vue';
+import { preview as markdownPreview } from '@/routes/markdown';
 
-export function useMarkdownPreview(routeName: string = 'markdown.preview', debounceMs: number = 300): MarkdownPreviewSection {
+export function useMarkdownPreview(debounceMs: number = 300): MarkdownPreviewSection {
     const isPreviewMode = ref(false);
     const isFullPreview = ref(false);
     const previewLayout = ref<PreviewLayout>('vertical');
@@ -21,7 +22,7 @@ export function useMarkdownPreview(routeName: string = 'markdown.preview', debou
 
         try {
             http.content = content;
-            const response = await http.post(route(routeName));
+            const response = await http.post(markdownPreview.url());
             return response.html;
         } catch (error) {
             console.error('Markdown preview fetch error:', error);

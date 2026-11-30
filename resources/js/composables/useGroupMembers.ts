@@ -8,6 +8,7 @@ import type {
     GroupMembersQuery,
 } from '@/types/group-members.types';
 import { GROUP_MEMBER_SORT_FIELDS } from '@/types/group-members.types';
+import { destroy, index, store, update } from '@/actions/App/Http/Controllers/Blogger/GroupMembersController';
 import { router } from '@inertiajs/vue3';
 import type { AcceptableValue } from 'reka-ui';
 import { computed, readonly, shallowRef } from 'vue';
@@ -43,7 +44,7 @@ export function useGroupMembers(options: UseGroupMembersOptions) {
     }
 
     function reload(): void {
-        router.get(route('blogger.groups.members.index'), query.value, {
+        router.get(index.url(), query.value, {
             preserveState: true,
             replace: true,
         });
@@ -93,7 +94,7 @@ export function useGroupMembers(options: UseGroupMembersOptions) {
         }
 
         isAdding.value = true;
-        router.post(route('blogger.groups.members.store', groupId.value), payload, {
+        router.post(store.url(groupId.value), payload, {
             preserveScroll: true,
             onSuccess,
             onFinish: () => {
@@ -110,7 +111,7 @@ export function useGroupMembers(options: UseGroupMembersOptions) {
         const payload: ChangeGroupMemberRolePayload = { role };
 
         isMutating.value = true;
-        router.patch(route('blogger.groups.members.update', { group: member.group_id, user: member.id }), payload, {
+        router.patch(update.url({ group: member.group_id, user: member.id }), payload, {
             preserveScroll: true,
             onSuccess,
             onFinish: () => {
@@ -125,7 +126,7 @@ export function useGroupMembers(options: UseGroupMembersOptions) {
         }
 
         isMutating.value = true;
-        router.delete(route('blogger.groups.members.destroy', { group: member.group_id, user: member.id }), {
+        router.delete(destroy.url({ group: member.group_id, user: member.id }), {
             preserveScroll: true,
             onSuccess,
             onFinish: () => {

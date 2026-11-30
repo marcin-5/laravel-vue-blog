@@ -1,4 +1,5 @@
 import inertia from '@inertiajs/vite';
+import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
@@ -15,6 +16,7 @@ const usePolling = process.env.VITE_POLLING === 'true';
 
 export default defineConfig({
     plugins: [
+        wayfinder({ command: 'php artisan wayfinder:generate-app --no-interaction', formVariants: true }),
         laravel({
             input: ['resources/js/app.ts'],
             ssr: 'resources/js/ssr.ts',

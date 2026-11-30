@@ -94,12 +94,9 @@ vi.mock('@/components/blogger/PostTagsSelector.vue', () => ({
     default: { name: 'PostTagsSelector', template: '<div>PostTagsSelector</div>' },
 }));
 
-(global as any).route = vi.fn(() => 'mock-route');
-
 describe('PostForm.vue', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        (global as any).route = vi.fn(() => 'mock-route');
     });
 
     it('renders the form', () => {
@@ -259,8 +256,7 @@ describe('PostForm.vue', () => {
         const submitActions = wrapper.findComponent({ name: 'FormSubmitActions' });
         await submitActions.vm.$emit('apply');
 
-        expect(patchMock).toHaveBeenCalled();
-        expect((global as any).route).toHaveBeenCalledWith('posts.update', 5);
+        expect(patchMock).toHaveBeenCalledWith('/posts/5', { preserveScroll: true, preserveState: true });
     });
 
     it('renders with isEdit prop set to true', () => {

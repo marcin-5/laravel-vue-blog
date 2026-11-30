@@ -133,6 +133,7 @@ export interface ResetTestResponse {
 }
 
 export interface EnneagramPageProps {
+    enneagramDomain: string;
     initialLocale: EnneagramLocale;
     initialTheme?: EnneagramTheme;
     debugHints: boolean;

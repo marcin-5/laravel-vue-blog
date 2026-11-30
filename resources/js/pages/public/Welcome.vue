@@ -7,6 +7,7 @@ import UserGroupsList from '@/components/blog/UserGroupsList.vue';
 import { useWelcomeCategoryFilter } from '@/composables/useWelcomeCategoryFilter';
 import PublicHomeLayout from '@/layouts/PublicHomeLayout.vue';
 import type { BlogItem, CategoryItem } from '@/types/blog.types';
+import { about, contact } from '@/routes';
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -62,9 +63,9 @@ function toggleCategory(categoryId: number): void {
             </div>
 
             <footer class="mt-10 flex items-center justify-center gap-4 border-t border-border/60 py-3 font-footer text-xs text-muted-foreground">
-                <Link :href="route('about')" class="transition-colors hover:text-foreground">{{ t('common.nav.about_home') }}</Link>
+                <Link :href="about.url()" class="transition-colors hover:text-foreground">{{ t('common.nav.about_home') }}</Link>
                 <span aria-hidden="true">·</span>
-                <Link :href="route('contact')" class="transition-colors hover:text-foreground">{{ t('common.nav.contact') }}</Link>
+                <Link :href="contact.url()" class="transition-colors hover:text-foreground">{{ t('common.nav.contact') }}</Link>
             </footer>
         </div>
     </PublicHomeLayout>

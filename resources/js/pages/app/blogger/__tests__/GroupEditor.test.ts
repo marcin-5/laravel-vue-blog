@@ -54,9 +54,6 @@ vi.mock('@/components/blogger/GroupForm.vue', () => ({
     },
 }));
 
-const routeMock = vi.fn((name: string, id?: number) => (id ? `/${name}/${id}` : `/${name}`));
-(global as any).route = routeMock;
-
 describe('GroupEditor.vue', () => {
     it('initializes the create form, displays a return link, and submits through Inertia', async () => {
         formMocks.forms.length = 0;
@@ -81,7 +78,7 @@ describe('GroupEditor.vue', () => {
 
         await wrapper.find('.submit-form').trigger('click');
 
-        expect(form.post).toHaveBeenCalledWith('/blogger.groups.content.store', { preserveScroll: true });
+        expect(form.post).toHaveBeenCalledWith('/groups/content', { preserveScroll: true });
     });
 
     it('prefills and updates the form for an existing group', async () => {
@@ -108,7 +105,7 @@ describe('GroupEditor.vue', () => {
 
         await wrapper.find('.submit-form').trigger('click');
 
-        expect(form.patch).toHaveBeenCalledWith('/blogger.groups.content.update/12', { preserveScroll: true });
+        expect(form.patch).toHaveBeenCalledWith('/groups/content/12', { preserveScroll: true });
     });
 
     it('returns to the groups list when cancel is selected', async () => {
@@ -119,6 +116,6 @@ describe('GroupEditor.vue', () => {
 
         await wrapper.find('.cancel-form').trigger('click');
 
-        expect((await import('@inertiajs/vue3')).router.visit).toHaveBeenCalledWith('/blogger.groups.content.index');
+        expect((await import('@inertiajs/vue3')).router.visit).toHaveBeenCalledWith('/groups/content');
     });
 });

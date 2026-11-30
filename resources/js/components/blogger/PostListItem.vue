@@ -4,6 +4,8 @@ import { Badge } from '@/components/ui/badge';
 import { TooltipButton } from '@/components/ui/tooltip';
 import { useToast } from '@/composables/useToast';
 import type { AdminPostItem as PostItem } from '@/types/blog.types';
+import { index as postExtensionsIndex } from '@/routes/blogger/posts/extensions';
+import { post as publicPostRoute } from '@/routes/blog/public';
 import { router, usePage } from '@inertiajs/vue3';
 import { Copy, Link as LinkIcon, Pencil, X } from '@lucide/vue';
 import { computed } from 'vue';
@@ -33,9 +35,9 @@ const editButtonVariant = computed(() => (props.isEditing ? 'exit' : 'toggle'));
 const editButtonLabel = computed(() => (props.isEditing ? t('blogger.post_item.close_button') : t('blogger.post_item.edit_button')));
 
 const extensionsUrl = computed(() => {
-    const parameters = props.sourceContext === 'group' ? { post: props.post.id, context: 'group' } : { post: props.post.id };
+    const options = props.sourceContext === 'group' ? { query: { context: 'group' } } : undefined;
 
-    return route('blogger.posts.extensions.index', parameters);
+    return postExtensionsIndex.url({ post: props.post.id }, options);
 });
 
 const postUrl = computed(() => {
@@ -48,11 +50,11 @@ const postUrl = computed(() => {
         return '';
     }
 
-    return route('blog.public.post', {
+    return `${window.location.protocol}${publicPostRoute.url({
         blog: blogSlug,
         mainDomain,
         postSlug: props.post.slug,
-    });
+    })}`;
 });
 
 function copyUrl() {

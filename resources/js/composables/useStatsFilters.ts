@@ -1,4 +1,6 @@
 import type { FilterState, StatsGroupBy, StatsQuery, StatsRange, StatsVisitorType } from '@/types/stats';
+import { index as adminStatsIndex } from '@/routes/admin/stats';
+import { index as bloggerStatsIndex } from '@/routes/blogger/stats';
 import { router } from '@inertiajs/vue3';
 import { onMounted, ref, watch } from 'vue';
 
@@ -160,7 +162,9 @@ export function useStatsFilters(
             options.showBloggerFilter,
         );
 
-        router.get(route(options.routeName), query, { preserveScroll: true, preserveState: true });
+        const url = options.routeName === 'admin.stats.index' ? adminStatsIndex.url() : bloggerStatsIndex.url();
+
+        router.get(url, query, { preserveScroll: true, preserveState: true });
     }
 
     // Watchers to reset child filters when blogger changes

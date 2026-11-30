@@ -25,6 +25,7 @@ it('enables requested debug capabilities with valid URL keys', function () {
         ->component('public/EnneagramTest/Index')
         ->where('debugHints', true)
         ->where('debugScores', true)
+        ->where('enneagramDomain', $domain)
         ->where('initialLocale', 'pl')
         ->where('initialTheme', 'theme-light-standard')
         ->has('autoConfirmSingleDefault')

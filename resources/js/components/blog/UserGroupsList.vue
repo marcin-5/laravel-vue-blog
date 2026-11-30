@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { AppPageProps } from '@/types';
+import { landing as groupLanding } from '@/routes/group';
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -21,7 +22,7 @@ const userGroups = computed(() => page.props.userGroups ?? []);
             <Link
                 v-for="group in userGroups"
                 :key="group.id"
-                :href="route('group.landing', group.slug)"
+                :href="groupLanding(group.slug).url"
                 class="group-card group flex flex-col rounded-2xl border-gray-300 bg-stone-50 px-4 py-2 text-gray-700 shadow-md backdrop-blur-md transition-all duration-300 hover:-translate-y-2 hover:shadow-lg dark:border-gray-600 dark:bg-mist-800 dark:text-zinc-200"
             >
                 <h3 class="font-body text-lg">

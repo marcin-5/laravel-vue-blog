@@ -26,7 +26,6 @@ import { createInertiaApp, router } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp, h, Suspense } from 'vue';
-import { ZiggyVue } from 'ziggy-js';
 import { initializeTheme } from './composables/useAppearance';
 import { initializeFontSize } from './composables/useFontSize';
 import { i18n, setLocale } from './i18n';
@@ -65,7 +64,6 @@ createInertiaApp({
                 }),
         })
             .use(plugin)
-            .use(ZiggyVue)
             .use(i18n);
 
         // Better type safety for locale extraction

@@ -37,7 +37,6 @@
     <link rel="icon" href="/{{ $iconsLocale }}/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/{{ $iconsLocale }}/apple-touch-icon.png">
 
-    @routes
     @vite(['resources/js/app.ts'])
     <x-inertia::head>
         @if ($description = data_get($page ?? [], 'props.seo.description'))

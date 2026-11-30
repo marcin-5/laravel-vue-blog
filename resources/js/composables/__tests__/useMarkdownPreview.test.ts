@@ -9,7 +9,9 @@ vi.mock('@inertiajs/vue3', () => ({
     }),
 }));
 
-(global as any).route = vi.fn(() => 'mock-route');
+vi.mock('@/routes/markdown', () => ({
+    preview: { url: vi.fn(() => '/markdown/preview') },
+}));
 
 describe('useMarkdownPreview', () => {
     beforeEach(() => {
@@ -109,13 +111,13 @@ describe('useMarkdownPreview', () => {
         expect(postMock).not.toHaveBeenCalled();
     });
 
-    it('uses custom routeName when provided', async () => {
+    it('posts to the generated markdown preview route', async () => {
         postMock.mockResolvedValueOnce({ html: '<p>ok</p>' });
 
-        const { renderMarkdown } = useMarkdownPreview('custom.route');
+        const { renderMarkdown } = useMarkdownPreview();
         await renderMarkdown('content');
 
-        expect((global as any).route).toHaveBeenCalledWith('custom.route');
+        expect(postMock).toHaveBeenCalledWith('/markdown/preview');
     });
 
     it('handleInput renders markdown after debounce', async () => {

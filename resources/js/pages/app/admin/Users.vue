@@ -4,6 +4,7 @@ import UserList from '@/components/admin/UserList.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { Role, UserRow } from '@/types/admin.types';
 import { type BreadcrumbItem } from '@/types';
+import { index as usersIndex } from '@/routes/admin/users';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -18,7 +19,7 @@ const props = defineProps<Props>();
 const breadcrumbs: BreadcrumbItem[] = [
     {
         title: t('admin.users.breadcrumb'),
-        href: '/admin/users',
+        href: usersIndex.url(),
     },
 ];
 

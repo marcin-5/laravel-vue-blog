@@ -33,3 +33,6 @@ yarn-error.log
 *.bak
 ziggy.js
 qodana.yaml
+resources/js/actions/
+resources/js/routes/
+resources/js/wayfinder/

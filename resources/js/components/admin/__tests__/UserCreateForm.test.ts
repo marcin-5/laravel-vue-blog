@@ -36,7 +36,9 @@ vi.mock('@inertiajs/vue3', () => ({
     }),
 }));
 
-(global as any).route = vi.fn(() => '/admin/users');
+vi.mock('@/routes/admin/users', () => ({
+    store: { url: vi.fn(() => '/admin/users') },
+}));
 
 function mountUserCreateForm(currentUserIsAdmin = true) {
     return mount(UserCreateForm, {

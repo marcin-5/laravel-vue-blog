@@ -6,6 +6,8 @@ import { Head, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from '@lucide/vue';
 
 import { useI18n } from 'vue-i18n';
+import { send as sendVerification } from '@/routes/verification';
+import { destroy as logout } from '@/actions/App/Http/Controllers/Auth/AuthenticatedSessionController';
 
 const { t } = useI18n();
 
@@ -16,7 +18,7 @@ defineProps<{
 const form = useForm({});
 
 const submit = () => {
-    form.post(route('verification.send'));
+    form.post(sendVerification.url());
 };
 </script>
 
@@ -34,7 +36,7 @@ const submit = () => {
                 {{ t('auth.verify_email.resend') }}
             </Button>
 
-            <TextLink :href="route('logout')" as="button" class="mx-auto block text-sm" method="post"> {{ t('auth.verify_email.logout') }} </TextLink>
+            <TextLink :href="logout.url()" as="button" class="mx-auto block text-sm" method="post"> {{ t('auth.verify_email.logout') }} </TextLink>
         </form>
     </AuthLayout>
 </template>

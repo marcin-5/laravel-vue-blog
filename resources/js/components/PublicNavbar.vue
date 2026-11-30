@@ -4,6 +4,7 @@ import FontSizeAdjuster from '@/components/FontSizeAdjuster.vue';
 import FontSetToggle from '@/components/FontSetToggle.vue';
 import HomeButton from '@/components/HomeButton.vue';
 import ThemeToggle from '@/components/ThemeToggle.vue';
+import { about, contact, dashboard, home, login, logout, register } from '@/routes';
 import { Link, usePage } from '@inertiajs/vue3';
 import { Menu, X } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
@@ -29,13 +30,13 @@ const emit = defineEmits<{
 // Use translations already injected via props (hydrated in app.ts/ssr.ts)
 const { t } = useI18n();
 const page = usePage();
-const isHomePage = computed(() => page.url === '/');
+const isHomePage = computed(() => page.url === home().url);
 
 const user = computed(() => (page.props as any).auth?.user);
 const blog = computed(() => (page.props as any).blog?.data || (page.props as any).blog);
 
 interface NavLink {
-    route: string;
+    href: string;
     label: string;
     method?: 'post';
     as?: 'button';
@@ -47,19 +48,19 @@ const commonLinks = computed<NavLink[]>(() => {
     const aboutLabel = blog.value ? t('common.nav.about') : t('common.nav.about_home');
 
     return [
-        { route: 'about', label: aboutLabel },
-        { route: 'contact', label: t('common.nav.contact') },
+        { href: about.url(), label: aboutLabel },
+        { href: contact.url(), label: t('common.nav.contact') },
     ];
 });
 
 const authLinks = computed<NavLink[]>(() => [
-    { route: 'dashboard', label: t('common.nav.dashboard'), emphasized: true, prefetch: true },
-    { route: 'logout', label: t('common.nav.logout'), method: 'post', as: 'button' },
+    { href: dashboard.url(), label: t('common.nav.dashboard'), emphasized: true, prefetch: true },
+    { href: logout.url(), label: t('common.nav.logout'), method: 'post', as: 'button' },
 ]);
 
 const guestLinks = computed<NavLink[]>(() => [
-    { route: 'login', label: t('common.nav.login') },
-    { route: 'register', label: t('common.nav.register'), emphasized: true },
+    { href: login.url(), label: t('common.nav.login') },
+    { href: register.url(), label: t('common.nav.register'), emphasized: true },
 ]);
 
 const navLinks = computed<NavLink[]>(() => [...commonLinks.value, ...(user.value ? authLinks.value : guestLinks.value)]);
@@ -83,7 +84,7 @@ watch(
                 <div class="hidden items-center gap-4 md:flex">
                     <Link
                         v-for="link in navLinks"
-                        :key="link.route"
+                        :key="link.href"
                         :as="link.as"
                         :class="[
                             'inline-block rounded-sm px-5 py-1.5 text-sm leading-normal text-primary-foreground',
@@ -91,7 +92,7 @@ watch(
                                 ? 'border border-border hover:border-primary/20 dark:hover:border-primary/30'
                                 : 'border border-transparent hover:border-border',
                         ]"
-                        :href="route().has(link.route) ? route(link.route) : '#'"
+                        :href="link.href"
                         :method="link.method"
                         :prefetch="link.prefetch"
                     >
@@ -129,7 +130,7 @@ watch(
                 <div class="flex flex-col gap-2 border-t border-border pt-3">
                     <Link
                         v-for="link in navLinks"
-                        :key="link.route"
+                        :key="link.href"
                         :as="link.as"
                         :class="[
                             'inline-block rounded-sm px-4 py-2 text-sm leading-normal text-primary-foreground',
@@ -137,7 +138,7 @@ watch(
                                 ? 'border border-border hover:border-primary/20 dark:hover:border-primary/30'
                                 : 'border border-transparent hover:border-border',
                         ]"
-                        :href="route().has(link.route) ? route(link.route) : '#'"
+                        :href="link.href"
                         :method="link.method"
                         :prefetch="link.prefetch"
                     >

@@ -1,8 +1,11 @@
 <script lang="ts" setup>
+import { create as createContentGroup } from '@/routes/blogger/groups/content';
 import { Button } from '@/components/ui/button';
 import GroupList from '@/pages/app/blogger/components/GroupList.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
+import { dashboard } from '@/routes';
+import { index as groupsIndex } from '@/routes/blogger/groups/content';
 import type { AdminGroup as Group } from '@/types/blog.types';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -12,13 +15,13 @@ const props = defineProps<{ groups: Group[]; canCreate: boolean }>();
 const { t } = useI18n();
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: t('blogger.breadcrumb.dashboard'), href: '/dashboard' },
-    { title: t('blogger.breadcrumb.groups'), href: '/groups/content' },
+    { title: t('blogger.breadcrumb.dashboard'), href: dashboard.url() },
+    { title: t('blogger.breadcrumb.groups'), href: groupsIndex.url() },
 ];
-const createUrl = route('blogger.groups.content.create');
+const createUrl = createContentGroup.url();
 
 function navigateToCreate(): void {
-    router.visit(route('blogger.groups.content.create'));
+    router.visit(createContentGroup.url());
 }
 </script>
 

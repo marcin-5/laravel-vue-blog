@@ -8,6 +8,7 @@ import { Head, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from '@lucide/vue';
 
 import { useI18n } from 'vue-i18n';
+import { confirm } from '@/routes/password';
 
 const { t } = useI18n();
 
@@ -16,7 +17,7 @@ const form = useForm({
 });
 
 const submit = () => {
-    form.post(route('password.confirm'), {
+    form.post(confirm.url(), {
         onFinish: () => {
             form.reset();
         },

@@ -3,8 +3,6 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import PostListItem from '../PostListItem.vue';
 
-const routeMock = vi.fn(() => 'extensions-url');
-
 vi.mock('@inertiajs/vue3', () => ({
     router: { visit: vi.fn() },
     usePage: () => ({
@@ -41,8 +39,6 @@ vi.mock('@/components/ui/tooltip', () => ({
 
 describe('PostListItem.vue', () => {
     it('navigates to extension management with its source context', async () => {
-        (global as any).route = routeMock;
-
         const wrapper = mount(PostListItem, {
             props: {
                 post: {
@@ -60,11 +56,7 @@ describe('PostListItem.vue', () => {
 
         await wrapper.get('[data-testid="manage-extensions"]').trigger('click');
 
-        expect(routeMock).toHaveBeenCalledWith('blogger.posts.extensions.index', {
-            post: 9,
-            context: 'group',
-        });
-        expect(router.visit).toHaveBeenCalledWith('extensions-url');
+        expect(router.visit).toHaveBeenCalledWith('/blogger/posts/9/extensions?context=group');
     });
     it('copies the unlisted post URL using its blog subdomain', async () => {
         const writeText = vi.fn().mockResolvedValue(undefined);
@@ -72,8 +64,6 @@ describe('PostListItem.vue', () => {
             configurable: true,
             value: { writeText },
         });
-        (global as any).route = vi.fn(() => 'https://my-blog.example.com/my-post');
-
         const wrapper = mount(PostListItem, {
             props: {
                 post: {
@@ -90,11 +80,6 @@ describe('PostListItem.vue', () => {
 
         await wrapper.find('button').trigger('click');
 
-        expect((global as any).route).toHaveBeenCalledWith('blog.public.post', {
-            blog: 'my-blog',
-            mainDomain: 'example.com',
-            postSlug: 'my-post',
-        });
-        expect(writeText).toHaveBeenCalledWith('https://my-blog.example.com/my-post');
+        expect(writeText).toHaveBeenCalledWith(`${window.location.protocol}//my-blog.example.com/my-post`);
     });
 });

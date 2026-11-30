@@ -8,17 +8,10 @@ const mocks = vi.hoisted(() => ({
     patch: vi.fn(),
     delete: vi.fn(),
     visit: vi.fn(),
-    route: vi.fn((name: string, params?: Record<string, number> | string) => {
-        if (typeof params === 'string') {
-            return `/${name}/${params}`;
-        }
-
-        if (params) {
-            return `/${name}/${params.group}/${params.user}`;
-        }
-
-        return `/${name}`;
-    }),
+    index: vi.fn(() => '/blogger.groups.members.index'),
+    store: vi.fn((group: string) => `/blogger.groups.members.store/${group}`),
+    update: vi.fn((params: { group: number; user: number }) => `/blogger.groups.members.update/${params.group}/${params.user}`),
+    destroy: vi.fn((params: { group: number; user: number }) => `/blogger.groups.members.destroy/${params.group}/${params.user}`),
 }));
 
 vi.mock('@inertiajs/vue3', () => ({
@@ -31,7 +24,12 @@ vi.mock('@inertiajs/vue3', () => ({
     },
 }));
 
-vi.stubGlobal('route', mocks.route);
+vi.mock('@/actions/App/Http/Controllers/Blogger/GroupMembersController', () => ({
+    index: { url: mocks.index },
+    store: { url: mocks.store },
+    update: { url: mocks.update },
+    destroy: { url: mocks.destroy },
+}));
 
 const filters: GroupMemberFilters = {
     group_id: 4,
@@ -82,6 +80,8 @@ describe('useGroupMembers', () => {
         state.changeOwner('9');
 
         expect(state.groupId.value).toBe('all');
+        expect(mocks.index).toHaveBeenCalledOnce();
+        expect(mocks.index).toHaveBeenCalledWith();
         expect(mocks.get).toHaveBeenCalledWith(
             '/blogger.groups.members.index',
             {
@@ -119,6 +119,9 @@ describe('useGroupMembers', () => {
         state.removeMember(member);
         expect(state.isMutating.value).toBe(true);
 
+        expect(mocks.store).toHaveBeenCalledWith('4');
+        expect(mocks.update).toHaveBeenCalledWith({ group: 4, user: 12 });
+        expect(mocks.destroy).toHaveBeenCalledWith({ group: 4, user: 12 });
         expect(mocks.post).toHaveBeenCalledWith(
             '/blogger.groups.members.store/4',
             { email: 'new@example.com', role: 'contributor' },

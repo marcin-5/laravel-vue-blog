@@ -5,6 +5,11 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/composables/useToast';
 import type { AppPageProps } from '@/types';
 import type { Comment, Thread } from '@/types/blog.types';
+import { update as updateCommentRoute, destroy as destroyCommentRoute } from '@/routes/comments';
+import { login } from '@/routes';
+import { store as storeThread } from '@/routes/posts/threads';
+import { index as threadCommentsIndex, store as storeThreadComment } from '@/routes/threads/comments';
+import { destroy as destroyThreadRoute } from '@/routes/threads';
 import { Link, useHttp, usePage } from '@inertiajs/vue3';
 import { Plus } from '@lucide/vue';
 import { computed, ref } from 'vue';
@@ -75,7 +80,7 @@ async function loadComments(threadId: number, force = false): Promise<void> {
     errors.value = { ...errors.value, [threadId]: '' };
 
     try {
-        const response = await fetch(route('threads.comments.index', { thread: threadId }), {
+        const response = await fetch(threadCommentsIndex(threadId).url, {
             credentials: 'same-origin',
             headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
         });
@@ -136,7 +141,7 @@ async function createThread(payload: ThreadPayload): Promise<void> {
     threadHttp.content = payload.content;
 
     try {
-        const thread = (await threadHttp.post(route('posts.threads.store', { post: props.postId }))) as unknown as Thread;
+        const thread = (await threadHttp.post(storeThread(props.postId).url)) as unknown as Thread;
         threadList.value = [thread, ...threadList.value];
         showCreateDialog.value = false;
         toast({ title: t('comments.success.created', 'Discussion started.'), variant: 'success' });
@@ -158,7 +163,7 @@ async function createComment(threadId: number, payload: { parentId?: number; con
     commentHttp.content = payload.content;
 
     try {
-        await commentHttp.post(route('threads.comments.store', { thread: threadId }));
+        await commentHttp.post(storeThreadComment(threadId).url);
         await loadComments(threadId, true);
         toast({ title: t('comments.success.replied', 'Reply added.'), variant: 'success' });
     } catch (error) {
@@ -193,27 +198,35 @@ async function mutate(url: string, method: 'PATCH' | 'DELETE', body?: Record<str
 
 async function updateComment(payload: { commentId: number; content: string }): Promise<void> {
     try {
-        await mutate(route('comments.update', { comment: payload.commentId }), 'PATCH', { content: payload.content });
-        const threadId = Object.entries(comments.value).find(([, values]) => values.some((comment) => containsComment(comment, payload.commentId)))?.[0];
+        await mutate(updateCommentRoute(payload.commentId).url, 'PATCH', { content: payload.content });
+        const threadId = Object.entries(comments.value).find(([, values]) =>
+            values.some((comment) => containsComment(comment, payload.commentId)),
+        )?.[0];
         if (threadId) {
             await loadComments(Number(threadId), true);
         }
         toast({ title: t('comments.success.updated', 'Comment updated.'), variant: 'success' });
     } catch (error) {
-        toast({ title: error instanceof Error ? error.message : t('comments.errors.manage', 'Unable to update the discussion.'), variant: 'destructive' });
+        toast({
+            title: error instanceof Error ? error.message : t('comments.errors.manage', 'Unable to update the discussion.'),
+            variant: 'destructive',
+        });
     }
 }
 
 async function deleteComment(commentId: number): Promise<void> {
     try {
-        await mutate(route('comments.destroy', { comment: commentId }), 'DELETE');
+        await mutate(destroyCommentRoute(commentId).url, 'DELETE');
         const threadId = Object.entries(comments.value).find(([, values]) => values.some((comment) => containsComment(comment, commentId)))?.[0];
         if (threadId) {
             await loadComments(Number(threadId), true);
         }
         toast({ title: t('comments.success.deleted', 'Comment and dependent replies deleted.'), variant: 'success' });
     } catch (error) {
-        toast({ title: error instanceof Error ? error.message : t('comments.errors.manage', 'Unable to update the discussion.'), variant: 'destructive' });
+        toast({
+            title: error instanceof Error ? error.message : t('comments.errors.manage', 'Unable to update the discussion.'),
+            variant: 'destructive',
+        });
     }
 }
 
@@ -227,7 +240,7 @@ async function deleteThread(threadId: number): Promise<void> {
     }
 
     try {
-        await mutate(route('threads.destroy', { thread: threadId }), 'DELETE');
+        await mutate(destroyThreadRoute(threadId).url, 'DELETE');
         threadList.value = threadList.value.filter((thread) => thread.id !== threadId);
         const nextComments = { ...comments.value };
         delete nextComments[threadId];
@@ -236,7 +249,10 @@ async function deleteThread(threadId: number): Promise<void> {
         updateSet(lockedIds, (set) => set.delete(threadId));
         toast({ title: t('comments.success.thread_deleted', 'Discussion deleted.'), variant: 'success' });
     } catch (error) {
-        toast({ title: error instanceof Error ? error.message : t('comments.errors.manage', 'Unable to update the discussion.'), variant: 'destructive' });
+        toast({
+            title: error instanceof Error ? error.message : t('comments.errors.manage', 'Unable to update the discussion.'),
+            variant: 'destructive',
+        });
     }
 }
 </script>
@@ -256,7 +272,7 @@ async function deleteThread(threadId: number): Promise<void> {
                 <Plus class="mr-2 h-4 w-4" />
                 {{ t('comments.actions.new_thread', 'New topic') }}
             </Button>
-            <Link v-else-if="allowComments" :href="route('login')" class="text-sm font-medium text-primary underline-offset-4 hover:underline">
+            <Link v-else-if="allowComments" :href="login().url" class="text-sm font-medium text-primary underline-offset-4 hover:underline">
                 {{ t('comments.auth_required', 'Sign in to join this discussion.') }}
             </Link>
         </div>
@@ -264,7 +280,10 @@ async function deleteThread(threadId: number): Promise<void> {
         <div v-if="!allowComments" class="rounded-lg border border-dashed border-border bg-muted/30 p-4 text-sm text-muted-foreground">
             {{ t('comments.closed', 'Comments are closed for this post.') }}
         </div>
-        <div v-else-if="threadList.length === 0" class="rounded-lg border border-dashed border-border bg-muted/30 p-6 text-center text-sm text-muted-foreground">
+        <div
+            v-else-if="threadList.length === 0"
+            class="rounded-lg border border-dashed border-border bg-muted/30 p-6 text-center text-sm text-muted-foreground"
+        >
             {{ t('comments.empty_threads', 'There are no discussion topics yet.') }}
         </div>
         <div v-else class="space-y-3">

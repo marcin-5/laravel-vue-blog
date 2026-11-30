@@ -6,6 +6,8 @@ import { Badge } from '@/components/ui/badge';
 import { TooltipButton } from '@/components/ui/tooltip';
 import { useGroupItemState } from '@/composables/useGroupItemState';
 import type { AdminGroup as Group, AdminPostItem as PostItem, BloggerItemContext } from '@/types/blog.types';
+import { edit as editGroupRoute } from '@/routes/blogger/groups/content';
+import { landing as groupLandingRoute } from '@/routes/group';
 import { router } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -43,7 +45,7 @@ const {
 const postForm = rawPostForm as any;
 function editGroup(): void {
     edit();
-    router.visit(route('blogger.groups.content.edit', props.item.id));
+    router.visit(editGroupRoute.url(props.item.id));
 }
 
 const context = computed<BloggerItemContext<Group, PostItem>>(() => ({
@@ -93,7 +95,7 @@ const context = computed<BloggerItemContext<Group, PostItem>>(() => ({
                         :tooltip-content="item.is_published ? t('blogger.actions.view_group') : t('blogger.actions.preview_group')"
                         size="icon"
                         variant="ghost"
-                        @click="() => router.visit(route('group.landing', item.slug))"
+                        @click="() => router.visit(groupLandingRoute.url(item.slug))"
                     >
                         <Badge class="flex h-8 w-8 items-center justify-center p-0" variant="outline">
                             <span class="text-xs">URL</span>

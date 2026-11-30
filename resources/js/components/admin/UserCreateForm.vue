@@ -6,6 +6,7 @@ import { useUserPermissions } from '@/composables/useUserPermissions';
 import { useForm } from '@inertiajs/vue3';
 import type { Role } from '@/types/admin.types';
 import { computed } from 'vue';
+import { store as storeUser } from '@/routes/admin/users';
 
 const props = defineProps<{
     currentUserIsAdmin?: boolean;
@@ -40,7 +41,7 @@ function submitCreate() {
 
     createForm
         .transform(() => payload)
-        .post(route('admin.users.store'), {
+        .post(storeUser.url(), {
             preserveScroll: true,
             preserveState: true,
             onSuccess: () => {

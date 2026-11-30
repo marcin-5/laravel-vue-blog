@@ -5,6 +5,8 @@ import PostExtensionList from '@/components/blogger/PostExtensionList.vue';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
+import { attach, detach, index, reorder } from '@/routes/blogger/posts/extensions';
+import { dashboard } from '@/routes';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ArrowLeft } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
@@ -39,9 +41,9 @@ const props = defineProps<{
 const { t } = useI18n();
 const pageTitle = computed(() => t('blogger.extensions.manage_title', { post: props.post.title }));
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
-    { title: t('blogger.breadcrumb.dashboard'), href: '/dashboard' },
+    { title: t('blogger.breadcrumb.dashboard'), href: dashboard.url() },
     { title: t('blogger.breadcrumb.index'), href: props.backUrl },
-    { title: pageTitle.value, href: route('blogger.posts.extensions.index', routeParameters.value) },
+    { title: pageTitle.value, href: index.url(routeParameters.value) },
 ]);
 const routeParameters = computed(() => ({
     post: props.post.id,
@@ -66,7 +68,7 @@ function submitAttach() {
         return;
     }
 
-    attachForm.post(route('blogger.posts.extensions.attach', routeParameters.value), {
+    attachForm.post(attach.url(routeParameters.value), {
         only: ['extensions', 'availableExtensions'],
         preserveScroll: true,
         onSuccess: () => attachForm.reset(),
@@ -75,7 +77,7 @@ function submitAttach() {
 
 function detachExtension(extension: Extension) {
     detachForm.delete(
-        route('blogger.posts.extensions.detach', {
+        detach.url({
             ...routeParameters.value,
             extensionPostId: extension.id,
         }),
@@ -104,7 +106,7 @@ function moveExtension(index: number, direction: -1 | 1) {
         id: item.id,
         display_order: position + 1,
     }));
-    orderForm.put(route('blogger.posts.extensions.reorder', routeParameters.value), {
+    orderForm.put(reorder.url(routeParameters.value), {
         only: ['extensions', 'availableExtensions'],
         preserveScroll: true,
         onError: () => {

@@ -8,6 +8,7 @@ import { localizedName } from '@/utils/localization';
 import { router, useForm } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { destroy as destroyCategoryRoute, update as updateCategoryRoute } from '@/routes/admin/categories';
 
 const { t } = useI18n();
 
@@ -65,7 +66,7 @@ function cancelEdit() {
 }
 
 function submitEdit() {
-    editForm.patch(route('admin.categories.update', props.category.id), {
+    editForm.patch(updateCategoryRoute.url(props.category.id), {
         preserveScroll: true,
         preserveState: true,
         onSuccess: () => {
@@ -83,7 +84,7 @@ function destroyCategory() {
         return;
     }
 
-    router.delete(route('admin.categories.destroy', props.category.id), {
+    router.delete(destroyCategoryRoute.url(props.category.id), {
         preserveScroll: true,
         preserveState: true,
     });

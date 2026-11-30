@@ -67,10 +67,6 @@ describe('useStatsFilters', () => {
         vi.stubGlobal('localStorage', localStorageMock);
         localStorageMock.clear();
         routerGet.mockClear();
-        vi.stubGlobal(
-            'route',
-            vi.fn((name: string) => `/route/${name}`),
-        );
     });
 
     it('normalizes unknown persisted values using the server state', () => {
@@ -157,7 +153,7 @@ describe('useStatsFilters', () => {
         await nextTick();
 
         expect(localStorage.getItem('stats_blog_filters_blogger.stats.index')).toContain('"blog_id":12');
-        expect(routerGet).toHaveBeenCalledWith('/route/blogger.stats.index', expect.objectContaining({ blog_id: 12 }), {
+        expect(routerGet).toHaveBeenCalledWith('/blogs/stats', expect.objectContaining({ blog_id: 12 }), {
             preserveScroll: true,
             preserveState: true,
         });

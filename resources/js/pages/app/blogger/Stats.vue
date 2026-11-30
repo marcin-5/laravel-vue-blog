@@ -6,6 +6,7 @@ import { mapStatsPageProps, type StatsPageConfig, type StatsPageInertiaProps } f
 import { usePage } from '@inertiajs/vue3';
 
 import { computed } from 'vue';
+import { index as bloggerStatsIndex } from '@/routes/blogger/stats';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -21,7 +22,7 @@ const statsPageConfig: StatsPageConfig = {
 
 const statsPageProps = computed(() => mapStatsPageProps(props, statsPageConfig));
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: t('blogger.stats_title'), href: '/blogger/stats' }];
+const breadcrumbs: BreadcrumbItem[] = [{ title: t('blogger.stats_title'), href: bloggerStatsIndex.url() }];
 </script>
 
 <template>

@@ -1,3 +1,4 @@
+import { useForm } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import BlogForm from '../BlogForm.vue';
@@ -43,9 +44,6 @@ vi.mock('@/components/blogger/FormSubmitActions.vue', () => ({
 vi.mock('@/components/blogger/PostFormField.vue', () => ({
     default: { name: 'PostFormField', template: '<div>PostFormField</div>' },
 }));
-
-// Mock route function
-(global as any).route = vi.fn(() => 'mock-route');
 
 describe('BlogForm.vue', () => {
     const defaultProps = {
@@ -128,6 +126,9 @@ describe('BlogForm.vue', () => {
         const submitActions = wrapper.findComponent({ name: 'FormSubmitActions' });
         await submitActions.vm.$emit('apply');
 
-        expect((global as any).route).toHaveBeenCalledWith('blogs.update', 1);
+        expect(vi.mocked(useForm).mock.results[0].value.patch).toHaveBeenCalledWith('/blogs/1', {
+            preserveScroll: true,
+            preserveState: true,
+        });
     });
 });

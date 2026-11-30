@@ -4,8 +4,6 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import BlogListItem from '../BlogListItem.vue';
 
-const routeMock = vi.fn((name: string, id: number) => `${name}/${id}`);
-
 const mocks = vi.hoisted(() => ({
     entityStates: [] as any[],
     postStates: [] as any[],
@@ -143,13 +141,11 @@ describe('BlogListItem.vue', () => {
 
         const wrapper = mount(BlogListItem, {
             props: { item: createBlog(1), categories: [] },
-            global: { mocks: { route: routeMock } },
         });
 
         await wrapper.get('[data-testid="manage-tags"]').trigger('click');
 
-        expect(routeMock).toHaveBeenCalledWith('blogger.tags.index', 1);
-        expect(router.visit).toHaveBeenCalledWith('blogger.tags.index/1');
+        expect(router.visit).toHaveBeenCalledWith('/blogs/1/tags');
     });
 
     it('keeps create-post actions isolated between mounted items', async () => {
@@ -166,7 +162,6 @@ describe('BlogListItem.vue', () => {
                 template: '<div><BlogListItem v-for="blog in blogs" :key="blog.id" :categories="[]" :item="blog" /></div>',
                 data: () => ({ blogs: [createBlog(1), createBlog(2)] }),
             },
-            { global: { mocks: { route: routeMock } } },
         );
 
         wrapper.findAllComponents({ name: 'BloggerListItem' })[0].props('context').actions.createPost();

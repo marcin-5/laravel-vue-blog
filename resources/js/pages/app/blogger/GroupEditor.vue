@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import type { AdminGroup as Group, GroupFormData } from '@/types/blog.types';
+import { create, edit, index, store, update } from '@/routes/blogger/groups/content';
+import { dashboard } from '@/routes';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ArrowLeft } from '@lucide/vue';
 import { computed } from 'vue';
@@ -17,14 +19,14 @@ const props = defineProps<{
 }>();
 
 const { t, locale } = useI18n();
-const groupsUrl = route('blogger.groups.content.index');
+const groupsUrl = index.url();
 const pageTitle = computed(() =>
     props.isEdit ? t('blogger.groups.edit_heading', { group: props.group?.name }) : t('blogger.groups.create_heading'),
 );
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
-    { title: t('blogger.breadcrumb.dashboard'), href: '/dashboard' },
+    { title: t('blogger.breadcrumb.dashboard'), href: dashboard.url() },
     { title: t('blogger.breadcrumb.groups'), href: groupsUrl },
-    { title: pageTitle.value, href: props.isEdit && props.group ? route('blogger.groups.content.edit', props.group.id) : route('blogger.groups.content.create') },
+    { title: pageTitle.value, href: props.isEdit && props.group ? edit.url(props.group.id) : create.url() },
 ]);
 
 const form = useForm<GroupFormData>({
@@ -40,11 +42,11 @@ const form = useForm<GroupFormData>({
 
 function submitForm(): void {
     if (props.isEdit && props.group) {
-        form.patch(route('blogger.groups.content.update', props.group.id), { preserveScroll: true });
+        form.patch(update.url(props.group.id), { preserveScroll: true });
         return;
     }
 
-    form.post(route('blogger.groups.content.store'), { preserveScroll: true });
+    form.post(store.url(), { preserveScroll: true });
 }
 
 function returnToGroups(): void {

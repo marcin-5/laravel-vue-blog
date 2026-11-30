@@ -4,6 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { type NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
+import { appearance } from '@/routes';
+import { edit as editPassword } from '@/routes/password';
+import { edit as editProfile } from '@/routes/profile';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -12,15 +15,15 @@ const { t } = useI18n();
 const sidebarNavItems: NavItem[] = [
     {
         title: t('settings.profile.title'),
-        href: route('profile.edit'),
+        href: editProfile.url(),
     },
     {
         title: t('settings.password.title'),
-        href: route('password.edit'),
+        href: editPassword.url(),
     },
     {
         title: t('settings.appearance.title'),
-        href: route('appearance'),
+        href: appearance.url(),
     },
 ];
 

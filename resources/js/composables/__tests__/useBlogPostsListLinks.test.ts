@@ -6,28 +6,35 @@ const tagAlpha: Tag = { id: 1, blog_id: 7, name: 'Alpha', slug: 'alpha' };
 const tagBeta: Tag = { id: 2, blog_id: 7, name: 'Beta', slug: 'beta' };
 const post = { id: 10, slug: 'hello-world', title: 'Hello world' } as PostItem;
 
+const routeMocks = vi.hoisted(() => ({
+    blogLanding: vi.fn(() => '/blogs/sample-blog'),
+    blogPost: vi.fn(() => '/blogs/sample-blog/posts/hello-world'),
+    blogTag: vi.fn(() => '/blogs/sample-blog/tags/beta'),
+    groupLanding: vi.fn(() => '/groups/sample-blog'),
+    groupPost: vi.fn(() => '/groups/sample-blog/posts/hello-world'),
+    newsletterIndex: vi.fn(() => '/newsletter?blog_id=7'),
+}));
+
+vi.mock('@/routes/blog/public', () => ({
+    landing: { url: routeMocks.blogLanding },
+    post: { url: routeMocks.blogPost },
+    tag: { url: routeMocks.blogTag },
+}));
+
+vi.mock('@/routes/group', () => ({
+    landing: { url: routeMocks.groupLanding },
+    post: { url: routeMocks.groupPost },
+}));
+
+vi.mock('@/routes/newsletter', () => ({
+    index: { url: routeMocks.newsletterIndex },
+}));
+
 const baseProps: BlogPostsListLinkProps = {
     blogSlug: 'sample-blog',
     mainDomain: 'example.test',
     blogId: 7,
 };
-
-function routeStub(name: string, params: Record<string, unknown> = {}): string {
-    switch (name) {
-        case 'blog.public.landing':
-            return `/blogs/${params.blog}`;
-        case 'blog.public.tag':
-            return `/blogs/${params.blog}/tags/${params.tag}`;
-        case 'blog.public.post':
-            return `/blogs/${params.blog}/posts/${params.postSlug}`;
-        case 'group.post':
-            return `/groups/${params.group}/posts/${params.postSlug}`;
-        case 'newsletter.index':
-            return `/newsletter?blog_id=${params.blog_id}`;
-        default:
-            return `/unknown/${name}`;
-    }
-}
 
 function useLinks(props: Partial<BlogPostsListLinkProps> = {}) {
     return useBlogPostsListLinks({ ...baseProps, ...props });
@@ -35,7 +42,7 @@ function useLinks(props: Partial<BlogPostsListLinkProps> = {}) {
 
 describe('useBlogPostsListLinks', () => {
     beforeEach(() => {
-        vi.stubGlobal('route', vi.fn(routeStub));
+        vi.clearAllMocks();
         window.history.replaceState({}, '', '/blogs/sample-blog?filter=recent&page=3&tags[]=old&operator=OR');
     });
 
@@ -48,18 +55,17 @@ describe('useBlogPostsListLinks', () => {
         const { getPostHref } = useLinks();
 
         expect(getPostHref(post)).toBe('/blogs/sample-blog/posts/hello-world');
-        expect(route).toHaveBeenCalledWith('blog.public.post', {
-            blog: 'sample-blog',
-            mainDomain: 'example.test',
-            postSlug: 'hello-world',
-        });
+        expect(routeMocks.blogPost).toHaveBeenCalledWith(
+            { blog: 'sample-blog', mainDomain: 'example.test', postSlug: 'hello-world' },
+            undefined,
+        );
     });
 
     it('builds the post href for a group using the group route', () => {
         const { getPostHref } = useLinks({ isGroup: true });
 
         expect(getPostHref(post)).toBe('/groups/sample-blog/posts/hello-world');
-        expect(route).toHaveBeenCalledWith('group.post', { group: 'sample-blog', postSlug: 'hello-world' });
+        expect(routeMocks.groupPost).toHaveBeenCalledWith({ group: 'sample-blog', postSlug: 'hello-world' }, undefined);
     });
 
     it('adds the single active tag to the post route params', () => {
@@ -67,7 +73,10 @@ describe('useBlogPostsListLinks', () => {
 
         getPostHref(post);
 
-        expect(route).toHaveBeenCalledWith('blog.public.post', expect.objectContaining({ tag: 'alpha' }));
+        expect(routeMocks.blogPost).toHaveBeenCalledWith(
+            { blog: 'sample-blog', mainDomain: 'example.test', postSlug: 'hello-world' },
+            { query: { tag: 'alpha' } },
+        );
     });
 
     it('adds all selected tags and operator to the post route params in multi-tag mode', () => {
@@ -76,13 +85,17 @@ describe('useBlogPostsListLinks', () => {
 
         getPostHref(post);
 
-        expect(route).toHaveBeenCalledWith('blog.public.post', expect.objectContaining({ tags: ['alpha', 'beta'], operator: 'OR' }));
+        expect(routeMocks.blogPost).toHaveBeenCalledWith(
+            { blog: 'sample-blog', mainDomain: 'example.test', postSlug: 'hello-world' },
+            { query: { tags: ['alpha', 'beta'], operator: 'OR' } },
+        );
     });
 
     it('builds the tag href for a single tag filter', () => {
         const { getTagHref } = useLinks();
 
         expect(getTagHref(tagBeta)).toBe('/blogs/sample-blog/tags/beta#posts-list');
+        expect(routeMocks.blogTag).toHaveBeenCalledWith({ blog: 'sample-blog', mainDomain: 'example.test', tag: 'beta' });
     });
 
     it('uses the group anchor for tag links in group lists', () => {
@@ -132,7 +145,7 @@ describe('useBlogPostsListLinks', () => {
         const { getNewsletterHref } = useLinks();
 
         expect(getNewsletterHref()).toBe('/newsletter?blog_id=7');
-        expect(route).toHaveBeenCalledWith('newsletter.index', { blog_id: 7 });
+        expect(routeMocks.newsletterIndex).toHaveBeenCalledWith({ query: { blog_id: 7 } });
     });
 
     it('disables multi-tag mode for group lists and defaults the operator to AND', () => {

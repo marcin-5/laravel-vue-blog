@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref, watch } from 'vue';
+import { options as tagOptionsRoute } from '@/routes/blogger/tags';
 
 interface Props {
     blogId: number;
@@ -38,7 +39,7 @@ function toggle(slug: string) {
 const fieldId = computed(() => `${props.idPrefix}-selector`);
 
 async function loadTags() {
-    const res = await fetch(route('blogger.tags.options', { blog: props.blogId }), {
+    const res = await fetch(tagOptionsRoute.url({ blog: props.blogId }), {
         headers: { Accept: 'application/json' },
     });
     available.value = await res.json();

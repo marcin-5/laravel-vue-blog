@@ -6,6 +6,8 @@ import { setLocale as setI18nLocale } from '@/i18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { type AppPageProps, type BreadcrumbItem } from '@/types';
+import { appearance } from '@/routes';
+import { update as updateLocaleRoute } from '@/routes/locale';
 import FONT_OPTIONS_DATA from '../../../../data/font-options.json';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -16,8 +18,6 @@ interface LocaleOption {
     labelKey: string;
 }
 
-const LOCALE_ENDPOINT = '/locale';
-const FONT_PREFERENCES_ENDPOINT = '/settings/appearance';
 const DEFAULT_NAV_FONT = 'var(--font-recursive)';
 const DEFAULT_BODY_FONT = 'var(--font-figtree)';
 
@@ -41,7 +41,7 @@ const fontBody = computed(() => page.props.auth.user?.font_body ?? DEFAULT_BODY_
 const breadcrumbItems: BreadcrumbItem[] = [
     {
         title: t('settings.appearance.title'),
-        href: '/settings/appearance',
+        href: appearance.url(),
     },
 ];
 
@@ -51,7 +51,7 @@ function updateLocale(newLocale: unknown) {
     }
 
     router.post(
-        LOCALE_ENDPOINT,
+        updateLocaleRoute.url(),
         { locale: newLocale },
         {
             preserveScroll: true,
@@ -69,7 +69,7 @@ function updateFont(field: 'font_nav' | 'font_body', newFont: unknown) {
     }
 
     router.patch(
-        FONT_PREFERENCES_ENDPOINT,
+        appearance.url(),
         { [field]: newFont },
         {
             preserveScroll: true,

@@ -2,6 +2,8 @@
 import { Button } from '@/components/ui/button';
 import { HomeIcon } from '@heroicons/vue/24/outline';
 import { Link, usePage } from '@inertiajs/vue3';
+import { home } from '@/routes';
+import { landing as blogLanding } from '@/routes/blog/public';
 import { computed } from 'vue';
 
 const page = usePage();
@@ -13,9 +15,9 @@ const mainDomain = computed(() => (page.props as any).mainDomain);
 // Determine the target URL for the home button
 const homeUrl = computed(() => {
     if (currentBlogSlug.value) {
-        return route('blog.public.landing', { blog: currentBlogSlug.value, mainDomain: mainDomain.value });
+        return blogLanding({ blog: currentBlogSlug.value, mainDomain: mainDomain.value }).url;
     }
-    return route('home');
+    return home().url;
 });
 
 const showButton = computed(() => {

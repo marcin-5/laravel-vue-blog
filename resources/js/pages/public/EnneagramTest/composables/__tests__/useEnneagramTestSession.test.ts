@@ -4,6 +4,8 @@ import { nextTick, reactive } from 'vue';
 import type { EnneagramTestState, SelectedAnswer, TestApiResponse } from '../../types';
 import { useEnneagramTestSession } from '../useEnneagramTestSession';
 
+const enneagramDomain = 'enneagram.example.test';
+
 vi.mock('@inertiajs/vue3', () => ({
     useHttp: vi.fn(),
 }));
@@ -100,10 +102,10 @@ describe('useEnneagramTestSession', () => {
             return response();
         });
 
-        const session = useEnneagramTestSession();
+        const session = useEnneagramTestSession(enneagramDomain);
         await session.start(false);
 
-        expect(startHttp.post).toHaveBeenCalledWith('/start', expect.any(Object));
+        expect(startHttp.post).toHaveBeenCalledWith(`//${enneagramDomain}/start`, expect.any(Object));
         expect(session.testId.value).toHaveLength(40);
         expect(session.state.value?.question?.id).toBe('di-01');
     });
@@ -128,7 +130,7 @@ describe('useEnneagramTestSession', () => {
             return response();
         });
 
-        const session = useEnneagramTestSession();
+        const session = useEnneagramTestSession(enneagramDomain);
         await session.start();
         const answer = { key: 'sp', value: 'Option', category: 'sp' };
         const first = session.apply('answer', [answer]);
@@ -151,13 +153,17 @@ describe('useEnneagramTestSession', () => {
             return response();
         });
 
-        const session = useEnneagramTestSession();
+        const session = useEnneagramTestSession(enneagramDomain);
         await session.start();
 
         const answer = { key: 'sp', value: 'Option', category: 'sp', score: 999 } as SelectedAnswer;
         await session.apply('answer', [answer]);
 
+        expect(actionHttp.post).toHaveBeenCalledWith(`//${enneagramDomain}/action`, expect.any(Object));
         expect((actionHttp as typeof actionHttp & { answers: SelectedAnswer[] }).answers).toEqual([{ key: 'sp', value: 'Option', category: 'sp' }]);
+
+        await session.reset();
+        expect(resetHttp.post).toHaveBeenCalledWith(`//${enneagramDomain}/reset`, expect.any(Object));
     });
 
     it('exposes validation failures and retries the last operation', async () => {
@@ -178,7 +184,7 @@ describe('useEnneagramTestSession', () => {
                 return response();
             });
 
-        const session = useEnneagramTestSession();
+        const session = useEnneagramTestSession(enneagramDomain);
         await session.start(true);
         expect(session.error.value?.status).toBe(422);
         expect(session.error.value?.message).toContain('invalid');

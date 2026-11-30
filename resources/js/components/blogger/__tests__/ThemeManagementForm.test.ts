@@ -59,9 +59,6 @@ vi.mock('@/components/ui/button', () => ({
     },
 }));
 
-const routeMock = vi.fn((name: string, id: number) => `${name}/${id}`);
-(global as any).route = routeMock;
-
 describe('ThemeManagementForm.vue', () => {
     beforeEach(() => {
         vi.clearAllMocks();
@@ -88,8 +85,7 @@ describe('ThemeManagementForm.vue', () => {
         await wrapper.get('form').trigger('submit');
 
         expect(wrapper.get('[data-testid="theme"]').text()).toBe(JSON.stringify(secondTheme));
-        expect(routeMock).toHaveBeenCalledWith('blogs.update', 2);
-        expect(vi.mocked(useForm).mock.results[0].value.patch).toHaveBeenCalledWith('blogs.update/2', { preserveScroll: true });
+        expect(vi.mocked(useForm).mock.results[0].value.patch).toHaveBeenCalledWith('/blogs/2', { preserveScroll: true });
     });
 
     it('uses the group update route for a selected group', async () => {
@@ -103,8 +99,7 @@ describe('ThemeManagementForm.vue', () => {
 
         await wrapper.get('form').trigger('submit');
 
-        expect(routeMock).toHaveBeenCalledWith('blogger.groups.content.update', 7);
-        expect(vi.mocked(useForm).mock.results[0].value.patch).toHaveBeenCalledWith('blogger.groups.content.update/7', {
+        expect(vi.mocked(useForm).mock.results[0].value.patch).toHaveBeenCalledWith('/groups/content/7', {
             preserveScroll: true,
         });
     });

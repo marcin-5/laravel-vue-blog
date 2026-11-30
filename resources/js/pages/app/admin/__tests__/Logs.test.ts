@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { clear as clearLogs } from '@/routes/admin/logs';
 import Logs from '../Logs.vue';
 
 const mocks = vi.hoisted(() => ({
@@ -58,7 +59,6 @@ function mountLogsPage() {
 describe('Logs.vue', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        vi.stubGlobal('route', (name: string) => (name === 'admin.logs.clear' ? '/admin/logs/clear' : '/admin/logs'));
     });
 
     afterEach(() => {
@@ -77,7 +77,7 @@ describe('Logs.vue', () => {
 
         expect(confirm).toHaveBeenCalledWith('admin.logs.clear_confirm:admin.logs.retention_periods.week');
         expect(mocks.httpState.period).toBe('week');
-        expect(mocks.post).toHaveBeenCalledWith('/admin/logs/clear');
+        expect(mocks.post).toHaveBeenCalledWith(clearLogs.url());
         expect(mocks.reload).toHaveBeenCalledWith();
         expect(wrapper.get('[role="status"]').text()).toContain('admin.logs.clear_success:2');
     });

@@ -66,7 +66,6 @@ vi.mock('@/composables/useUIState', () => ({
 }));
 
 describe('Groups.vue', () => {
-    (global as any).route = vi.fn((name: string) => `/${name}`);
     const mockGroups: AdminGroup[] = [
         {
             id: 1,
@@ -113,7 +112,7 @@ describe('Groups.vue', () => {
         const groupItems = wrapper.findAllComponents(GroupListItem);
         expect(groupItems.length).toBe(mockGroups.length);
         expect(wrapper.findComponent(GroupList).props('groups')).toEqual(mockGroups);
-        expect(wrapper.find('a').attributes('href')).toBe('/blogger.groups.content.create');
+        expect(wrapper.find('a').attributes('href')).toBe('/groups/content/create');
         expect(wrapper.text()).toContain('blogger.groups.create_button');
     });
 
@@ -152,6 +151,6 @@ describe('Groups.vue', () => {
 
         wrapper.findComponent(GroupList).vm.$emit('create');
 
-        expect(router.visit).toHaveBeenCalledWith('/blogger.groups.content.create');
+        expect(router.visit).toHaveBeenCalledWith('/groups/content/create');
     });
 });

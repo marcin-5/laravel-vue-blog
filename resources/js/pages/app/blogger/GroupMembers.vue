@@ -4,6 +4,8 @@ import GroupMembersFilters from '@/pages/app/blogger/components/GroupMembersFilt
 import GroupMembersPagination from '@/pages/app/blogger/components/GroupMembersPagination.vue';
 import GroupMembersTable from '@/pages/app/blogger/components/GroupMembersTable.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { dashboard } from '@/routes';
+import { index as groupMembersIndex } from '@/routes/blogger/groups/members';
 import type { BreadcrumbItem, Pagination } from '@/types';
 import type { GroupMember, GroupMemberFilters, GroupOwner, GroupRole, SimpleGroup } from '@/types/group-members.types';
 import { useGroupMembers } from '@/composables/useGroupMembers';
@@ -42,8 +44,8 @@ const {
 } = useGroupMembers({ filters: props.filters, isAdmin: props.isAdmin });
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: t('blogger.breadcrumb.dashboard'), href: route('dashboard') },
-    { title: t('blogger.breadcrumb.groups_members'), href: route('blogger.groups.members.index') },
+    { title: t('blogger.breadcrumb.dashboard'), href: dashboard.url() },
+    { title: t('blogger.breadcrumb.groups_members'), href: groupMembersIndex.url() },
 ];
 
 const successMessage = shallowRef<string | null>(null);

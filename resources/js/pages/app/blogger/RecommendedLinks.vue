@@ -4,6 +4,10 @@ import RecommendedLinkSections from '@/components/blogger/RecommendedLinkSection
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
+import { index, store } from '@/routes/blogger/recommended-links';
+import { index as categoriesIndex } from '@/routes/blogger/recommended-link-categories';
+import { dashboard } from '@/routes';
+import { index as blogsIndex } from '@/routes/blogs';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ArrowLeft } from '@lucide/vue';
 import { computed } from 'vue';
@@ -33,15 +37,15 @@ const props = defineProps<{
 const { t } = useI18n();
 const title = computed(() => t('blogger.recommended_links.title', { blog: props.blog.name }));
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
-    { title: t('blogger.breadcrumb.dashboard'), href: '/dashboard' },
-    { title: t('blogger.breadcrumb.index'), href: '/blogs' },
-    { title: title.value, href: route('blogger.recommended-links.index', props.blog.id) },
+    { title: t('blogger.breadcrumb.dashboard'), href: dashboard.url() },
+    { title: t('blogger.breadcrumb.index'), href: blogsIndex.url() },
+    { title: title.value, href: index.url(props.blog.id) },
 ]);
 
 const createForm = useForm({ url: '', name: '', description: '', category_id: null as number | null });
 
 function submitCreate() {
-    createForm.post(route('blogger.recommended-links.store', props.blog.id), {
+    createForm.post(store.url(props.blog.id), {
         preserveScroll: true,
         onSuccess: () => createForm.reset(),
     });
@@ -56,13 +60,13 @@ function submitCreate() {
                 <h1 class="text-xl font-semibold">{{ title }}</h1>
                 <div class="flex flex-wrap items-center gap-2">
                     <Button as-child variant="outline">
-                        <Link :href="route('blogs.index')">
+                        <Link :href="blogsIndex.url()">
                             <ArrowLeft class="mr-2 size-4" />
                             {{ t('blogger.recommended_links.back_to_blogs') }}
                         </Link>
                     </Button>
                     <Link
-                        :href="route('blogger.recommended-link-categories.index', props.blog.id)"
+                        :href="categoriesIndex.url(props.blog.id)"
                         class="inline-flex items-center rounded-md border px-3 py-2 text-sm font-medium transition hover:bg-muted"
                     >
                         {{ t('blogger.recommended_links.manage_categories') }}

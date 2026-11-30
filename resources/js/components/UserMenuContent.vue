@@ -5,6 +5,8 @@ import type { User } from '@/types';
 import { Link } from '@inertiajs/vue3';
 import { LogOut, Settings } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
+import { edit as editProfile } from '@/routes/profile';
+import { logout } from '@/routes';
 
 interface Props {
     user: User;
@@ -24,7 +26,7 @@ const { t } = useI18n();
     <DropdownMenuSeparator />
     <DropdownMenuGroup>
         <DropdownMenuItem :as-child="true">
-            <Link :href="route('profile.edit')" class="flex w-full items-center" prefetch>
+            <Link :href="editProfile().url" class="flex w-full items-center" prefetch>
                 <Settings class="mr-2 h-4 w-4" />
                 {{ t('common.nav.settings') }}
             </Link>
@@ -32,7 +34,7 @@ const { t } = useI18n();
     </DropdownMenuGroup>
     <DropdownMenuSeparator />
     <DropdownMenuItem :as-child="true">
-        <Link :href="route('logout')" as="button" class="flex w-full items-center" method="post">
+        <Link :href="logout().url" as="button" class="flex w-full items-center" method="post">
             <LogOut class="mr-2 h-4 w-4" />
             {{ t('common.nav.logout') }}
         </Link>

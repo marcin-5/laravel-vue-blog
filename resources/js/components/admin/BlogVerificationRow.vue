@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import type { BlogVerificationRow } from '@/types/admin.types';
 import { useForm } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import { update as updateBingVerificationToken } from '@/routes/admin/blogs/bing-verification-token';
 
 const props = defineProps<{
     blog: BlogVerificationRow;
@@ -16,7 +17,7 @@ const form = useForm({
 });
 
 function saveToken(): void {
-    form.patch(route('admin.blogs.bing-verification-token.update', props.blog.id), {
+    form.patch(updateBingVerificationToken.url(props.blog.id), {
         preserveScroll: true,
         preserveState: true,
     });

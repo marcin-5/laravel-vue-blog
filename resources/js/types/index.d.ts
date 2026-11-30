@@ -1,5 +1,4 @@
 import type { LucideIcon } from '@lucide/vue';
-import type { Config } from 'ziggy-js';
 
 export interface Auth {
     user: User | null;
@@ -63,7 +62,6 @@ export type AppPageProps<T extends Record<string, unknown> = Record<string, unkn
     quote: { message: string; author: string };
     auth: Auth;
     registrationEnabled: boolean;
-    ziggy: Config & { location: string };
     sidebarOpen: boolean;
     userGroups: UserGroup[];
     appearance: Appearance;

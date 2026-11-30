@@ -6,6 +6,7 @@ import { mapStatsPageProps, type StatsPageConfig, type StatsPageInertiaProps } f
 import { Head } from '@inertiajs/vue3';
 
 import { computed } from 'vue';
+import { index as statsIndex } from '@/routes/admin/stats';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -20,7 +21,7 @@ const statsPageConfig: StatsPageConfig = {
 
 const statsPageProps = computed(() => mapStatsPageProps(props, statsPageConfig));
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: t('admin.stats.title'), href: '/admin/stats' }];
+const breadcrumbs: BreadcrumbItem[] = [{ title: t('admin.stats.title'), href: statsIndex.url() }];
 </script>
 
 <template>

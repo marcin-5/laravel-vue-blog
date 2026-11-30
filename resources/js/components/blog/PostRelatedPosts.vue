@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { post as publicPost } from '@/routes/blog/public';
 import { Link } from '@inertiajs/vue3';
 import { Info } from '@lucide/vue';
 import { computed } from 'vue';
@@ -35,11 +36,11 @@ const visibleItems = computed(() => (props.items ?? []).filter((i) => i.related_
             >
                 <Link
                     :href="
-                        route('blog.public.post', {
-                            blog: item.blog_slug,
-                            mainDomain: item.blog_main_domain,
-                            postSlug: item?.related_post?.slug,
-                        })
+                        publicPost({
+                            blog: item.blog_slug!,
+                            mainDomain: item.blog_main_domain ?? '',
+                            postSlug: item.related_post!.slug,
+                        }).url
                     "
                     class="font-medium text-primary hover:text-primary-foreground"
                 >

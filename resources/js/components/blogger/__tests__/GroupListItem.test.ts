@@ -75,9 +75,6 @@ vi.mock('@/components/ui/tooltip', () => ({
     TooltipButton: { name: 'TooltipButton', template: '<div><slot /></div>' },
 }));
 
-// Mock route function
-(global as any).route = vi.fn(() => 'mock-route');
-
 describe('GroupListItem.vue', () => {
     const mockGroup: AdminGroup = {
         id: 1,
@@ -110,8 +107,7 @@ describe('GroupListItem.vue', () => {
         const { context } = wrapper.findComponent(BloggerListItem).props() as { context: BloggerItemContext<AdminGroup> };
         context.actions.edit();
 
-        expect(router.visit).toHaveBeenCalledWith('mock-route');
-        expect((global as any).route).toHaveBeenCalledWith('blogger.groups.content.edit', mockGroup.id);
+        expect(router.visit).toHaveBeenCalledWith('/groups/content/1/edit');
         expect(wrapper.findComponent({ name: 'GroupForm' }).exists()).toBe(false);
     });
 

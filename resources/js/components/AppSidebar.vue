@@ -5,6 +5,11 @@ import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
+import { home } from '@/routes';
+import { index as bloggerBlogsThemeIndex } from '@/routes/blogger/blogs/theme';
+import { index as bloggerGroupsThemeIndex } from '@/routes/blogger/groups/theme';
+import { index as blogPrivateConversationsIndex } from '@/routes/blog-private-conversations';
+import { index as groupPrivateConversationsIndex } from '@/routes/group-private-conversations';
 import { Link } from '@inertiajs/vue3';
 import { BarChart3, BookOpen, Folder, LayoutGrid, Logs, Mail, Palette, Users } from '@lucide/vue';
 import { computed } from 'vue';
@@ -50,7 +55,7 @@ const mainNavItems = computed<NavItem[]>(() => [
     },
     {
         title: t('common.nav.blog_theme'),
-        href: route('blogger.blogs.theme.index'),
+        href: bloggerBlogsThemeIndex.url(),
         icon: Palette,
         roles: ['view_blogs'],
     },
@@ -62,7 +67,7 @@ const mainNavItems = computed<NavItem[]>(() => [
     },
     {
         title: t('common.nav.messages'),
-        href: route('blog-private-conversations.index'),
+        href: blogPrivateConversationsIndex.url(),
         icon: Mail,
         roles: ['view_blogs'],
     },
@@ -77,7 +82,7 @@ const footerNavItems = computed<NavItem[]>(() => [
     },
     {
         title: t('common.nav.group_theme'),
-        href: route('blogger.groups.theme.index'),
+        href: bloggerGroupsThemeIndex.url(),
         icon: Palette,
         roles: ['contribute_groups'],
     },
@@ -89,7 +94,7 @@ const footerNavItems = computed<NavItem[]>(() => [
     },
     {
         title: t('common.nav.messages'),
-        href: route('group-private-conversations.index'),
+        href: groupPrivateConversationsIndex.url(),
         icon: Mail,
         roles: ['contribute_groups'],
     },
@@ -101,7 +106,7 @@ const footerNavItems = computed<NavItem[]>(() => [
         <SidebarHeader>
             <SidebarMenu>
                 <SidebarMenuItem>
-                    <Link :href="route('home')" class="flex justify-center py-4 text-center">
+                    <Link :href="home.url()" class="flex justify-center py-4 text-center">
                         <AppLogo class="group-data-[collapsible=icon]:hidden" size="md" />
                     </Link>
                 </SidebarMenuItem>

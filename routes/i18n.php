@@ -68,4 +68,4 @@ Route::post('/locale', function (Request $request) {
 
     $response = back();
     return $response->withCookie(cookie('locale', $locale, 60 * 24 * 365));
-})->middleware('auth');
+})->middleware('auth')->name('locale.update');

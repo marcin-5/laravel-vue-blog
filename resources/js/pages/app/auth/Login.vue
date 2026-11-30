@@ -9,6 +9,8 @@ import AuthBase from '@/layouts/AuthLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
+import { dashboard, login, register } from '@/routes';
+import { request as passwordRequest } from '@/routes/password';
 
 const { t } = useI18n();
 
@@ -21,10 +23,10 @@ const form = useForm({
     email: '',
     password: '',
     remember: false,
-}).withPrecognition('get', '/dashboard');
+}).withPrecognition('get', dashboard.url());
 
 const submit = () => {
-    form.post(route('login'), {
+    form.post(login.url(), {
         onFinish: () => form.reset('password'),
     });
 };
@@ -59,7 +61,7 @@ const submit = () => {
                 <div class="grid gap-2">
                     <div class="flex items-center justify-between">
                         <Label for="password">{{ t('auth.login.password') }}</Label>
-                        <TextLink v-if="canResetPassword" :href="route('password.request')" :tabindex="5" class="text-sm">
+                        <TextLink v-if="canResetPassword" :href="passwordRequest.url()" :tabindex="5" class="text-sm">
                             {{ t('auth.login.forgot_password') }}
                         </TextLink>
                     </div>
@@ -91,7 +93,7 @@ const submit = () => {
 
             <div class="text-center text-sm text-muted-foreground">
                 {{ t('auth.login.no_account') }}
-                <TextLink :href="route('register')" :tabindex="5">{{ t('auth.login.signup') }}</TextLink>
+                <TextLink :href="register.url()" :tabindex="5">{{ t('auth.login.signup') }}</TextLink>
             </div>
         </form>
     </AuthBase>

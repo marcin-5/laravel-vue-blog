@@ -2,6 +2,7 @@
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/composables/useToast';
+import { destroy as destroyRecommendedLink, reorder as reorderRecommendedLinks, update as updateRecommendedLink } from '@/routes/blogger/recommended-links';
 import { router, useForm } from '@inertiajs/vue3';
 import { ArrowDown, ArrowUp, Pencil, Trash2 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
@@ -85,7 +86,7 @@ function cancelEdit() {
 }
 
 function submitEdit(linkId: number) {
-    editForm.patch(route('blogger.recommended-links.update', [props.blogId, linkId]), {
+    editForm.patch(updateRecommendedLink.url([props.blogId, linkId]), {
         preserveScroll: true,
         onSuccess: cancelEdit,
     });
@@ -96,7 +97,7 @@ function deleteLink(link: RecommendedLink) {
         return;
     }
 
-    router.delete(route('blogger.recommended-links.destroy', [props.blogId, link.id]), { preserveScroll: true });
+    router.delete(destroyRecommendedLink.url([props.blogId, link.id]), { preserveScroll: true });
 }
 
 function moveLink(section: LinkSection, index: number, direction: -1 | 1) {
@@ -118,7 +119,7 @@ function moveLink(section: LinkSection, index: number, direction: -1 | 1) {
     isReordering.value = true;
 
     router.put(
-        route('blogger.recommended-links.reorder', props.blogId),
+        reorderRecommendedLinks.url(props.blogId),
         { category_id: section.categoryId, link_ids: reorderedIds },
         {
             only: ['recommendedLinks'],

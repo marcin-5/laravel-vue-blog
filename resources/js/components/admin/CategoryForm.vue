@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { i18n } from '@/i18n';
 import { useForm } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import { store as storeCategory } from '@/routes/admin/categories';
 
 const { t } = useI18n();
 
@@ -18,7 +19,7 @@ const createForm = useForm({
 });
 
 function submitCreate() {
-    createForm.post(route('admin.categories.store'), {
+    createForm.post(storeCategory.url(), {
         preserveScroll: true,
         preserveState: true,
         onSuccess: () => {

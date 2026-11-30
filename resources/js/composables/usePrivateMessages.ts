@@ -7,6 +7,8 @@ import type {
 import { router } from '@inertiajs/vue3';
 import type { AcceptableValue } from 'reka-ui';
 import { readonly, shallowRef } from 'vue';
+import { index as blogConversationsIndex } from '@/routes/blog-private-conversations';
+import { index as groupConversationsIndex } from '@/routes/group-private-conversations';
 
 const SORT_FIELDS: PrivateConversationSortField[] = ['subject', 'created_at', 'updated_at'];
 
@@ -16,11 +18,9 @@ export function usePrivateMessages(initialFilters: PrivateConversationFilters) {
     const perPage = shallowRef(String(initialFilters.per_page));
     const contextId = shallowRef<number | null>(initialFilters.context_id);
     const context: PrivateConversationContext = initialFilters.context;
-    const indexRoute = context === 'blog' ? 'blog-private-conversations.index' : 'group-private-conversations.index';
-
     function reload(): void {
         router.get(
-            route(indexRoute),
+            context === 'blog' ? blogConversationsIndex() : groupConversationsIndex(),
             {
                 [`${context}_id`]: contextId.value ?? undefined,
                 sort_by: sortBy.value,

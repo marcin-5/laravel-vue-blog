@@ -6,6 +6,7 @@ import type { Role, UserRow as UserRowType, UserWithQuota } from '@/types/admin.
 import { router } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { update as updateUser } from '@/routes/admin/users';
 
 const { t } = useI18n();
 
@@ -75,7 +76,7 @@ function buildSavePayload(): SavePayload {
 }
 
 function saveUser(): void {
-    router.patch(route('admin.users.update', editableUser.value.id), buildSavePayload(), {
+    router.patch(updateUser.url(editableUser.value.id), buildSavePayload(), {
         preserveScroll: true,
         preserveState: true,
         onStart: () => {

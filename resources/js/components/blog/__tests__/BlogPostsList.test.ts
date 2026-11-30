@@ -57,13 +57,6 @@ function mountList(props: Record<string, unknown> = {}) {
 describe('BlogPostsList multi-tag filters', () => {
     beforeEach(() => {
         visit.mockReset();
-        vi.stubGlobal('route', (name: string, params: Record<string, string>) => {
-            if (name === 'blog.public.tag') {
-                return `/blogs/${params.blog}/tags/${params.tag}`;
-            }
-
-            return `/blogs/${params.blog}`;
-        });
         window.history.replaceState({}, '', `${window.location.origin}/blogs/sample-blog?filter=recent&page=3`);
     });
 
@@ -150,7 +143,7 @@ describe('BlogPostsList multi-tag filters', () => {
         const wrapper = mountList({ activeTag: tagA });
         const betaLink = wrapper.findAll('a').find((link) => link.text() === '#Beta');
 
-        expect(betaLink?.attributes('href')).toBe('/blogs/sample-blog/tags/beta#posts-list');
+        expect(betaLink?.attributes('href')).toBe('//sample-blog.example.test/tags/beta#posts-list');
         expect(betaLink?.attributes('preserve-state')).toBe('');
         expect(wrapper.find('[role="group"]').exists()).toBe(false);
     });

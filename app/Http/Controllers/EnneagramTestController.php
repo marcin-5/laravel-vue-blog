@@ -35,6 +35,7 @@ final class EnneagramTestController extends Controller
         $initialTheme = in_array($themeCookie, $validThemes, true) ? $themeCookie : 'theme-light-standard';
 
         return Inertia::render('public/EnneagramTest/Index', [
+            'enneagramDomain' => $request->getHost(),
             'initialLocale' => $locale,
             'initialTheme' => $initialTheme,
             'debugHints' => $this->debugAccess->hintsEnabled(),

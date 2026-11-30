@@ -1,8 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { routerGet, routeMock } = vi.hoisted(() => ({
+const { routerGet, homeUrl } = vi.hoisted(() => ({
     routerGet: vi.fn(),
-    routeMock: vi.fn((name: string) => `/${name}`),
+    homeUrl: vi.fn(() => '/'),
 }));
 
 vi.mock('@inertiajs/vue3', () => ({
@@ -11,17 +11,16 @@ vi.mock('@inertiajs/vue3', () => ({
     },
 }));
 
+vi.mock('@/routes', () => ({
+    home: { url: homeUrl },
+}));
+
 import { toggleCategorySelection, useWelcomeCategoryFilter } from '../useWelcomeCategoryFilter';
 
 describe('useWelcomeCategoryFilter', () => {
     beforeEach(() => {
         routerGet.mockClear();
-        routeMock.mockClear();
-        vi.stubGlobal('route', routeMock);
-    });
-
-    afterEach(() => {
-        vi.unstubAllGlobals();
+        homeUrl.mockClear();
     });
 
     it('toggles a category without mutating the selected ids', () => {
@@ -41,9 +40,9 @@ describe('useWelcomeCategoryFilter', () => {
 
         toggleCategory([2, 4], 7);
 
-        expect(routeMock).toHaveBeenCalledWith('home');
+        expect(homeUrl).toHaveBeenCalledOnce();
         expect(routerGet).toHaveBeenCalledWith(
-            '/home',
+            '/',
             { categories: '2,4,7' },
             {
                 preserveScroll: true,
@@ -59,7 +58,7 @@ describe('useWelcomeCategoryFilter', () => {
         toggleCategory([7], 7);
 
         expect(routerGet).toHaveBeenCalledWith(
-            '/home',
+            '/',
             {},
             {
                 preserveScroll: true,
@@ -75,7 +74,7 @@ describe('useWelcomeCategoryFilter', () => {
         clearFilter();
 
         expect(routerGet).toHaveBeenCalledWith(
-            '/home',
+            '/',
             {},
             {
                 preserveScroll: true,

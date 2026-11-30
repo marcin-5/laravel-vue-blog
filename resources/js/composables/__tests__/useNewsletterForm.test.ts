@@ -2,9 +2,13 @@ import type { Blog } from '@/types/blog.types';
 import type { NewsletterConfig } from '@/types/newsletter.types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { forms, routeMock } = vi.hoisted(() => ({
+const { forms, newsletterStoreUrl } = vi.hoisted(() => ({
     forms: [] as Array<Record<string, unknown>>,
-    routeMock: vi.fn((name: string) => `/${name}`),
+    newsletterStoreUrl: vi.fn(() => '/newsletter'),
+}));
+
+vi.mock('@/actions/App/Http/Controllers/NewsletterController', () => ({
+    store: { url: newsletterStoreUrl },
 }));
 
 vi.mock('@inertiajs/vue3', () => ({
@@ -46,8 +50,7 @@ const translate = (key: string): string => key;
 describe('useNewsletterForm', () => {
     beforeEach(() => {
         forms.length = 0;
-        routeMock.mockClear();
-        vi.stubGlobal('route', routeMock);
+        newsletterStoreUrl.mockClear();
     });
 
     it('creates defaults from the selected blog and newsletter config', () => {
@@ -105,7 +108,8 @@ describe('useNewsletterForm', () => {
             ],
         });
         expect(newsletterForm.subscriptions).toHaveLength(2);
-        expect(newsletterForm.post).toHaveBeenCalledWith('/newsletter.store', expect.any(Object));
+        expect(newsletterStoreUrl).toHaveBeenCalledOnce();
+        expect(newsletterForm.post).toHaveBeenCalledWith('/newsletter', expect.any(Object));
     });
 
     it('does not submit subscribe mode without selected blogs', () => {

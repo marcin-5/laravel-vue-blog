@@ -6,7 +6,6 @@ use App\Models\Group;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
-use Tighten\Ziggy\Ziggy;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -78,10 +77,6 @@ class HandleInertiaRequests extends Middleware
             'currentBlogSlug' => $mainDomain && str_ends_with((string) $request->getHost(), '.' . $mainDomain)
                 ? str_replace('.' . $mainDomain, '', (string) $request->getHost())
                 : null,
-            'ziggy' => [
-                ...(new Ziggy)->toArray(),
-                'location' => $request->url(),
-            ],
             'sidebarOpen' => !$request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'appearance' => $request->cookie('appearance', 'system'),
         ];

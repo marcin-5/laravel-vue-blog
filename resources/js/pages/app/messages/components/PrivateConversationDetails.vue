@@ -3,6 +3,10 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import type { PrivateConversation, PrivateMessage } from '@/types/private-messaging.types';
+import { destroy as destroyConversationRoute } from '@/routes/private-conversations';
+import { store as storeReply } from '@/routes/private-conversations/messages';
+import { update as updateNotificationsRoute } from '@/routes/private-conversations/notifications';
+import { destroy as destroyMessageRoute, update as updateMessageRoute } from '@/routes/private-messages';
 import { formatDateTime } from '@/utils/dateUtils';
 import { useForm } from '@inertiajs/vue3';
 import { computed, shallowRef } from 'vue';
@@ -27,24 +31,24 @@ function startEdit(message: PrivateMessage): void {
 }
 
 function saveEdit(message: PrivateMessage): void {
-    editForm.patch(route('private-messages.update', message.id), { preserveScroll: true, onSuccess: () => (editingId.value = null) });
+    editForm.patch(updateMessageRoute.url(message.id), { preserveScroll: true, onSuccess: () => (editingId.value = null) });
 }
 
 function deleteMessage(message: PrivateMessage): void {
     if (!window.confirm(t('messages.private_messaging.panel.confirm_delete', 'Delete this message?'))) return;
-    useForm({}).delete(route('private-messages.destroy', message.id), { preserveScroll: true });
+    useForm({}).delete(destroyMessageRoute.url(message.id), { preserveScroll: true });
 }
 
 function deleteConversation(): void {
     if (!window.confirm(t('messages.private_messaging.panel.confirm_delete_thread', 'Delete this conversation and all its messages?'))) return;
-    useForm({}).delete(route('private-conversations.destroy', props.conversation.id));
+    useForm({}).delete(destroyConversationRoute.url(props.conversation.id));
 }
 
 function reply(): void {
     if (!replyForm.content.trim()) return;
     replyForm
         .transform((data) => ({ content: data.content.trim() }))
-        .post(route('private-conversations.messages.store', props.conversation.id), {
+        .post(storeReply.url(props.conversation.id), {
             preserveScroll: true,
             onSuccess: () => replyForm.reset(),
         });
@@ -52,7 +56,7 @@ function reply(): void {
 
 function updateNotifications(value: boolean): void {
     notificationForm.email_notifications = value;
-    notificationForm.patch(route('private-conversations.notifications.update', props.conversation.id), { preserveScroll: true });
+    notificationForm.patch(updateNotificationsRoute.url(props.conversation.id), { preserveScroll: true });
 }
 </script>
 

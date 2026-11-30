@@ -3,6 +3,7 @@ import CategoryForm from '@/components/admin/CategoryForm.vue';
 import CategoryList from '@/components/admin/CategoryList.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
+import { index as categoriesIndex } from '@/routes/admin/categories';
 import type { CategoryRow } from '@/types/admin.types';
 
 import { useI18n } from 'vue-i18n';
@@ -11,7 +12,7 @@ const { t } = useI18n();
 
 const props = defineProps<{ categories: CategoryRow[] }>();
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: t('admin.categories.breadcrumb'), href: '/admin/categories' }];
+const breadcrumbs: BreadcrumbItem[] = [{ title: t('admin.categories.breadcrumb'), href: categoriesIndex.url() }];
 
 const supportedLocales = ['en', 'pl'] as const;
 </script>

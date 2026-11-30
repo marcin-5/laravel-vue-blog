@@ -1,5 +1,10 @@
 import { useHttp } from '@inertiajs/vue3';
 import { computed, shallowReadonly, shallowRef } from 'vue';
+import {
+    action as actionRoute,
+    reset as resetRoute,
+    start as startRoute,
+} from '@/actions/App/Http/Controllers/EnneagramTestApiController';
 import type {
     ActionTestPayload,
     EnneagramTestState,
@@ -27,7 +32,7 @@ function normalizeAnswers(answers: SelectedAnswer[]): SelectedAnswer[] {
     return answers.map(({ key, value, category }) => ({ key, value, category }));
 }
 
-export function useEnneagramTestSession() {
+export function useEnneagramTestSession(enneagramDomain: string) {
     const state = shallowRef<EnneagramTestState | null>(null);
     const testId = shallowRef<string | null>(null);
     const error = shallowRef<ApiErrorState | null>(null);
@@ -82,7 +87,7 @@ export function useEnneagramTestSession() {
         startHttp.extended = extended;
         lastOperation.value = 'start';
 
-        await startHttp.post('/start', {
+        await startHttp.post(startRoute.url(enneagramDomain), {
             onSuccess: acceptState,
             onError: handleValidationError,
             onHttpException: (exception) => handleHttpException(exception.status ?? 500),
@@ -101,7 +106,7 @@ export function useEnneagramTestSession() {
         actionHttp.answers = normalizeAnswers(answers);
         lastOperation.value = 'action';
 
-        await actionHttp.post('/action', {
+        await actionHttp.post(actionRoute.url(enneagramDomain), {
             onSuccess: acceptState,
             onError: handleValidationError,
             onHttpException: (exception) => handleHttpException(exception.status ?? 500),
@@ -117,7 +122,7 @@ export function useEnneagramTestSession() {
         clearError();
         resetHttp.testId = testId.value;
 
-        await resetHttp.post('/reset', {
+        await resetHttp.post(resetRoute.url(enneagramDomain), {
             onSuccess: () => {
                 state.value = null;
                 testId.value = null;

@@ -1,6 +1,8 @@
 import type { AdminBlog as Blog, AdminGroup as Group, PostExtension, AdminPostItem as PostItem } from '@/types/blog.types';
 import { useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import { store as storePost, update as updatePost } from '@/actions/App/Http/Controllers/Blogger/PostsController';
+import { store as storeExtension } from '@/actions/App/Http/Controllers/Blogger/PostExtensionsController';
 
 export function usePostForm() {
     const creatingPostForId = ref<number | null>(null);
@@ -84,7 +86,7 @@ export function usePostForm() {
     }
 
     function submitCreatePost() {
-        postForm.post(route('posts.store'), {
+        postForm.post(storePost.url(), {
             preserveScroll: true,
             onSuccess: () => {
                 creatingPostForId.value = null;
@@ -124,7 +126,11 @@ export function usePostForm() {
         // Use editingPostId since we have the post ID stored in state
         const postId = editingPostId.value;
 
-        postEditForm.patch(route('posts.update', [postId]), {
+        if (postId === null) {
+            return;
+        }
+
+        postEditForm.patch(updatePost.url(postId), {
             preserveScroll: true,
             onSuccess: () => {
                 editingPostId.value = null;
@@ -148,7 +154,7 @@ export function usePostForm() {
     }
 
     function submitCreateExtension(post: PostItem) {
-        extensionForm.post(route('post-extensions.store', [post.id]), {
+        extensionForm.post(storeExtension.url(post.id), {
             preserveScroll: true,
             onSuccess: () => {
                 creatingExtensionForId.value = null;
@@ -176,7 +182,7 @@ export function usePostForm() {
     }
 
     function submitEditExtension(extension: PostExtension, closeOnSuccess: boolean = true) {
-        extensionEditForm.patch(route('post-extensions.update', [extension.id]), {
+        extensionEditForm.patch(updatePost.url(extension.id), {
             preserveScroll: true,
             onSuccess: () => {
                 if (closeOnSuccess) {

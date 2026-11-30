@@ -7,13 +7,11 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { App, DefineComponent } from 'vue';
 import { createSSRApp, h, Suspense } from 'vue';
 import { createI18n } from 'vue-i18n';
-import { route as ziggyRoute, ZiggyVue } from 'ziggy-js';
 import AppFontScope from './components/AppFontScope.vue';
 import type { AppPageProps } from './types';
 
 // Constants for default values to avoid magic strings and duplication
 const DEFAULT_LOCALE = 'en';
-const DEFAULT_ZIGGY_URL = 'http://localhost';
 const SSR_PORT = Number(process.env.PORT || 13714);
 
 const HTTP_STATUS = {
@@ -72,19 +70,6 @@ function createSsrI18nInstance(pageProps: AppPageProps) {
     });
 }
 
-/**
- * Creates the Ziggy configuration for SSR, ensuring a valid URL.
- */
-function getZiggySsrConfig(pageProps: AppPageProps) {
-    const ziggyProps = pageProps.ziggy ?? {};
-    let ziggyLocation: URL;
-    try {
-        ziggyLocation = new URL(ziggyProps.location ?? DEFAULT_ZIGGY_URL);
-    } catch {
-        ziggyLocation = new URL(DEFAULT_ZIGGY_URL);
-    }
-    return { ...ziggyProps, location: ziggyLocation };
-}
 
 // ── HTTP helpers ────────────────────────────────────────────────────────────
 
@@ -222,21 +207,7 @@ export default function render(page: Page) {
             configureVueErrorHandlers(app);
 
             const i18n = createSsrI18nInstance(pageProps);
-            const ziggyConfig = getZiggySsrConfig(pageProps);
-
-            app.use(plugin).use(ZiggyVue, ziggyConfig).use(i18n);
-
-            if (typeof (globalThis as any).route === 'undefined') {
-                (globalThis as any).route = (name: any, params?: any, absolute?: any) => {
-                    try {
-                        return ziggyRoute(name as any, params as any, absolute as any, ziggyConfig as any);
-                    } catch {
-                        return '' as any;
-                    }
-                };
-            }
-
-            (globalThis as any).__ziggyLocation = pageProps.ziggy?.location ?? DEFAULT_ZIGGY_URL;
+            app.use(plugin).use(i18n);
 
             return app;
         },

@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import ContactForm from '@/components/ContactForm.vue';
 import PublicHomeLayout from '@/layouts/PublicHomeLayout.vue';
+import { submit as submitContact } from '@/routes/public/contact';
 import { useI18n } from 'vue-i18n';
 
 defineProps<{
@@ -15,6 +16,6 @@ const { t } = useI18n();
         <h1 class="mb-6 font-serif text-3xl font-semibold text-foreground">
             {{ t('contact.heading', 'Contact') }}
         </h1>
-        <ContactForm :recipientName="recipientName" :submitRoute="route('public.contact.submit')" />
+        <ContactForm :recipientName="recipientName" :submitRoute="submitContact.url()" />
     </PublicHomeLayout>
 </template>

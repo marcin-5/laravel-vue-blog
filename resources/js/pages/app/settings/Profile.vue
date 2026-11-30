@@ -11,6 +11,8 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { type BreadcrumbItem, type User } from '@/types';
 import { useI18n } from 'vue-i18n';
+import { edit as profileSettings, update as updateProfile } from '@/routes/profile';
+import { send as sendVerification } from '@/routes/verification';
 
 const { t } = useI18n();
 
@@ -24,7 +26,7 @@ defineProps<Props>();
 const breadcrumbItems: BreadcrumbItem[] = [
     {
         title: t('settings.profile.title'),
-        href: '/settings/profile',
+        href: profileSettings.url(),
     },
 ];
 
@@ -37,7 +39,7 @@ const form = useForm({
 });
 
 const submit = () => {
-    form.patch(route('profile.update'), {
+    form.patch(updateProfile.url(), {
         preserveScroll: true,
     });
 };
@@ -85,7 +87,7 @@ const submit = () => {
                         <p class="-mt-4 text-sm text-muted-foreground">
                             {{ t('settings.profile.unverified_email') }}
                             <Link
-                                :href="route('verification.send')"
+                                :href="sendVerification.url()"
                                 as="button"
                                 class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
                                 method="post"

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { dashboard } from '@/routes';
 import AdminDashboard from '@/components/admin/AdminDashboard.vue';
 import UserDashboard from '@/components/app/UserDashboard.vue';
 import BloggerDashboard from '@/components/blogger/BloggerDashboard.vue';
@@ -24,7 +25,7 @@ const props = defineProps<{
 
 const { currentView } = useDashboardView();
 
-const breadcrumbs = computed<BreadcrumbItem[]>(() => [{ title: t('dashboard.title'), href: '/dashboard' }]);
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [{ title: t('dashboard.title'), href: dashboard.url() }]);
 </script>
 
 <template>
