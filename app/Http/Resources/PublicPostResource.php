@@ -3,7 +3,6 @@
 namespace App\Http\Resources;
 
 use App\Http\Controllers\Concerns\FormatsDatesForLocale;
-use App\Services\MarkdownService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -17,7 +16,7 @@ class PublicPostResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'slug' => $this->slug,
-            'excerpt' => app(MarkdownService::class)->convertToHtml($this->excerpt),
+            'excerpt' => $this->markdown_excerpt_html ?? '',
             'published_at' => $this->published_at?->format('Y-m-d'),
             'tags' => TagResource::collection($this->whenLoaded('tags')),
         ];

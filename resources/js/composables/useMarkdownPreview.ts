@@ -1,15 +1,17 @@
 import { type MarkdownPreviewSection, type PreviewLayout } from '@/types/blog.types';
 import { useHttp } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
-import { ref, type Ref } from 'vue';
+import { computed, ref, type Ref } from 'vue';
 import { preview as markdownPreview } from '@/routes/markdown';
 
 export function useMarkdownPreview(debounceMs: number = 300): MarkdownPreviewSection {
     const isPreviewMode = ref(false);
     const isFullPreview = ref(false);
+    const isPreviewVisible = computed(() => isPreviewMode.value || isFullPreview.value);
     const previewLayout = ref<PreviewLayout>('vertical');
     const previewHtml = ref('');
     const MARKDOWN_RENDER_ERROR_HTML = '<p class="text-error">Error rendering markdown</p>';
+    let renderGeneration = 0;
     const http = useHttp<
         {
             content: string;
@@ -31,26 +33,48 @@ export function useMarkdownPreview(debounceMs: number = 300): MarkdownPreviewSec
     }
 
     async function renderMarkdown(content: string) {
+        const generation = ++renderGeneration;
+
         if (!content) {
             previewHtml.value = '';
             return;
         }
         try {
-            previewHtml.value = await fetchMarkdownPreview(content);
+            const html = await fetchMarkdownPreview(content);
+            if (generation === renderGeneration) {
+                previewHtml.value = html;
+            }
         } catch (error) {
             console.error('Failed to render markdown:', error);
-            previewHtml.value = MARKDOWN_RENDER_ERROR_HTML;
+            if (generation === renderGeneration) {
+                previewHtml.value = MARKDOWN_RENDER_ERROR_HTML;
+            }
         }
     }
 
-    const handleInput = useDebounceFn((content: string) => {
+    const debouncedRenderMarkdown = useDebounceFn((content: string) => {
         void renderMarkdown(content);
     }, debounceMs);
+
+    function handleInput(content: string, previewIsVisible: boolean = isPreviewVisible.value) {
+        if (!previewIsVisible) {
+            debouncedRenderMarkdown.cancel();
+            renderGeneration += 1;
+            return;
+        }
+
+        renderGeneration += 1;
+        void debouncedRenderMarkdown(content);
+    }
 
     async function toggleModeAndRender(mode: Ref<boolean>, content: string) {
         mode.value = !mode.value;
         if (mode.value) {
+            debouncedRenderMarkdown.cancel();
             await renderMarkdown(content);
+        } else if (!isPreviewVisible.value) {
+            debouncedRenderMarkdown.cancel();
+            renderGeneration += 1;
         }
     }
 
@@ -69,6 +93,7 @@ export function useMarkdownPreview(debounceMs: number = 300): MarkdownPreviewSec
     return {
         isPreviewMode,
         isFullPreview,
+        isPreviewVisible,
         previewLayout,
         previewHtml,
         renderMarkdown,

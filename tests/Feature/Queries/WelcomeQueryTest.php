@@ -24,6 +24,7 @@ it('fetches welcome blogs and categories', function () {
     $blog = Blog::factory()->create([
         'user_id' => $user->id,
         'name' => 'Blog 1',
+        'description' => 'Read [my blog](https://example.com)',
         'is_published' => true,
         'locale' => 'en',
     ]);
@@ -37,13 +38,14 @@ it('fetches welcome blogs and categories', function () {
     ]);
 
     $request = Request::create('/', 'GET');
-    $query = new WelcomeQuery;
+    $query = app(WelcomeQuery::class);
     $result = $query->handle($request);
 
     expect($result)->toHaveKeys(['blogs', 'categories', 'selectedCategoryIds', 'locale'])
         ->and($result['blogs'])->toHaveCount(1)
         ->and($result['blogs'][0]['name'])->toBe('Blog 1')
         ->and($result['blogs'][0]['author'])->toBe('Author Name')
+        ->and($result['blogs'][0]['descriptionHtml'])->toContain('target="_blank"')
         ->and($result['categories'])->toHaveCount(1)
         ->and($result['categories'][0]['name'])->toBe('Category 1');
 });
@@ -60,7 +62,7 @@ it('filters blogs by categories', function () {
 
     // Request with category1
     $request = Request::create('/', 'GET', ['categories' => (string) $category1->id]);
-    $query = new WelcomeQuery;
+    $query = app(WelcomeQuery::class);
     $result = $query->handle($request);
 
     expect($result['blogs'])->toHaveCount(1)
@@ -85,7 +87,7 @@ it('orders blogs by latest_post_at', function () {
     ]);
 
     $request = Request::create('/', 'GET');
-    $query = new WelcomeQuery;
+    $query = app(WelcomeQuery::class);
     $result = $query->handle($request);
 
     expect($result['blogs'])->toHaveCount(2)

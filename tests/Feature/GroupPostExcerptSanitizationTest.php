@@ -16,7 +16,8 @@ it('sanitizes group post excerpts before they reach the page', function () {
         'is_published' => true,
         'published_at' => now()->subDay(),
         'title' => 'Unsafe Excerpt Post',
-        'excerpt' => 'Safe **text** <script>alert(1)</script>' . '<' . 'img src=x onerror=alert(1)' . '>',
+        'content' => '[Post content](https://example.com/content)',
+        'excerpt' => 'Safe **text** [link](https://example.com) <script>alert(1)</script>' . '<' . 'img src=x onerror=alert(1)' . '>',
     ]);
 
     $this->actingAs($user)
@@ -25,7 +26,10 @@ it('sanitizes group post excerpts before they reach the page', function () {
         ->assertInertia(fn($page) => $page
             ->component('app/group/Landing')
             ->where('posts.0.excerpt', fn(string $excerpt) => str_contains($excerpt, '<strong>text</strong>')
+                && str_contains($excerpt, 'target="_blank"')
                 && !str_contains($excerpt, '<script')
-                && !str_contains($excerpt, 'onerror')),
+                && !str_contains($excerpt, 'onerror'))
+            ->where('posts.0.contentHtml', fn(string $html) => str_contains($html, '<a')
+                && !str_contains($html, 'target="_blank"')),
         );
 });

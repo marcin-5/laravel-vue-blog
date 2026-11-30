@@ -12,6 +12,7 @@ use App\Observers\CategoryObserver;
 use App\Observers\IndexNowObserver;
 use App\Observers\PageViewObserver;
 use App\Observers\PostObserver;
+use App\Services\MarkdownService;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -23,7 +24,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(MarkdownService::class);
     }
 
     /**
@@ -54,26 +55,26 @@ class AppServiceProvider extends ServiceProvider
         PageView::observe(PageViewObserver::class);
 
         // Implicitly grant "Admin" role all permissions
-        Gate::before(function (User $user) {
+        Gate::before(static function (User $user) {
             return $user->isAdmin() ? true : null;
         });
 
         // Authorization gates to control dashboard access and blog management
-        Gate::define('view_blogs', function (User $user): bool {
+        Gate::define('view_blogs', static function (User $user): bool {
             return $user->isBlogger() || $user->isAdmin();
         });
 
-        Gate::define('view_admin_stats', function (User $user): bool {
+        Gate::define('view_admin_stats', static function (User $user): bool {
             return $user->isAdmin();
         });
 
         // Authorization gate to control who can create a blog (fallback when not using policies)
-        Gate::define('create-blog', function (User $user): bool {
+        Gate::define('create-blog', static function (User $user): bool {
             return $user->can('view_blogs');
         });
 
         // Only admins can edit the blog_quota attribute on users
-        Gate::define('edit-user-blog-quota', function (User $user): bool {
+        Gate::define('edit-user-blog-quota', static function (User $user): bool {
             return $user->isAdmin();
         });
     }

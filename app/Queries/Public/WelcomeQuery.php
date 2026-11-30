@@ -8,13 +8,16 @@ use App\Builders\BlogBuilder;
 use App\Http\Resources\WelcomeBlogResource;
 use App\Models\Blog;
 use App\Models\Category;
+use App\Services\MarkdownService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
-class WelcomeQuery
+readonly class WelcomeQuery
 {
+    public function __construct(private MarkdownService $markdown) {}
+
     /**
      * Handle the welcome query logic.
      *
@@ -68,10 +71,24 @@ class WelcomeQuery
                 ])
                 ->select(['id', 'name', 'slug', 'description', 'locale', 'user_id'])
                 ->when(!empty($selectedCategoryIds), function (BlogBuilder $query) use ($selectedCategoryIds) {
-                    $query->whereHas('categories', fn(Builder $q) => $q->whereIn('categories.id', $selectedCategoryIds));
+                    $query->whereHas('categories', fn(Builder $q) => $q->whereIn('categories.id', $selectedCategoryIds),
+                    );
                 })
                 ->orderByLatestPost()
                 ->get();
+
+            $blogs->each(function (Blog $blog): void {
+                $descriptionHtml = '';
+                if (!empty($blog->description)) {
+                    $descriptionHtml = preg_replace(
+                        '/(-!-).*(-!-)/s',
+                        '',
+                        $this->markdown->convertToHtml($blog->description),
+                    );
+                }
+
+                $blog->setAttribute('markdown_description_html', $descriptionHtml);
+            });
 
             return collect(WelcomeBlogResource::collection($blogs)->resolve());
         });
@@ -84,7 +101,7 @@ class WelcomeQuery
     {
         $cacheKey = "welcome_categories_$locale";
 
-        return Cache::remember($cacheKey, 3600, function () use ($locale) {
+        return Cache::remember($cacheKey, 3600, static function () use ($locale) {
             return Category::query()
                 ->select(['id', 'slug', 'name'])
                 ->orderBy("name->$locale")

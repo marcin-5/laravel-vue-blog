@@ -38,6 +38,7 @@ vi.mock('@/composables/useMarkdownPreviewSection', () => ({
     useMarkdownPreviewSection: vi.fn(() => ({
         isPreviewMode: { value: false },
         isFullPreview: { value: false },
+        isPreviewVisible: { value: false },
         previewLayout: { value: 'vertical' },
         previewHtml: { value: '' },
         handleInput: vi.fn(),
@@ -284,6 +285,7 @@ describe('PostForm.vue', () => {
         vi.mocked(useMarkdownPreviewSection).mockReturnValue({
             isPreviewMode: { value: false } as any,
             isFullPreview: { value: false } as any,
+            isPreviewVisible: { value: false } as any,
             previewLayout: { value: 'vertical' } as any,
             previewHtml: { value: '' } as any,
             handleInput: vi.fn(),
@@ -308,6 +310,7 @@ describe('PostForm.vue', () => {
         vi.mocked(useMarkdownPreviewSection).mockReturnValue({
             isPreviewMode: { value: false } as any,
             isFullPreview: { value: false } as any,
+            isPreviewVisible: { value: false } as any,
             previewLayout: { value: 'vertical' } as any,
             previewHtml: { value: '' } as any,
             handleInput: vi.fn(),

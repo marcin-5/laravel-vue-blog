@@ -2,10 +2,8 @@
 
 namespace App\Models\Concerns;
 
-use HTMLPurifier;
-use HTMLPurifier_Config;
-use ParsedownExtra;
-use RuntimeException;
+use App\Enums\MarkdownProfile;
+use App\Services\MarkdownService;
 
 trait HasMarkdownContent
 {
@@ -26,27 +24,7 @@ trait HasMarkdownContent
             return '';
         }
 
-        $parser = new ParsedownExtra;
-        if (method_exists($parser, 'setSafeMode')) {
-            $parser->setSafeMode(false);
-        }
-
-        $html = $parser->text($content);
-        $cachePath = config('app.htmlpurifier.cache_path');
-        if (!is_dir($cachePath)) {
-            if (!mkdir($cachePath, 0775, true) && !is_dir($cachePath)) {
-                throw new RuntimeException(sprintf('Directory "%s" was not created', $cachePath));
-            }
-        }
-
-        $config = HTMLPurifier_Config::createDefault();
-        $config->set('Cache.SerializerPath', $cachePath);
-        $config->set('HTML.SafeIframe', false);
-        $config->set('URI.SafeIframeRegexp', null);
-        $config->set('CSS.AllowedProperties', []);
-        $config->set('HTML.TargetBlank', false);
-        $config->set('Attr.EnableID', true);
-        return new HTMLPurifier($config)->purify($html);
+        return app(MarkdownService::class)->convertToHtml($content, MarkdownProfile::ModelContent);
     }
 
     /**

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useMarkdownPreviewSection } from '../useMarkdownPreviewSection';
 
 // Mock Inertia useHttp hook
@@ -19,6 +19,10 @@ describe('useMarkdownPreviewSection', () => {
         postMock.mockReset();
     });
 
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
     it('initializes with default values', () => {
         const { isPreviewMode, isFullPreview, previewLayout, previewHtml } = useMarkdownPreviewSection();
 
@@ -28,22 +32,28 @@ describe('useMarkdownPreviewSection', () => {
         expect(previewHtml.value).toBe('');
     });
 
-    it('exposes handleInput as an alias for renderMarkdown', async () => {
+    it('handleInput renders markdown after debounce when preview is visible', async () => {
+        vi.useFakeTimers();
         postMock.mockResolvedValueOnce({ html: '<p>Handled</p>' });
 
-        const { previewHtml, handleInput } = useMarkdownPreviewSection();
-        await handleInput('# Handled');
+        const preview = useMarkdownPreviewSection();
+        preview.isPreviewMode.value = true;
+        preview.handleInput('# Handled');
+        await vi.advanceTimersByTimeAsync(300);
 
-        expect(previewHtml.value).toBe('<p>Handled</p>');
+        expect(preview.previewHtml.value).toBe('<p>Handled</p>');
     });
 
     it('handleInput clears previewHtml when content is empty', async () => {
-        const { previewHtml, handleInput } = useMarkdownPreviewSection();
+        vi.useFakeTimers();
+        const preview = useMarkdownPreviewSection();
+        preview.isPreviewMode.value = true;
 
-        previewHtml.value = 'existing html';
-        await handleInput('');
+        preview.previewHtml.value = 'existing html';
+        preview.handleInput('');
+        await vi.advanceTimersByTimeAsync(300);
 
-        expect(previewHtml.value).toBe('');
+        expect(preview.previewHtml.value).toBe('');
     });
 
     it('setLayout updates previewLayout', () => {
@@ -76,8 +86,8 @@ describe('useMarkdownPreviewSection', () => {
     it('posts to the generated markdown preview route', async () => {
         postMock.mockResolvedValueOnce({ html: '<p>ok</p>' });
 
-        const { handleInput } = useMarkdownPreviewSection();
-        await handleInput('content');
+        const { togglePreview } = useMarkdownPreviewSection();
+        await togglePreview('content');
 
         expect(postMock).toHaveBeenCalledWith('/markdown/preview');
     });

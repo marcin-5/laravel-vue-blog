@@ -7,10 +7,13 @@ use App\Http\Controllers\Concerns\FormatsPaginator;
 use App\Http\Resources\GroupPostResource;
 use App\Http\Resources\GroupResource;
 use App\Models\Group;
+use App\Models\Post;
 use App\Queries\App\GroupPostsQuery;
 use App\Services\BlogNavigationService;
+use App\Services\MarkdownService;
 use App\Services\TranslationService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -23,6 +26,7 @@ class GroupController extends Controller
         private readonly BlogNavigationService $navigation,
         private readonly TranslationService $translations,
         private readonly GroupSeoBuilder $seoBuilder,
+        private readonly MarkdownService $markdown,
     ) {}
 
     public function landing(Request $request, Group $group, GroupPostsQuery $query): Response
@@ -31,6 +35,7 @@ class GroupController extends Controller
 
         $group->load('user');
         $posts = $query->handle($group);
+        $this->preparePostMarkdown($posts);
 
         return Inertia::render('app/group/Landing', [
             'group' => new GroupResource($group),
@@ -66,6 +71,8 @@ class GroupController extends Controller
             ->firstOrFail();
 
         $paginatedPosts = $query->handle($group);
+        $this->preparePostMarkdown($post);
+        $this->preparePostMarkdown($paginatedPosts);
 
         return Inertia::render('app/group/Post', [
             'group' => new GroupResource($group),
@@ -81,5 +88,18 @@ class GroupController extends Controller
             ],
             'seo' => $this->seoBuilder->buildPostSeo($group, $post)->toArray(),
         ]);
+    }
+
+    private function preparePostMarkdown(LengthAwarePaginator|Post $posts): void
+    {
+        foreach ($posts instanceof Post ? [$posts] : $posts->getCollection() as $post) {
+            $post->setAttribute('markdown_excerpt_html', $this->markdown->convertToHtml($post->excerpt));
+            $post->setAttribute('markdown_content_html', $post->content_html);
+            $post->setAttribute('markdown_summary_html', $post->summary_html);
+
+            foreach ($post->extensions->where('is_published', true) as $extension) {
+                $extension->setAttribute('markdown_content_html', $extension->content_html);
+            }
+        }
     }
 }

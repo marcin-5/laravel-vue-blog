@@ -24,8 +24,8 @@ class PublicPostDetailResource extends JsonResource
             'private_message_url' => $this->canStartPrivateConversation($request)
                 ? route('private-conversations.store')
                 : null,
-            'summaryHtml' => $this->summary_html,
-            'contentHtml' => $this->content_html,
+            'summaryHtml' => $this->markdown_summary_html ?? '',
+            'contentHtml' => $this->markdown_content_html ?? '',
             'published_at' => $this->published_at?->format('Y-m-d'),
             'visibility' => $this->visibility,
             'allow_comments' => $this->allow_comments,
@@ -36,7 +36,7 @@ class PublicPostDetailResource extends JsonResource
             'extensions' => $this->extensions->map(fn($ext) => [
                 'id' => $ext->id,
                 'title' => $ext->title,
-                'contentHtml' => $ext->content_html,
+                'contentHtml' => $ext->markdown_content_html ?? '',
             ]),
             'relatedPosts' => $this->relatedPosts->map(fn($rp) => [
                 'id' => $rp->id,

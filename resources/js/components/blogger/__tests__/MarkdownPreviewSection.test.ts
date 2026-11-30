@@ -1,6 +1,7 @@
 import MarkdownPreviewSection from '@/components/blogger/MarkdownPreviewSection.vue';
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 
 const translations = {
     cancel: 'Cancel',
@@ -38,7 +39,22 @@ function mountSection(previewLayout: 'vertical' | 'horizontal', isFullPreview = 
     });
 }
 
+function stubResizeObserver(height: number) {
+    vi.stubGlobal('ResizeObserver', class {
+        constructor(private readonly callback: ResizeObserverCallback) {}
+
+        observe() {
+            this.callback([{ contentRect: { height } } as ResizeObserverEntry], this as unknown as ResizeObserver);
+        }
+
+        disconnect() {}
+    });
+}
+
 describe('MarkdownPreviewSection', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
     it('shows the label of the layout the button switches to', async () => {
         const wrapper = mountSection('vertical');
 
@@ -69,14 +85,33 @@ describe('MarkdownPreviewSection', () => {
         expect(previewHeader?.querySelectorAll('button')).toHaveLength(4);
     });
 
-    it('shows temporary preview height controls only in the stacked layout', async () => {
-        const wrapper = mountSection('vertical');
+    it('shows preview height controls in both layouts', () => {
+        for (const layout of ['vertical', 'horizontal'] as const) {
+            const wrapper = mountSection(layout);
 
-        expect(wrapper.findAll('button').some((button) => button.attributes('aria-label') === 'Increase preview height')).toBe(true);
+            expect(wrapper.findAll('button').some((button) => button.attributes('aria-label') === 'Increase preview height')).toBe(true);
+            expect(wrapper.findAll('button').some((button) => button.attributes('aria-label') === 'Decrease preview height')).toBe(true);
+            wrapper.unmount();
+        }
+    });
 
-        await wrapper.setProps({ previewLayout: 'horizontal' });
+    it('adjusts the visible preview height in both layouts', async () => {
+        for (const layout of ['vertical', 'horizontal'] as const) {
+            stubResizeObserver(300);
+            const wrapper = mountSection(layout);
+            await nextTick();
+            const previewPane = wrapper.find('.markdown-preview-pane');
 
-        expect(wrapper.findAll('button').some((button) => button.attributes('aria-label') === 'Increase preview height')).toBe(false);
+            expect((previewPane.element as HTMLElement).style.height).toBe('300px');
+
+            await wrapper.find('button[aria-label="Decrease preview height"]').trigger('click');
+            expect((previewPane.element as HTMLElement).style.height).toBe('276px');
+
+            await wrapper.find('button[aria-label="Increase preview height"]').trigger('click');
+            expect((previewPane.element as HTMLElement).style.height).toBe('300px');
+
+            wrapper.unmount();
+        }
     });
 
     it('provides visible tooltip content for preview height controls', () => {

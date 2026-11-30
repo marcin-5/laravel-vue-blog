@@ -2,7 +2,7 @@
 
 // Public blog types (from resources/js/types/blog.ts)
 import { useForm } from '@inertiajs/vue3';
-import type { Ref } from 'vue';
+import type { ComputedRef, Ref } from 'vue';
 import type { Pagination, SEO } from './index';
 
 export type BlogTheme = {
@@ -440,12 +440,13 @@ export interface BlogContentTranslations {
 export interface MarkdownPreviewSection {
     isPreviewMode: Ref<boolean>;
     isFullPreview: Ref<boolean>;
+    isPreviewVisible: ComputedRef<boolean>;
     previewLayout: Ref<PreviewLayout>;
     previewHtml: Ref<string>;
     togglePreview: (content: string) => void;
     toggleFullPreview: (content: string) => void;
     setLayout: (layout: PreviewLayout) => void;
-    handleInput: (content: string) => void;
+    handleInput: (content: string, previewIsVisible?: boolean) => void;
     renderMarkdown: (content: string) => Promise<void>;
 }
 

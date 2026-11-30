@@ -61,6 +61,20 @@ it('exposes grouped chrome and listing props on the landing page', function () {
         );
 });
 
+it('renders public listing excerpts with the existing target blank policy', function () {
+    $blog = createPublicBlogWithPosts();
+    $blog->posts()->first()->update(['excerpt' => '[Read more](https://example.com)']);
+
+    $this
+        ->get(getBlogUrl($blog))
+        ->assertSuccessful()
+        ->assertInertia(fn(Assert $page) => $page
+            ->where('listing.posts.0.excerpt', fn(string $excerpt) => str_contains($excerpt, '<a')
+                && str_contains($excerpt, 'target="_blank"'))
+            ->etc(),
+        );
+});
+
 it('exposes whether a blog allows filtering by multiple tags', function () {
     $blog = createPublicBlogWithPosts(['allow_multiple_tag_filtering' => true]);
 
@@ -76,6 +90,7 @@ it('exposes whether a blog allows filtering by multiple tags', function () {
 it('exposes grouped chrome and listing props alongside the post on the post page', function () {
     $blog = createPublicBlogWithPosts(['allow_multiple_tag_filtering' => true]);
     $post = $blog->posts()->first();
+    $post->update(['content' => '[Post link](https://example.com)']);
 
     $this
         ->get(getBlogUrl($blog, "/$post->slug"))
@@ -85,6 +100,8 @@ it('exposes grouped chrome and listing props alongside the post on the post page
             ->has('blog')
             ->where('blog.allowMultipleTagFiltering', true)
             ->has('post')
+            ->where('post.contentHtml', fn(string $html) => str_contains($html, '<a')
+                && !str_contains($html, 'target="_blank"'))
             ->has('seo')
             ->where('chrome.locale', 'pl')
             ->where('chrome.sidebar', -30)
@@ -185,7 +202,11 @@ it('exposes an empty posts listing for a tag without posts', function () {
 });
 
 it('exposes the footer html through chrome on the about and contact pages', function (string $path, string $component) {
-    $blog = createPublicBlogWithPosts();
+    $blog = createPublicBlogWithPosts([
+        'description' => '[Description](https://example.com/description)',
+        'about' => '[About](https://example.com/about)',
+        'footer' => '[Footer](https://example.com/footer)',
+    ]);
 
     $this
         ->get(getBlogUrl($blog, $path))
@@ -193,6 +214,9 @@ it('exposes the footer html through chrome on the about and contact pages', func
         ->assertInertia(fn(Assert $page) => $page
             ->component($component)
             ->has('blog')
+            ->where('blog.descriptionHtml', fn(string $html) => str_contains($html, 'target="_blank"'))
+            ->where('blog.aboutHtml', fn(string $html) => str_contains($html, 'target="_blank"'))
+            ->where('blog.footerHtml', fn(string $html) => str_contains($html, 'target="_blank"'))
             ->has('chrome.footerHtml')
             ->has('seo')
             ->has('translations.messages')

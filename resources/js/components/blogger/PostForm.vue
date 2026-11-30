@@ -191,13 +191,13 @@ const handleToggleContentPreview = () => contentPreview.togglePreview(form.conte
 
 const handleToggleContentFullPreview = () => contentPreview.toggleFullPreview(form.content);
 
-const handleContentInput = (value: string) => contentPreview.handleInput(value);
+const handleContentInput = (value: string) => contentPreview.handleInput(value, contentPreview.isPreviewVisible.value);
 
 const handleToggleSummaryPreview = () => summaryPreview.togglePreview(form.summary);
 
 const handleToggleSummaryFullPreview = () => summaryPreview.toggleFullPreview(form.summary);
 
-const handleSummaryInput = (value: string) => summaryPreview.handleInput(value);
+const handleSummaryInput = (value: string) => summaryPreview.handleInput(value, summaryPreview.isPreviewVisible.value);
 
 // helpers for SEO data length validation
 const { getRangeClass, getThresholdClass } = useSeoLengthClasses();

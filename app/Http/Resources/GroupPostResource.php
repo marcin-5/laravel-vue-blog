@@ -5,7 +5,6 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Policies\PrivateConversationPolicy;
-use App\Services\MarkdownService;
 
 class GroupPostResource extends JsonResource
 {
@@ -25,20 +24,20 @@ class GroupPostResource extends JsonResource
             'private_message_url' => $this->canStartPrivateConversation($request)
                 ? route('private-conversations.store')
                 : null,
-            'summaryHtml' => $this->summary_html,
-            'contentHtml' => $this->content_html,
+            'summaryHtml' => $this->markdown_summary_html ?? '',
+            'contentHtml' => $this->markdown_content_html ?? '',
             'allow_comments' => $this->allow_comments,
             'comments_max_depth' => $this->comments_max_depth,
             'threads' => ThreadResource::collection($this->whenLoaded('threads')),
             'published_at' => $this->published_at?->format('Y-m-d H:i'),
-            'excerpt' => app(MarkdownService::class)->convertToHtml($this->excerpt),
+            'excerpt' => $this->markdown_excerpt_html ?? '',
             'summary' => $this->summary,
             'extensions' => $this->extensions
                 ->where('is_published', true)
                 ->map(fn($ext) => [
                     'id' => $ext->id,
                     'title' => $ext->title,
-                    'contentHtml' => $ext->content_html,
+                    'contentHtml' => $ext->markdown_content_html ?? '',
                 ])->values(),
         ];
     }

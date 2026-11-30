@@ -53,7 +53,7 @@ const toggleLayoutLabel = computed(() =>
 );
 
 const previewHeight = computed(() => {
-    if (props.previewLayout === 'vertical' || editorHeight.value === 0) {
+    if (editorHeight.value === 0) {
         return undefined;
     }
 
@@ -152,16 +152,15 @@ function handleLayoutToggle() {
                 <!-- Preview Pane -->
                 <div
                     v-if="props.isPreviewMode"
+                    class="markdown-preview-pane"
                     :class="props.previewLayout === 'vertical' ? 'flex w-1/2 flex-col' : 'flex flex-col'"
                     :style="{ height: previewHeight, minHeight: props.minHeight }"
                 >
                     <div class="mb-1 flex items-end justify-between gap-2">
                         <h3 class="text-sm font-medium">{{ props.translations.previewLabel }}</h3>
                         <div class="flex gap-2">
-                            <template v-if="props.previewLayout === 'vertical'">
-                                <Button :aria-label="props.translations.decreasePreviewHeight" :title="props.translations.decreasePreviewHeight" size="sm" type="button" variant="outline" @click="adjustPreviewHeight(-24)">−</Button>
-                                <Button :aria-label="props.translations.increasePreviewHeight" :title="props.translations.increasePreviewHeight" size="sm" type="button" variant="outline" @click="adjustPreviewHeight(24)">+</Button>
-                            </template>
+                            <Button :aria-label="props.translations.decreasePreviewHeight" :title="props.translations.decreasePreviewHeight" size="sm" type="button" variant="outline" @click="adjustPreviewHeight(-24)">−</Button>
+                            <Button :aria-label="props.translations.increasePreviewHeight" :title="props.translations.increasePreviewHeight" size="sm" type="button" variant="outline" @click="adjustPreviewHeight(24)">+</Button>
                             <Button size="sm" type="button" variant="exit" @click="emit('toggleFullPreview', props.modelValue ?? '')">
                                 {{ props.translations.fullPreview }}
                             </Button>

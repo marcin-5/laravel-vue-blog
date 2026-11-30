@@ -175,6 +175,7 @@ class PublicBlogController extends BasePublicController
         string $operator,
         ?Tag $routeTag = null,
     ): Response {
+        $this->prepareBlogDetailMarkdown($blog);
         $landingHtml = $blog->landingPage?->content_html ?? '';
 
         if (!$blog->allow_multiple_tag_filtering && $activeTags->count() === 1) {
@@ -266,6 +267,7 @@ class PublicBlogController extends BasePublicController
         $paginator->setPath(route('blog.public.landing', ['blog' => $blog->slug, 'mainDomain' => $mainDomain]));
 
         $metaDescription = $post->excerpt ?: $this->seo->generateMetaDescription($post->content_html);
+        $this->preparePostMarkdown($post);
 
         return $this->renderWithTranslations('public/blog/Post', 'post', [
             'blog' => new PublicBlogResource($blog),
@@ -316,6 +318,7 @@ class PublicBlogController extends BasePublicController
     {
         $this->ensureBlogIsPublic($blog);
         $blog->load(['landingPage', 'user']);
+        $this->prepareBlogDetailMarkdown($blog);
 
         return $this->renderWithTranslations('public/blog/About', 'about', [
             'blog' => new PublicBlogDetailResource($blog),
@@ -341,6 +344,7 @@ class PublicBlogController extends BasePublicController
             'recommendedLinks',
             'recommendedLinkCategories.recommendedLinks',
         ]);
+        $this->prepareBlogDetailMarkdown($blog);
 
         $recommendedLinkProps = static fn(RecommendedLink $link): array => $link->only([
             'id',
@@ -383,6 +387,7 @@ class PublicBlogController extends BasePublicController
     {
         $this->ensureBlogIsPublic($blog);
         $blog->load(['landingPage', 'user']);
+        $this->prepareBlogDetailMarkdown($blog);
 
         return $this->renderWithTranslations('public/blog/Contact', 'contact', [
             'blog' => new PublicBlogDetailResource($blog),
@@ -414,5 +419,25 @@ class PublicBlogController extends BasePublicController
         return response()->json([
             'message' => 'Thanks for your message. We will get back to you soon.',
         ]);
+    }
+
+    private function prepareBlogDetailMarkdown(Blog $blog): void
+    {
+        $blog->setAttribute(
+            'markdown_description_html',
+            str_replace('-!-', '', $this->markdown->convertToHtml($blog->description)),
+        );
+        $blog->setAttribute('markdown_about_html', $this->markdown->convertToHtml($blog->about));
+        $blog->setAttribute('markdown_footer_html', $this->markdown->convertToHtml($blog->footer));
+    }
+
+    private function preparePostMarkdown(Post $post): void
+    {
+        $post->setAttribute('markdown_content_html', $post->content_html);
+        $post->setAttribute('markdown_summary_html', $post->summary_html);
+
+        foreach ($post->extensions as $extension) {
+            $extension->setAttribute('markdown_content_html', $extension->content_html);
+        }
     }
 }

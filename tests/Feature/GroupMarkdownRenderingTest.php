@@ -30,3 +30,20 @@ it('renders markdown content and footer to html on group landing page', function
             ->where('group.footer', '<p><em>Regards</em>, Team</p>'),
         );
 });
+
+it('keeps group model content links in the current window', function () {
+    $user = User::factory()->create();
+    $group = Group::factory()->create([
+        'user_id' => $user->id,
+        'slug' => 'same-window-group',
+        'content' => '[Group link](https://example.com)',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('group.landing', $group->slug))
+        ->assertOk()
+        ->assertInertia(fn($page) => $page
+            ->where('group.content', fn(string $html) => str_contains($html, '<a')
+                && !str_contains($html, 'target="_blank"')),
+        );
+});

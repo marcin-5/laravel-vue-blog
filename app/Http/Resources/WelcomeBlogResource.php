@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources;
 
-use App\Services\MarkdownService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -11,15 +10,6 @@ class WelcomeBlogResource extends JsonResource
     public function toArray(Request $request): array
     {
         $blogLocale = $this->locale ?: app()->getLocale();
-        $descriptionHtml = '';
-
-        if (!empty($this->description)) {
-            $descriptionHtml = preg_replace(
-                '/(-!-).*(-!-)/s',
-                '',
-                app(MarkdownService::class)->convertToHtml($this->description),
-            );
-        }
 
         return [
             'id' => $this->id,
@@ -27,7 +17,7 @@ class WelcomeBlogResource extends JsonResource
             'slug' => $this->slug,
             'url' => $this->public_url,
             'author' => $this->user?->name ?? '',
-            'descriptionHtml' => $descriptionHtml,
+            'descriptionHtml' => $this->markdown_description_html ?? '',
             'categories' => $this->categories
                 ->filter(fn($c) => method_exists($c, 'hasTranslation') ? $c->hasTranslation('name', $blogLocale) : true)
                 ->map(fn($c) => [
