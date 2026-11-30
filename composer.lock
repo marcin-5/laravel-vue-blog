@@ -4118,16 +4118,16 @@
         },
         {
             "name": "spatie/browsershot",
-            "version": "5.5.1",
+            "version": "5.5.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/browsershot.git",
-                "reference": "90a4dbabc71406a6f41f21d8ec9c5aa53969efc4"
+                "reference": "1a08cdbf939d7fcdcb578161f4e39eaeb8f37e32"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/browsershot/zipball/90a4dbabc71406a6f41f21d8ec9c5aa53969efc4",
-                "reference": "90a4dbabc71406a6f41f21d8ec9c5aa53969efc4",
+                "url": "https://api.github.com/repos/spatie/browsershot/zipball/1a08cdbf939d7fcdcb578161f4e39eaeb8f37e32",
+                "reference": "1a08cdbf939d7fcdcb578161f4e39eaeb8f37e32",
                 "shasum": ""
             },
             "require": {
@@ -4174,7 +4174,7 @@
                 "webpage"
             ],
             "support": {
-                "source": "https://github.com/spatie/browsershot/tree/5.5.1"
+                "source": "https://github.com/spatie/browsershot/tree/5.5.2"
             },
             "funding": [
                 {
@@ -4182,8 +4182,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-23T14:34:09+00:00",
-            "published-time": "2026-11-23T14:34:23+00:00"
+            "time": "2026-11-30T12:09:26+00:00",
+            "published-time": "2026-11-30T12:09:47+00:00"
         },
         {
             "name": "spatie/crawler",
@@ -9131,30 +9131,30 @@
         },
         {
             "name": "laravel/roster",
-            "version": "v1.0.0",
+            "version": "v1.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/roster.git",
-                "reference": "89e518bd88ae98ff50f6082f6b517c8d8e8245fa"
+                "reference": "d259ae3d384a990fbce875afbdcc95084728d320"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/roster/zipball/89e518bd88ae98ff50f6082f6b517c8d8e8245fa",
-                "reference": "89e518bd88ae98ff50f6082f6b517c8d8e8245fa",
+                "url": "https://api.github.com/repos/laravel/roster/zipball/d259ae3d384a990fbce875afbdcc95084728d320",
+                "reference": "d259ae3d384a990fbce875afbdcc95084728d320",
                 "shasum": ""
             },
             "require": {
                 "composer/semver": "^3.0",
-                "illuminate/console": "^11.0|^12.0|^13.0",
-                "illuminate/contracts": "^11.0|^12.0|^13.0",
-                "illuminate/support": "^11.0|^12.0|^13.0",
+                "illuminate/console": "^12.0|^13.0",
+                "illuminate/contracts": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
                 "php": "^8.2",
                 "symfony/yaml": "^7.2|^8.0"
             },
             "require-dev": {
                 "laravel/pint": "^1.29",
                 "mockery/mockery": "^1.6",
-                "orchestra/testbench": "^9.0|^10.0|^11.0",
+                "orchestra/testbench": "^10.0|^11.0",
                 "pestphp/pest": "^3.0|^4.1",
                 "phpstan/phpstan": "^2.0",
                 "rector/rector": "^2.0"
@@ -9189,8 +9189,8 @@
                 "issues": "https://github.com/laravel/roster/issues",
                 "source": "https://github.com/laravel/roster"
             },
-            "time": "2026-07-18T17:53:15+00:00",
-            "published-time": "2026-07-20T09:14:35+00:00"
+            "time": "2026-11-30T04:14:04+00:00",
+            "published-time": "2026-11-30T04:17:28+00:00"
         },
         {
             "name": "laravel/sail",
