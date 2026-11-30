@@ -57,7 +57,7 @@ function returnToGroups(): void {
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head :title="pageTitle" />
-        <main class="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 sm:p-6">
+        <main class="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6">
             <header class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-sidebar-border/70 bg-card p-5 shadow-sm">
                 <h1 class="text-2xl font-semibold tracking-tight">{{ pageTitle }}</h1>
                 <Button as-child variant="outline">

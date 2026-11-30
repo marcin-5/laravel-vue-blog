@@ -34,6 +34,13 @@ function handleCreate(): void {
             <slot :index="index" :item="item" />
         </template>
 
-        <BloggerEmptyState v-if="props.items.length === 0" v-bind="props.emptyState" :can-create="props.canCreate" @create="handleCreate" />
+        <BloggerEmptyState
+            v-if="props.items.length === 0"
+            :can-create="props.canCreate"
+            :empty-cta="props.emptyState.emptyCta"
+            :empty-text="props.emptyState.emptyText"
+            :limit-reached-hint="props.emptyState.limitReachedHint"
+            @create="handleCreate"
+        />
     </div>
 </template>

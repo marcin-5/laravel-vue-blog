@@ -1,49 +1,46 @@
 import { useTextareaRows } from '@/composables/useTextareaRows';
-import { effectScope } from 'vue';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { effectScope } from 'vue';
 
 describe('useTextareaRows', () => {
     beforeEach(() => {
         localStorage.clear();
     });
 
-    it('defaults to five rows and persists changes independently by key', async () => {
+    it('defaults to five rows and keeps row changes local to the current editor', () => {
         const scope = effectScope();
-        const state = scope.run(() => useTextareaRows('blog.description'))!;
+        const state = scope.run(() => useTextareaRows())!;
 
         expect(state.rows.value).toBe(5);
         state.increase();
-        await Promise.resolve();
 
         expect(state.rows.value).toBe(6);
-        expect(localStorage.getItem('markdown-textarea-rows:blog.description')).toBe('6');
-        expect(localStorage.getItem('markdown-textarea-rows:blog.about')).toBeNull();
+        expect(scope.run(() => useTextareaRows())!.rows.value).toBe(5);
         scope.stop();
     });
 
-    it('restores valid values, clamps out-of-range values and falls back for malformed values', () => {
+    it('does not restore a saved row count after initialization', () => {
         localStorage.setItem('markdown-textarea-rows:post.content', '12');
-        localStorage.setItem('markdown-textarea-rows:post.summary', '99');
-        localStorage.setItem('markdown-textarea-rows:blog.about', 'invalid');
 
         const scope = effectScope();
-        const restored = scope.run(() => useTextareaRows('post.content'))!;
-        const clamped = scope.run(() => useTextareaRows('post.summary'))!;
-        const fallback = scope.run(() => useTextareaRows('blog.about'))!;
+        const state = scope.run(() => useTextareaRows())!;
 
-        expect(restored.rows.value).toBe(12);
-        expect(clamped.rows.value).toBe(50);
-        expect(fallback.rows.value).toBe(5);
+        expect(state.rows.value).toBe(5);
         scope.stop();
     });
 
     it('does not exceed the row limits', () => {
-        localStorage.setItem('markdown-textarea-rows:min', '3');
-        localStorage.setItem('markdown-textarea-rows:max', '50');
-
         const scope = effectScope();
-        const minimum = scope.run(() => useTextareaRows('min'))!;
-        const maximum = scope.run(() => useTextareaRows('max'))!;
+        const minimum = scope.run(() => useTextareaRows())!;
+        const maximum = scope.run(() => useTextareaRows())!;
+
+        for (let rows = minimum.rows.value; rows > 3; rows -= 1) {
+            minimum.decrease();
+        }
+
+        for (let rows = maximum.rows.value; rows < 50; rows += 1) {
+            maximum.increase();
+        }
 
         minimum.decrease();
         maximum.increase();

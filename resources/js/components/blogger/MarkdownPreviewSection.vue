@@ -47,6 +47,7 @@ const editorElement = ref<HTMLElement | null>(null);
 const editorHeight = ref(0);
 const previewHeightOffset = ref(0);
 let resizeObserver: ResizeObserver | undefined;
+let editorRowsAdjustmentPending = false;
 
 const toggleLayoutLabel = computed(() =>
     props.previewLayout === 'vertical' ? props.translations.horizontalLayout : props.translations.verticalLayout,
@@ -69,7 +70,14 @@ watch(
         }
 
         resizeObserver = new ResizeObserver(([entry]) => {
-            editorHeight.value = entry.contentRect.height;
+            const observedHeight = entry.contentRect.height;
+
+            if (editorRowsAdjustmentPending && observedHeight !== editorHeight.value) {
+                previewHeightOffset.value += editorHeight.value - observedHeight;
+                editorRowsAdjustmentPending = false;
+            }
+
+            editorHeight.value = observedHeight;
         });
         resizeObserver.observe(element);
     },
@@ -81,6 +89,7 @@ watch(
     (isPreviewMode) => {
         if (!isPreviewMode) {
             previewHeightOffset.value = 0;
+            editorRowsAdjustmentPending = false;
         }
     },
 );
@@ -89,6 +98,10 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
 
 function adjustPreviewHeight(amount: number) {
     previewHeightOffset.value += amount;
+}
+
+function handleEditorRowsAdjusted() {
+    editorRowsAdjustmentPending = true;
 }
 
 function handleLayoutToggle() {
@@ -128,7 +141,7 @@ function handleLayoutToggle() {
 
         <!-- Normal Mode -->
         <div v-else>
-            <div :class="props.isPreviewMode && props.previewLayout === 'vertical' ? 'flex items-stretch gap-4' : 'space-y-4'">
+            <div :class="props.isPreviewMode && props.previewLayout === 'vertical' ? 'flex items-start gap-4' : 'space-y-4'">
                 <!-- Markdown Editor -->
                 <div ref="editorElement" :class="props.isPreviewMode && props.previewLayout === 'vertical' ? 'w-1/2' : ''">
                     <MarkdownEditorField
@@ -145,6 +158,7 @@ function handleLayoutToggle() {
                         :decrease-rows-label="props.translations.decreaseRows"
                         :increase-rows-label="props.translations.increaseRows"
                         @input="(value: string) => emit('input', value)"
+                        @rows-adjusted="handleEditorRowsAdjusted"
                         @update:model-value="(value: string) => emit('update:modelValue', value)"
                         @toggle-preview="emit('togglePreview', $event)"
                     />

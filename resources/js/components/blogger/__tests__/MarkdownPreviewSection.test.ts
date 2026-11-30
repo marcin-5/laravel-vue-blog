@@ -40,15 +40,22 @@ function mountSection(previewLayout: 'vertical' | 'horizontal', isFullPreview = 
 }
 
 function stubResizeObserver(height: number) {
+    let resize: ResizeObserverCallback;
+
     vi.stubGlobal('ResizeObserver', class {
         constructor(private readonly callback: ResizeObserverCallback) {}
 
         observe() {
             this.callback([{ contentRect: { height } } as ResizeObserverEntry], this as unknown as ResizeObserver);
+            resize = this.callback;
         }
 
         disconnect() {}
     });
+
+    return (newHeight: number) => {
+        resize([{ contentRect: { height: newHeight } } as ResizeObserverEntry], {} as ResizeObserver);
+    };
 }
 
 describe('MarkdownPreviewSection', () => {
@@ -95,6 +102,14 @@ describe('MarkdownPreviewSection', () => {
         }
     });
 
+    it('does not stretch the editor to the preview height in vertical layout', () => {
+        const wrapper = mountSection('vertical');
+        const layoutContainer = wrapper.find('.markdown-preview-pane').element.parentElement;
+
+        expect(layoutContainer?.classList.contains('items-start')).toBe(true);
+        expect(layoutContainer?.classList.contains('items-stretch')).toBe(false);
+    });
+
     it('adjusts the visible preview height in both layouts', async () => {
         for (const layout of ['vertical', 'horizontal'] as const) {
             stubResizeObserver(300);
@@ -112,6 +127,32 @@ describe('MarkdownPreviewSection', () => {
 
             wrapper.unmount();
         }
+    });
+
+    it('does not change preview height when the editor row count changes', async () => {
+        const resizeEditor = stubResizeObserver(300);
+        const wrapper = mountSection('vertical');
+        await nextTick();
+        const textarea = wrapper.find('textarea').element as HTMLTextAreaElement;
+        const initialRows = textarea.rows;
+
+        await wrapper.find('button[aria-label="Increase textarea rows"]').trigger('click');
+        await nextTick();
+        resizeEditor(324);
+        await nextTick();
+
+        expect(textarea.rows).toBe(initialRows + 1);
+        expect((wrapper.find('.markdown-preview-pane').element as HTMLElement).style.height).toBe('300px');
+
+        await wrapper.find('button[aria-label="Decrease textarea rows"]').trigger('click');
+        await nextTick();
+        resizeEditor(300);
+        await nextTick();
+
+        expect(textarea.rows).toBe(initialRows);
+        expect((wrapper.find('.markdown-preview-pane').element as HTMLElement).style.height).toBe('300px');
+
+        wrapper.unmount();
     });
 
     it('provides visible tooltip content for preview height controls', () => {

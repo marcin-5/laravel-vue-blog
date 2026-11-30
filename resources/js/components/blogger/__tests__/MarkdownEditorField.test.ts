@@ -7,7 +7,7 @@ describe('MarkdownEditorField', () => {
         localStorage.clear();
     });
 
-    it('renders the label and preview controls in the field header and changes textarea rows', async () => {
+    it('renders the label and preview controls and changes rows without persisting the size', async () => {
         const wrapper = mount(MarkdownEditorField, {
             props: {
                 id: 'description',
@@ -29,6 +29,6 @@ describe('MarkdownEditorField', () => {
         await wrapper.find('button[aria-label="Increase rows"]').trigger('click');
 
         expect((wrapper.find('textarea').element as HTMLTextAreaElement).rows).toBe(6);
-        expect(localStorage.getItem('markdown-textarea-rows:blog.description')).toBe('6');
+        expect(localStorage.getItem('markdown-textarea-rows:blog.description')).toBeNull();
     });
 });
