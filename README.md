@@ -13,7 +13,7 @@ static pages, and a blog with landing and post pages.
 - I18n with `vue-i18n` and SSR-safe namespace loading
 - Docker-based development workflow with Makefile helpers
 - Example blog pages with markdown-to-HTML processing (server side)
-- Ziggy v2 for client-side `route()` helper
+- Laravel Wayfinder for type-safe client-side route helpers
 - Pest v4 test setup
 
 ## Prerequisites
@@ -29,7 +29,7 @@ Choose your setup:
 
 ## Quick Start (with Docker)
 
-1. First-time setup (copies `.env`, installs Composer & NPM deps, generates key, migrates, generates Ziggy):
+1. First-time setup (copies `.env`, installs Composer & NPM deps, generates key, and runs migrations):
     - `make init`
 2. Start the Vite HMR dev server (containers must be up):
     - `make dev`
@@ -44,7 +44,7 @@ Useful Make targets:
 - `make down` — stop containers
 - `make restart` — restart containers
 - `make logs` — follow logs
-- `make db-reset` — `migrate:fresh --seed` then regenerate Ziggy
+- `make db-reset` — `migrate:fresh --seed`
 - `make fish` — shell into the app container
 
 ## Quick Start (local environment)

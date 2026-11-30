@@ -80,8 +80,6 @@ build: setup-env ## 🔨 Build or rebuild the Docker services
 migrate: key-gen ## 🗄️ Run database migrations
 	@echo "Running database migrations..."
 	$(DOCKER_COMPOSE) exec app php artisan migrate
-	@echo "Generating Ziggy routes..."
-	$(DOCKER_COMPOSE) exec app php artisan ziggy:generate
 
 db-seed: up ## 🌱 Seed the database with initial data
 	@echo "Seeding the database..."
@@ -90,8 +88,6 @@ db-seed: up ## 🌱 Seed the database with initial data
 db-reset: up ## 🔄 Reset database and run all migrations from scratch
 	@echo "Resetting database and running all migrations..."
 	$(DOCKER_COMPOSE) exec app php artisan migrate:fresh --seed
-	@echo "Generating Ziggy routes..."
-	$(DOCKER_COMPOSE) exec app php artisan ziggy:generate
 
 key-gen: npm-install ## 🔑 Generate Laravel application key
 	@echo "Generating application key..."
@@ -419,12 +415,11 @@ prod-wait: ## Wait until the app container is ready to accept php exec
 prod-migrate: ## Run DB migrations (force)
 	$(DOCKER_COMPOSE_PROD) exec -T app php artisan migrate --force
 
-prod-optimize: ## Cache config/routes/views and generate Ziggy
+prod-optimize: ## Cache config/routes/views
 	$(DOCKER_COMPOSE_PROD) exec -T app php artisan config:cache
 	-$(DOCKER_COMPOSE_PROD) exec -T app sh -lc 'php artisan route:cache || { echo "route:cache failed; falling back to route:clear"; php artisan route:clear; }'
 	# Conditionally cache views only if resources/views exists
 	-$(DOCKER_COMPOSE_PROD) exec -T app sh -lc "[ -d resources/views ] && php artisan view:cache || echo 'Skipping view:cache: resources/views not found'"
-	-$(DOCKER_COMPOSE_PROD) exec -T app php artisan ziggy:generate
 
 prod-check-assets: ## Verify built assets in app and SSR containers
 	@set -eu; \
