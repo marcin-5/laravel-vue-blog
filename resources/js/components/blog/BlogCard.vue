@@ -32,7 +32,7 @@ const hasCategories = computed(() => props.blog.categories.length > 0);
 
         <div
             v-if="hasDescription"
-            class="text-md mb-3 font-excerpt text-mist-700 dark:text-mist-300"
+            class="text-md mb-3 text-justify font-excerpt text-mist-700 dark:text-mist-300"
             data-nosnippet
             v-html="props.blog.descriptionHtml"
         />
