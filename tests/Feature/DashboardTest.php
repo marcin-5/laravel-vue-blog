@@ -86,7 +86,7 @@ test('authenticated users with view_admin_stats permission see admin stats', fun
                 ->where('newsletterSubscriptions.0.email', 'subscriber@example.com')
                 ->has('userAgentStats')
                 ->has('botStats')
-                ->has('fontUsageStats.fonts', 19)
+                ->has('fontUsageStats.fonts', 21)
                 ->where('blogStats', [])
                 ->where('postsStats', []),
             ),
@@ -160,7 +160,7 @@ test('admin font usage stats include all bloggers and every catalog font by defa
             ->loadDeferredProps(fn(Assert $page) => $page
                 ->where('fontUsageStats.selectedBloggerId', null)
                 ->where('fontUsageStats.bloggers', $expectedBloggers)
-                ->has('fontUsageStats.fonts', 19)
+                ->has('fontUsageStats.fonts', 21)
                 ->where('fontUsageStats.fonts.5.value', 'var(--font-inter)')
                 ->where('fontUsageStats.fonts.5.count', 2)
                 ->where('fontUsageStats.fonts.5.blogs', ['First Blogger Blog', 'Second Blogger Blog'])
