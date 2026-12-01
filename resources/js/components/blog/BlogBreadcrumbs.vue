@@ -9,8 +9,8 @@ const props = defineProps<{
 }>();
 
 const BREADCRUMB_CLASSES = {
-    base: 'hover:underline',
-    active: 'text-breadcrumb-link-active',
+    base: 'hover:brightness-123',
+    active: 'font-semibold text-breadcrumb-link-active',
     inactive: 'text-breadcrumb-link',
 } as const;
 
@@ -25,8 +25,17 @@ const getBreadcrumbClasses = (index: number) =>
 </script>
 
 <template>
-    <ol v-if="breadcrumbs.length" aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1 text-xs md:text-sm">
-        <li v-for="(crumb, index) in breadcrumbs" :key="index" class="flex items-center font-semibold">
+    <ol
+        v-if="breadcrumbs.length"
+        :style="{
+            fontFamily: 'var(--blog-footer-font)',
+            fontWeight: 'var(--blog-footer-weight, 400)',
+            fontSize: 'calc(1rem * var(--blog-footer-scale))',
+        }"
+        aria-label="Breadcrumb"
+        class="flex flex-wrap items-center gap-1 text-xs md:text-sm"
+    >
+        <li v-for="(crumb, index) in breadcrumbs" :key="index" class="flex items-center">
             <component
                 :is="isBreadcrumbLink(index, crumb.url) ? (crumb.is_external ? 'a' : Link) : 'span'"
                 :aria-current="isLastBreadcrumb(index) ? 'page' : undefined"
