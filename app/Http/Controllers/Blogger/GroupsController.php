@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Blogger;
 
 use App\Builders\SimpleSeoBuilder;
+use App\DataTransferObjects\Blogger\ThemeManagementEntityData;
 use App\Http\Controllers\AuthenticatedController;
 use App\Http\Requests\StoreGroupRequest;
 use App\Http\Requests\UpdateGroupRequest;
@@ -83,17 +84,19 @@ class GroupsController extends AuthenticatedController
             fn(Group $group): bool => is_string($requestedEntityId) && (string) $group->id === $requestedEntityId,
         ) ?? $groups->first();
         $entities = $groups
-            ->map(fn(Group $group): array => [
-                'id' => $group->id,
-                'name' => $group->name,
-                'theme' => $group->theme,
-            ])
+            ->map(fn(Group $group): array => ThemeManagementEntityData::fromValues(
+                $group->id,
+                $group->name,
+                $group->theme,
+            )->toArray())
             ->values();
-        $selectedEntity = $selectedGroup ? [
-            'id' => $selectedGroup->id,
-            'name' => $selectedGroup->name,
-            'theme' => $selectedGroup->theme,
-        ] : null;
+        $selectedEntity = $selectedGroup
+            ? ThemeManagementEntityData::fromValues(
+                $selectedGroup->id,
+                $selectedGroup->name,
+                $selectedGroup->theme,
+            )->toArray()
+            : null;
 
         return Inertia::render('app/blogger/ThemeManagement', [
             'entityType' => 'group',

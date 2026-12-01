@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Blogger;
 
 use App\Builders\SimpleSeoBuilder;
+use App\DataTransferObjects\Blogger\ThemeManagementEntityData;
 use App\Http\Controllers\AuthenticatedController;
 use App\Http\Requests\StoreBlogRequest;
 use App\Http\Requests\UpdateBlogRequest;
@@ -80,17 +81,19 @@ class BlogsController extends AuthenticatedController
             fn(Blog $blog): bool => is_string($requestedEntityId) && (string) $blog->id === $requestedEntityId,
         ) ?? $blogs->first();
         $entities = $blogs
-            ->map(fn(Blog $blog): array => [
-                'id' => $blog->id,
-                'name' => $blog->name,
-                'theme' => $blog->theme,
-            ])
+            ->map(fn(Blog $blog): array => ThemeManagementEntityData::fromValues(
+                $blog->id,
+                $blog->name,
+                $blog->theme,
+            )->toArray())
             ->values();
-        $selectedEntity = $selectedBlog ? [
-            'id' => $selectedBlog->id,
-            'name' => $selectedBlog->name,
-            'theme' => $selectedBlog->theme,
-        ] : null;
+        $selectedEntity = $selectedBlog
+            ? ThemeManagementEntityData::fromValues(
+                $selectedBlog->id,
+                $selectedBlog->name,
+                $selectedBlog->theme,
+            )->toArray()
+            : null;
 
         return Inertia::render('app/blogger/ThemeManagement', [
             'entityType' => 'blog',

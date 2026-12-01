@@ -391,6 +391,17 @@ describe('FormThemeSection.vue', () => {
         expect(mockToast).toHaveBeenCalledWith({ title: 'Paste failed', variant: 'destructive' });
     });
 
+    it('reports an unavailable clipboard without changing colors', async () => {
+        const wrapper = mountComponent();
+        vi.stubGlobal('navigator', {});
+
+        await wrapper.find('.paste-icon').element.closest('button')!.click();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(wrapper.emitted('update:colors')).toBeUndefined();
+        expect(mockToast).toHaveBeenCalledWith({ title: 'Paste failed', variant: 'destructive' });
+    });
+
     it.each([
         ['invalid JSON', '{invalid'],
         ['an array instead of a color map', JSON.stringify(['#ffffff'])],

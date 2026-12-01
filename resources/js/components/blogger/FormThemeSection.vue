@@ -17,7 +17,7 @@ interface Props {
     title: string;
     idPrefix: string;
     colors?: ThemeColors;
-    errors?: Record<string, any>;
+    errors?: Record<string, string>;
     translations: ThemeTranslations;
 }
 
@@ -40,21 +40,24 @@ const { toast } = useToast();
 const fileInput = useTemplateRef<HTMLInputElement>('fileInput');
 const variantProbe = useTemplateRef<HTMLElement>('variantProbe');
 
-const { variables } = useCssVariables([
-    '--background',
-    '--foreground',
-    '--primary',
-    '--primary-foreground',
-    '--secondary',
-    '--secondary-foreground',
-    '--muted-foreground',
-    '--border',
-    '--link',
-    '--link-hover',
-    '--breadcrumb-link',
-    '--breadcrumb-link-active',
-    '--card',
-], variantProbe);
+const { variables } = useCssVariables(
+    [
+        '--background',
+        '--foreground',
+        '--primary',
+        '--primary-foreground',
+        '--secondary',
+        '--secondary-foreground',
+        '--muted-foreground',
+        '--border',
+        '--link',
+        '--link-hover',
+        '--breadcrumb-link',
+        '--breadcrumb-link-active',
+        '--card',
+    ],
+    variantProbe,
+);
 
 const { updateValue, colorFields, fontFields, alternativeFontFields, alternativeFontOptions } = useThemeSection(props, emit);
 

@@ -5,18 +5,11 @@ import { useForm } from '@inertiajs/vue3';
 import type { ComputedRef, Ref } from 'vue';
 import type { Pagination, SEO } from './index';
 
-export type BlogTheme = {
-    light?: Record<string, string>;
-    dark?: Record<string, string>;
-};
+export type BlogTheme = App.DataTransferObjects.Blogger.BlogThemeData;
 
-export type ThemeColors = Record<string, string>;
+export type ThemeColors = NonNullable<App.DataTransferObjects.Blogger.BlogThemeData['light']>;
 
-export interface ThemeManagementEntity {
-    id: number;
-    name: string;
-    theme: BlogTheme | null;
-}
+export type ThemeManagementEntity = App.DataTransferObjects.Blogger.ThemeManagementEntityData;
 
 export interface Blog {
     id: number;

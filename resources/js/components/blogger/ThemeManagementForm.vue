@@ -20,8 +20,8 @@ const props = defineProps<Props>();
 const { t } = useI18n();
 const { actionTranslations, themeSectionTranslations } = useBloggerFormTranslations();
 
-const selectedEntityId = shallowRef(String(props.selectedEntity?.id ?? ''));
-const selectedEntity = computed(() => props.entities.find((entity) => String(entity.id) === selectedEntityId.value));
+const selectedEntityId = shallowRef<string | number>(String(props.selectedEntity?.id ?? ''));
+const selectedEntity = computed(() => props.entities.find((entity) => String(entity.id) === String(selectedEntityId.value)));
 const entityOptions = computed(() => props.entities.map((entity) => ({ value: entity.id, label: entity.name })));
 const form = useForm<{ theme: BlogTheme }>({ theme: props.selectedEntity?.theme ?? {} });
 const title = computed(() => t(props.entityType === 'blog' ? 'blogger.theme_management.blog_title' : 'blogger.theme_management.group_title'));
@@ -54,8 +54,8 @@ function syncSelectedEntityUrl(entityId: string): void {
     }
 }
 
-watch(selectedEntityId, (entityId) => syncSelectedEntityUrl(entityId));
-onMounted(() => syncSelectedEntityUrl(selectedEntityId.value));
+watch(selectedEntityId, (entityId) => syncSelectedEntityUrl(String(entityId)));
+onMounted(() => syncSelectedEntityUrl(String(selectedEntityId.value)));
 
 function saveTheme(): void {
     if (!selectedEntity.value) {
@@ -73,12 +73,7 @@ function saveTheme(): void {
         <h1 class="text-xl font-semibold">{{ title }}</h1>
 
         <form v-if="selectedEntity" class="space-y-4" @submit.prevent="saveTheme">
-            <FormSelectField
-                id="theme-management-entity"
-                v-model="selectedEntityId"
-                :label="selectLabel"
-                :options="entityOptions"
-            />
+            <FormSelectField id="theme-management-entity" v-model="selectedEntityId" :label="selectLabel" :options="entityOptions" />
 
             <EntityThemeSection
                 v-model="form.theme"
