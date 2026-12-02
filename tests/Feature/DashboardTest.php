@@ -164,8 +164,8 @@ test('admin font usage stats include all bloggers and every catalog font by defa
                 ->where('fontUsageStats.fonts.5.value', 'var(--font-inter)')
                 ->where('fontUsageStats.fonts.5.count', 2)
                 ->where('fontUsageStats.fonts.5.blogs', ['First Blogger Blog', 'Second Blogger Blog'])
-                ->where('fontUsageStats.fonts.12.count', 1)
-                ->where('fontUsageStats.fonts.12.blogs', ['First Blogger Blog'])
+                ->where('fontUsageStats.fonts.14.count', 1)
+                ->where('fontUsageStats.fonts.14.blogs', ['First Blogger Blog'])
                 ->where('fontUsageStats.fonts.1.count', 0)
                 ->where('fontUsageStats.fonts.1.blogs', []),
             ),
