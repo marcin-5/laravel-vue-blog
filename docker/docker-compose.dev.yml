@@ -68,7 +68,7 @@ services:
     ports:
       - "13714:13714"
   caddy:
-    image: caddy:alpine
+    image: caddy:2.11.9-alpine
     container_name: ${APP_NAME:-laravel-app}-caddy-dev
     ports:
       - "80:80"
@@ -81,7 +81,7 @@ services:
       - laravel-network
 
   postgres:
-    image: postgres:15-alpine
+    image: postgres:15.20-alpine3.24
     container_name: ${APP_NAME:-laravel-app}-postgres-dev
     networks:
       - laravel-network
@@ -91,7 +91,7 @@ services:
       - postgres_data_dev:/var/lib/postgresql/data
 
   redis:
-    image: redis:7-alpine
+    image: redis:7.4.12-alpine
     container_name: ${APP_NAME:-laravel-app}-redis-dev
     networks:
       - laravel-network

@@ -129,8 +129,8 @@ COMPOSE_FILES_PROD = -f docker/docker-compose.yml -f docker/docker-compose.prod.
 # directory name changes. If you intentionally plan to migrate names, override
 # DOCKER_PROJECT_NAME_PROD at invocation time: `make DOCKER_PROJECT_NAME_PROD=laravel-vue-blog prod-update`.
 DOCKER_PROJECT_NAME_PROD ?= docker
-POSTGRES_IMAGE ?= postgres:15.15-alpine
-REDIS_IMAGE ?= redis:7.4.7-alpine
+POSTGRES_IMAGE ?= postgres:15.20-alpine3.24
+REDIS_IMAGE ?= redis:7.4.12-alpine
 PROD_BACKUP_DIR ?= /srv/laravel-blog/backups/pg-redis
 PROD_REBUILD_TIMEOUT ?= 120
 PROD_REBUILD_STOP_TIMEOUT ?= 30
@@ -734,7 +734,7 @@ prod-update-data: ## Pull code and rebuild only the app container for data/code 
 
 # =============================
 # Rebuild Postgres & Redis (production)
-# make POSTGRES_IMAGE=postgres:15.16-alpine REDIS_IMAGE=redis:7.4.7-alpine PROD_REBUILD_CONFIRM=1 prod-rebuild-pg-redis
+# make POSTGRES_IMAGE=postgres:15.20-alpine3.24 REDIS_IMAGE=redis:7.4.12-alpine PROD_REBUILD_CONFIRM=1 prod-rebuild-pg-redis
 # =============================
 prod-rebuild-pg-redis: prod-rebuild-pg-redis-preflight ## Recreate postgres and redis services with zero-502 maintenance window
 	@set -eu; \
