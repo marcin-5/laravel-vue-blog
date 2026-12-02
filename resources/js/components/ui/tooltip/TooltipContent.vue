@@ -28,6 +28,7 @@ const props = withDefaults(defineProps<TooltipContentProps & { class?: HTMLAttri
   hideWhenDetached: false,
   positionStrategy: 'absolute',
   updatePositionStrategy: 'optimized',
+  fallbackAxisSideDirection: 'none',
 })
 
 const emits = defineEmits<TooltipContentEmits>()

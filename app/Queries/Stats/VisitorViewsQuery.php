@@ -15,6 +15,7 @@ use App\Models\PageView;
 use App\Models\Post;
 use App\DataTransferObjects\Stats\StatsCriteria;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -35,13 +36,13 @@ class VisitorViewsQuery
         }
 
         if ($criteria->visitorType === 'bots') {
-            return $this->executeAggregatedViews($criteria, BotView::class, 'bot_views');
+            return $this->executeAggregatedViews($criteria, new BotView, 'bot_views');
         }
         if ($criteria->visitorType === 'anonymous') {
-            return $this->executeAggregatedViews($criteria, AnonymousView::class, 'anonymous_views');
+            return $this->executeAggregatedViews($criteria, new AnonymousView, 'anonymous_views');
         }
         if ($criteria->visitorType === 'markdown') {
-            return $this->executeAggregatedViews($criteria, MarkdownView::class, 'markdown_views');
+            return $this->executeAggregatedViews($criteria, new MarkdownView, 'markdown_views');
         }
 
         $bounds = $criteria->range->bounds();
@@ -57,13 +58,13 @@ class VisitorViewsQuery
         return $query->get()->map(fn(object $row) => VisitorStatsRow::fromRow($row)->toArray());
     }
 
-    private function executeAggregatedViews(StatsCriteria $criteria, string $modelClass, string $tableName): Collection
+    private function executeAggregatedViews(StatsCriteria $criteria, Model $model, string $tableName): Collection
     {
         $blogMorphClass = $this->getBlogMorphClass();
         $postMorphClass = $this->getPostMorphClass();
-        $isMarkdown = $modelClass === MarkdownView::class;
+        $isMarkdown = $model instanceof MarkdownView;
 
-        $query = $this->buildAggregatedBaseQuery($criteria, $modelClass, $tableName)
+        $query = $this->buildAggregatedBaseQuery($criteria, $model, $tableName)
             ->selectRaw(
                 ($isMarkdown ? "COALESCE($tableName.user_agent, 'Unknown') as visitor_label," : 'user_agents.name as visitor_label,') .
                 ($isMarkdown ? "COALESCE($tableName.user_agent, 'Unknown') as row_id," : 'user_agents.name as row_id,') .
@@ -92,9 +93,9 @@ class VisitorViewsQuery
         $postMorphClass = $this->getPostMorphClass();
 
         $subqueries = [
-            ['model' => BotView::class, 'table' => 'bot_views', 'markdown' => false],
-            ['model' => AnonymousView::class, 'table' => 'anonymous_views', 'markdown' => false],
-            ['model' => MarkdownView::class, 'table' => 'markdown_views', 'markdown' => true],
+            ['model' => new BotView, 'table' => 'bot_views', 'markdown' => false],
+            ['model' => new AnonymousView, 'table' => 'anonymous_views', 'markdown' => false],
+            ['model' => new MarkdownView, 'table' => 'markdown_views', 'markdown' => true],
         ];
 
         $unions = [];
@@ -136,14 +137,14 @@ class VisitorViewsQuery
         return $query->get()->map(fn(object $row) => VisitorStatsRow::fromRow($row)->toArray());
     }
 
-    private function buildAggregatedBaseQuery(StatsCriteria $criteria, string $modelClass, string $tableName): Builder
+    private function buildAggregatedBaseQuery(StatsCriteria $criteria, Model $model, string $tableName): Builder
     {
         $blogMorphClass = $this->getBlogMorphClass();
         $postMorphClass = $this->getPostMorphClass();
         $bounds = $criteria->range->bounds();
-        $isMarkdown = $modelClass === MarkdownView::class;
+        $isMarkdown = $model instanceof MarkdownView;
 
-        return $modelClass::query()
+        return $model->newQuery()
             ->when(
                 !$isMarkdown,
                 fn(Builder $q) => $q->join('user_agents', 'user_agents.id', '=', "$tableName.user_agent_id"),
