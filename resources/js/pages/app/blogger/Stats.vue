@@ -16,7 +16,8 @@ const isAdmin = page.props.auth.user?.role === 'admin';
 const props = defineProps<StatsPageInertiaProps>();
 
 const statsPageConfig: StatsPageConfig = {
-    routeName: 'blogger.stats.index',
+    route: bloggerStatsIndex,
+    storageKeyPrefix: 'blogger.stats.index',
     showBloggerFilter: isAdmin,
 };
 

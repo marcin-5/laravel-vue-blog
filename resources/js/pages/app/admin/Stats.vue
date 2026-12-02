@@ -14,7 +14,8 @@ const { t } = useI18n();
 const props = defineProps<StatsPageInertiaProps>();
 
 const statsPageConfig: StatsPageConfig = {
-    routeName: 'admin.stats.index',
+    route: statsIndex,
+    storageKeyPrefix: 'admin.stats.index',
     showBloggerFilter: true,
     showBloggerColumn: true,
 };

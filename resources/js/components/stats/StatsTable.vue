@@ -1,29 +1,27 @@
-<script generic="T extends Record<string, any>" lang="ts" setup>
+<script generic="T extends object" lang="ts" setup>
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import type { StatsTableColumn } from '@/types/stats';
 import { Info } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
 
-interface Column {
-    key: string;
-    label: string;
-    visible?: boolean;
-    hasInfo?: boolean;
-}
-
 interface Props {
     title?: string;
-    columns: Column[];
+    columns: StatsTableColumn<T>[];
     data: T[];
-    rowKey: string;
-    infoKey?: string;
+    rowKey: keyof T & string;
+    infoKey?: keyof T & string;
 }
 
 defineProps<Props>();
 
-function getVisibleColumns(columns: Column[]): Column[] {
+function getVisibleColumns(columns: StatsTableColumn<T>[]): StatsTableColumn<T>[] {
     return columns.filter((col) => col.visible !== false);
+}
+
+function getRowKey(row: T, key: keyof T & string): string {
+    return String(row[key] ?? '');
 }
 </script>
 
@@ -40,7 +38,7 @@ function getVisibleColumns(columns: Column[]): Column[] {
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="row in data" :key="row[rowKey]" class="border-b border-sidebar-border/70 last:border-b-0">
+                    <tr v-for="row in data" :key="getRowKey(row, rowKey)" class="border-b border-sidebar-border/70 last:border-b-0">
                         <td v-for="col in getVisibleColumns(columns)" :key="col.key" class="py-2 pr-4">
                             <div class="flex items-center gap-2">
                                 <span>{{ row[col.key] }}</span>

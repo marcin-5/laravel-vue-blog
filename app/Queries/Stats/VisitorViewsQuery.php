@@ -26,7 +26,7 @@ class VisitorViewsQuery
     private ?string $postMorphClass = null;
 
     /**
-     * @return Collection<int, array{visitor_label:string,blog_views:int,post_views:int,views:int,lifetime_views:int,user_agent:string|null}>
+     * @return Collection<int, array{visitor_label:string,blog_views:int,post_views:int,views:int,lifetime_views:int,user_agent:string|null,last_seen_at:string|null,row_id:string|null}>
      */
     public function handle(StatsCriteria $criteria): Collection
     {
@@ -84,7 +84,7 @@ class VisitorViewsQuery
     }
 
     /**
-     * @return Collection<int, array{visitor_label:string,blog_views:int,post_views:int,views:int,lifetime_views:int,user_agent:string|null}>
+     * @return Collection<int, array{visitor_label:string,blog_views:int,post_views:int,views:int,lifetime_views:int,user_agent:string|null,last_seen_at:string|null,row_id:string|null}>
      */
     private function executeSpecialViews(StatsCriteria $criteria): Collection
     {
@@ -367,6 +367,7 @@ class VisitorViewsQuery
             ' COUNT(DISTINCT CASE WHEN page_views.viewable_type = ? THEN page_views.viewable_id END) as post_views,' .
             ' (COUNT(DISTINCT CASE WHEN page_views.viewable_type = ? THEN page_views.viewable_id END) + ' .
             ' COUNT(DISTINCT CASE WHEN page_views.viewable_type = ? THEN page_views.viewable_id END)) as views,' .
+            ' MAX(page_views.created_at) as last_seen_at,' .
             $lifetimeViewsSubquery,
             [$blogMorphClass, $postMorphClass, $blogMorphClass, $postMorphClass],
         );
@@ -392,6 +393,7 @@ class VisitorViewsQuery
             ' COUNT(DISTINCT CASE WHEN page_views.viewable_type = ? AND posts.blog_id = ? THEN page_views.viewable_id END) as post_views,' .
             ' (COUNT(DISTINCT CASE WHEN page_views.viewable_type = ? AND page_views.viewable_id = ? THEN page_views.viewable_id END) + ' .
             ' COUNT(DISTINCT CASE WHEN page_views.viewable_type = ? AND posts.blog_id = ? THEN page_views.viewable_id END)) as views,' .
+            ' MAX(page_views.created_at) as last_seen_at,' .
             $lifetimeViewsSubquery,
             [$blogMorphClass, $blogId, $postMorphClass, $blogId, $blogMorphClass, $blogId, $postMorphClass, $blogId],
         );

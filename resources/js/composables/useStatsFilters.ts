@@ -1,11 +1,9 @@
-import type { FilterState, StatsGroupBy, StatsQuery, StatsRange, StatsVisitorType } from '@/types/stats';
-import { index as adminStatsIndex } from '@/routes/admin/stats';
-import { index as bloggerStatsIndex } from '@/routes/blogger/stats';
+import type { FilterState, StatsGroupBy, StatsPageRoute, StatsQuery, StatsRange, StatsSort, StatsVisitorType } from '@/types/stats';
 import { router } from '@inertiajs/vue3';
 import { onMounted, ref, watch } from 'vue';
 
 export interface UseStatsFiltersOptions {
-    routeName: string;
+    route: StatsPageRoute;
     storageKeyPrefix: string;
     showBloggerFilter?: boolean;
 }
@@ -30,6 +28,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isStatsRange(value: unknown): value is StatsRange {
     return ['today', 'week', 'month', 'half_year', 'year', 'lifetime'].includes(value as string);
+}
+
+function isStatsSort(value: unknown): value is StatsSort {
+    return ['views_desc', 'views_asc', 'name_asc', 'name_desc', 'title_asc', 'title_desc', 'last_seen_asc', 'last_seen_desc'].includes(value as string);
 }
 
 function isStatsGroupBy(value: unknown): value is StatsGroupBy {
@@ -65,7 +67,7 @@ export function normalizeFilterState(value: unknown, serverState: FilterState): 
 
     return {
         range: isStatsRange(savedState.range) ? savedState.range : serverState.range,
-        sort: typeof savedState.sort === 'string' ? savedState.sort : serverState.sort,
+        sort: isStatsSort(savedState.sort) ? savedState.sort : serverState.sort,
         size: normalizeNumber(savedState.size, serverState.size),
         blogger_id: normalizeNullableNumber(savedState.blogger_id, serverState.blogger_id),
         blog_id: normalizeNullableNumber(savedState.blog_id, serverState.blog_id),
@@ -162,9 +164,7 @@ export function useStatsFilters(
             options.showBloggerFilter,
         );
 
-        const url = options.routeName === 'admin.stats.index' ? adminStatsIndex.url() : bloggerStatsIndex.url();
-
-        router.get(url, query, { preserveScroll: true, preserveState: true });
+        router.get(options.route().url, query, { preserveScroll: true, preserveState: true });
     }
 
     // Watchers to reset child filters when blogger changes

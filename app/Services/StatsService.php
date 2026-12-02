@@ -41,7 +41,7 @@ readonly class StatsService
     /**
      * Returns special visitors (anonymous and/or bots) with optional merging.
      *
-     * @return Collection<int, array{visitor_label:string,blog_views:int,post_views:int,views:int,lifetime_views:int,user_agent:string|null}>
+     * @return Collection<int, array{visitor_label:string,blog_views:int,post_views:int,views:int,lifetime_views:int,user_agent:string|null,last_seen_at:string|null,row_id:string|null}>
      */
     public function specialVisitorViews(StatsCriteria $criteria): Collection
     {
@@ -65,7 +65,7 @@ readonly class StatsService
     /**
      * Returns aggregated views by visitor, split into blog and post views.
      *
-     * @return Collection<int, array{visitor_label:string,blog_views:int,post_views:int,views:int,lifetime_views:int,user_agent:string|null}>
+     * @return Collection<int, array{visitor_label:string,blog_views:int,post_views:int,views:int,lifetime_views:int,user_agent:string|null,last_seen_at:string|null,row_id:string|null}>
      */
     public function visitorViews(StatsCriteria $criteria): Collection
     {

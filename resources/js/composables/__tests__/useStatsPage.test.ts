@@ -1,4 +1,6 @@
 import type { StatsPageProps } from '@/types/stats';
+import { index as adminStatsIndex } from '@/routes/admin/stats';
+import { index as bloggerStatsIndex } from '@/routes/blogger/stats';
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
@@ -49,13 +51,14 @@ function mountStatsPage(props: StatsPageProps): ReturnType<typeof useStatsPage> 
 
 const createFilterState = () => ({
     range: 'month' as const,
-    sort: 'views_desc',
+    sort: 'views_desc' as const,
     size: 10,
 });
 
 const createPageProps = (showBloggerFilter: boolean): StatsPageProps => ({
     config: {
-        routeName: showBloggerFilter ? 'admin.stats.index' : 'blogger.stats.index',
+        route: showBloggerFilter ? adminStatsIndex : bloggerStatsIndex,
+        storageKeyPrefix: showBloggerFilter ? 'admin.stats.index' : 'blogger.stats.index',
         showBloggerFilter,
     },
     filters: {
@@ -86,10 +89,6 @@ describe('useStatsPage', () => {
         vi.stubGlobal('localStorage', localStorageMock);
         localStorageMock.clear();
         routerGet.mockClear();
-        vi.stubGlobal(
-            'route',
-            vi.fn((name: string) => `/route/${name}`),
-        );
     });
 
     it('normalizes section options and creates typed filter configurations', () => {
@@ -105,6 +104,9 @@ describe('useStatsPage', () => {
             sortOptions: expect.arrayContaining([expect.objectContaining({ value: 'views_desc' })]),
         });
         expect(visitorFilterConfig.value).toMatchObject({ showBlogFilter: true, showGroupByFilter: true });
+        expect(visitorFilterConfig.value.sortOptions).toEqual(
+            expect.arrayContaining([expect.objectContaining({ value: 'last_seen_desc' }), expect.objectContaining({ value: 'last_seen_asc' })]),
+        );
         expect(specialVisitorFilterConfig.value).toMatchObject({
             showBlogFilter: true,
             showRangeFilter: false,

@@ -1,4 +1,5 @@
 import type { FilterState } from '@/types/stats';
+import { index as bloggerStatsIndex } from '@/routes/blogger/stats';
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick } from 'vue';
@@ -144,7 +145,7 @@ describe('useStatsFilters', () => {
         });
 
         const filters = mountStatsFilters(createServerFilters(), {
-            routeName: 'blogger.stats.index',
+            route: bloggerStatsIndex,
             storageKeyPrefix: 'blogger.stats.index',
             showBloggerFilter: true,
         });
@@ -161,7 +162,7 @@ describe('useStatsFilters', () => {
 
     it('resets only the dependent blog when a blogger changes', async () => {
         const filters = mountStatsFilters(createServerFilters(), {
-            routeName: 'admin.stats.index',
+            route: bloggerStatsIndex,
             storageKeyPrefix: 'admin.stats.index',
             showBloggerFilter: true,
         });

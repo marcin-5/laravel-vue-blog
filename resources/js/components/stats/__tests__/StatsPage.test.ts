@@ -1,4 +1,5 @@
 import StatsPage from '@/components/stats/StatsPage.vue';
+import { index as adminStatsIndex } from '@/routes/admin/stats';
 import type { FilterState, StatsFilterConfig, StatsPageProps } from '@/types/stats';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
@@ -52,7 +53,8 @@ const SectionStub = defineComponent({
 
 const pageProps: StatsPageProps = {
     config: {
-        routeName: 'admin.stats.index',
+        route: adminStatsIndex,
+        storageKeyPrefix: 'admin.stats.index',
         showBloggerFilter: true,
         showBloggerColumn: true,
     },

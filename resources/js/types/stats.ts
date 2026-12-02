@@ -1,7 +1,12 @@
-export type StatsRange = 'today' | 'week' | 'month' | 'half_year' | 'year' | 'lifetime';
+import type { index as adminStatsIndex } from '@/routes/admin/stats';
+import type { index as bloggerStatsIndex } from '@/routes/blogger/stats';
 
+export type StatsRange = App.Enums.StatsRange;
+export type StatsSort = App.Enums.StatsSort;
 export type StatsGroupBy = 'visitor_id' | 'fingerprint';
 export type StatsVisitorType = 'all' | 'bots' | 'anonymous' | 'markdown';
+
+export type StatsPageRoute = typeof adminStatsIndex | typeof bloggerStatsIndex;
 
 export interface SeoTitleIssue {
     type: 'blog' | 'post';
@@ -14,12 +19,12 @@ export interface SeoTitleIssue {
 }
 
 export interface StatsSortOption {
-    readonly value: string;
+    readonly value: StatsSort;
     readonly label: string;
 }
 
-export interface StatsTableColumn {
-    key: string;
+export interface StatsTableColumn<TRow extends object> {
+    key: keyof TRow & string;
     label: string;
     visible?: boolean;
     hasInfo?: boolean;
@@ -54,7 +59,9 @@ export type VisitorRow = {
     post_views: number;
     views: number;
     lifetime_views: number;
+    row_id: string | null;
     user_agent?: string | null;
+    last_seen_at: string | null;
 };
 
 export type UserOption = { id: number; name: string };
@@ -75,7 +82,7 @@ export interface FontUsageStats {
 
 export interface FilterState {
     range: StatsRange;
-    sort: string;
+    sort: StatsSort;
     size: number;
     blogger_id?: number | null;
     blog_id?: number | null;
@@ -85,23 +92,23 @@ export interface FilterState {
 
 export interface StatsQuery extends Record<string, string | number | undefined> {
     range: StatsRange;
-    sort: string;
+    sort: StatsSort;
     size: number;
     blogger_id?: number;
     blog_id?: number;
     posts_range: StatsRange;
-    posts_sort: string;
+    posts_sort: StatsSort;
     posts_size: number;
     posts_blogger_id?: number;
     posts_blog_id?: number;
     visitors_range: StatsRange;
-    visitors_sort: string;
+    visitors_sort: StatsSort;
     visitors_size: number;
     visitors_group_by?: StatsGroupBy;
     visitors_type?: StatsVisitorType;
     visitors_blog_id?: number;
     special_visitors_range: StatsRange;
-    special_visitors_sort: string;
+    special_visitors_sort: StatsSort;
     special_visitors_size: number;
     special_visitors_group_by?: StatsGroupBy;
     special_visitors_type?: StatsVisitorType;
@@ -142,7 +149,8 @@ export interface StatsPageOptions {
 }
 
 export interface StatsPageConfig {
-    routeName: string;
+    route: StatsPageRoute;
+    storageKeyPrefix: string;
     showBloggerFilter?: boolean;
     showBloggerColumn?: boolean;
     blogFilterLabel?: string;

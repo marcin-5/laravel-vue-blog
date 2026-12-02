@@ -7,6 +7,7 @@ use App\Models\PageView;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -70,3 +71,43 @@ test('visitor stats displays user name if available, newsletter email otherwise,
             ),
     );
 });
+
+it('sorts page visitor statistics by the most recent visit', function (string $sort, array $expectedLabels) {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+    $blogger = User::factory()->create(['role' => UserRole::Blogger->value]);
+    $blog = Blog::factory()->create(['user_id' => $blogger->id]);
+
+    PageView::factory()->create([
+        'visitor_id' => 'recent-visitor',
+        'viewable_type' => $blog->getMorphClass(),
+        'viewable_id' => $blog->id,
+        'created_at' => now()->subDays(30),
+    ]);
+    PageView::factory()->create([
+        'visitor_id' => 'recent-visitor',
+        'viewable_type' => $blog->getMorphClass(),
+        'viewable_id' => $blog->id,
+        'created_at' => now()->subDay(),
+    ]);
+    PageView::factory()->create([
+        'visitor_id' => 'older-visitor',
+        'viewable_type' => $blog->getMorphClass(),
+        'viewable_id' => $blog->id,
+        'created_at' => now()->subDays(8),
+    ]);
+
+    $response = $this->actingAs($admin)->get(route('admin.stats.index', [
+        'visitors_range' => 'lifetime',
+        'visitors_sort' => $sort,
+        'visitors_size' => 0,
+    ]));
+
+    $response->assertOk()->assertInertia(fn(Assert $page) => $page
+        ->where('visitorsFromPage.0.visitor_label', $expectedLabels[0])
+        ->where('visitorsFromPage.1.visitor_label', $expectedLabels[1])
+        ->where('visitorsFromPage.0.last_seen_at', fn($lastSeenAt) => is_string($lastSeenAt)),
+    );
+})->with([
+    'newest visits first' => ['last_seen_desc', ['recent-visitor', 'older-visitor']],
+    'oldest visits first' => ['last_seen_asc', ['older-visitor', 'recent-visitor']],
+]);

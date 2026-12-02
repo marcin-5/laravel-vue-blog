@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { BlogRow, FilterState, StatsFilterConfig } from '@/types/stats';
+import type { BlogRow, FilterState, StatsFilterConfig, StatsTableColumn } from '@/types/stats';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import StatsFilters from './StatsFilters.vue';
@@ -19,7 +19,7 @@ const props = withDefaults(defineProps<Props>(), {
 const model = defineModel<FilterState>({ required: true });
 const { t } = useI18n();
 
-const columns = computed(() => [
+const columns = computed<StatsTableColumn<BlogRow>[]>(() => [
     { key: 'name', label: t('stats.columns.blog') },
     { key: 'owner_name', label: t('stats.columns.blogger'), visible: props.showBloggerColumn },
     { key: 'views', label: t('stats.columns.blog_views') },

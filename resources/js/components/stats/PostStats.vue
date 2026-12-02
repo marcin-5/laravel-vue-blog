@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FilterState, PostRow, StatsFilterConfig } from '@/types/stats';
+import type { FilterState, PostRow, StatsFilterConfig, StatsTableColumn } from '@/types/stats';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import StatsFilters from './StatsFilters.vue';
@@ -16,7 +16,7 @@ defineProps<Props>();
 const model = defineModel<FilterState>({ required: true });
 const { t } = useI18n();
 
-const columns = computed(() => [
+const columns = computed<StatsTableColumn<PostRow>[]>(() => [
     { key: 'title', label: t('stats.columns.title') },
     { key: 'views', label: t('stats.columns.consent_views') },
     { key: 'bot_views', label: t('stats.columns.bot_views') },

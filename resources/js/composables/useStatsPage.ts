@@ -14,8 +14,8 @@ export function useStatsPage(props: Readonly<StatsPageProps>) {
     };
 
     const filterStates = useStatsFilters(serverFilters, {
-        routeName: props.config.routeName,
-        storageKeyPrefix: props.config.routeName,
+        route: props.config.route,
+        storageKeyPrefix: props.config.storageKeyPrefix,
         showBloggerFilter: props.config.showBloggerFilter,
     });
 
