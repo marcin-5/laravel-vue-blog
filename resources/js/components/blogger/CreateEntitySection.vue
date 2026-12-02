@@ -1,6 +1,7 @@
-<script generic="TFormData extends Record<string, any>" lang="ts" setup>
+<script generic="TFormData extends FormDataType<TFormData>" lang="ts" setup>
 import CreateSection from '@/components/blogger/CreateSection.vue';
 import type { InertiaForm } from '@inertiajs/vue3';
+import type { FormDataType } from '@inertiajs/core';
 
 interface Props {
     canCreate: boolean;

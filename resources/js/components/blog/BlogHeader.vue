@@ -1,13 +1,10 @@
 <script lang="ts" setup>
 import ViewStatsComponent from '@/components/blog/ViewStats.vue';
-import type { Blog, ViewStats } from '@/types/blog.types';
+import type { PublicBlogDetail, ViewStats } from '@/types/blog.types';
 import { blogBodyTextStyle, blogHeaderStyle } from '@/utils/blogStyles';
 
 defineProps<{
-    blog: Blog & {
-        authorName?: string;
-        authorEmail?: string;
-    };
+    blog: PublicBlogDetail;
     viewStats?: ViewStats | null;
 }>();
 </script>

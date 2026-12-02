@@ -3,7 +3,7 @@ import PostForm from '@/components/blogger/PostForm.vue';
 import { Badge } from '@/components/ui/badge';
 import { TooltipButton } from '@/components/ui/tooltip';
 import { useToast } from '@/composables/useToast';
-import type { AdminPostItem as PostItem } from '@/types/blog.types';
+import type { AdminBlog as Blog, AdminPostItem as PostItem, InertiaForm, PostFormData } from '@/types/blog.types';
 import { index as postExtensionsIndex } from '@/routes/blogger/posts/extensions';
 import { post as publicPostRoute } from '@/routes/blog/public';
 import { router, usePage } from '@inertiajs/vue3';
@@ -18,13 +18,13 @@ const page = usePage();
 interface Props {
     post: PostItem;
     isEditing: boolean;
-    editForm?: any; // External edit form instance
+    editForm?: InertiaForm<PostFormData>;
     sourceContext: 'blog' | 'group';
 }
 
 interface Emits {
     (e: 'edit', post: PostItem): void;
-    (e: 'submitEdit', form: any, post: PostItem): void;
+    (e: 'submitEdit', form: InertiaForm<PostFormData>, post: PostItem): void;
     (e: 'cancelEdit'): void;
 }
 
@@ -41,8 +41,8 @@ const extensionsUrl = computed(() => {
 });
 
 const postUrl = computed(() => {
-    // We try to find the blog slug from the page props or from the post object if it was loaded with it
-    const blog = (page.props.blogs as any[])?.find((b: any) => b.id === props.post.blog_id);
+    const blogs = page.props.blogs as Array<Pick<Blog, 'id' | 'slug' | 'main_domain'>> | undefined;
+    const blog = blogs?.find((candidate) => candidate.id === props.post.blog_id);
     const blogSlug = blog?.slug;
     const mainDomain = blog?.main_domain;
 

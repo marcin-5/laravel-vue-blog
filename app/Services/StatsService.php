@@ -21,7 +21,7 @@ readonly class StatsService
     /**
      * Returns aggregated views for blogs within the given period.
      *
-     * @return Collection<int, array{blog_id:int,name:string,owner_id:int,owner_name:string,views:int,unique_views:int,post_views:int,unique_post_views:int}>
+     * @return Collection<int, array{blog_id:int,name:string,owner_id:int,owner_name:string,views:int,unique_views:int,post_views:int,unique_post_views:int,markdown_views:int}>
      */
     public function blogViews(StatsCriteria $criteria): Collection
     {
@@ -31,7 +31,7 @@ readonly class StatsService
     /**
      * Returns aggregated views for posts within a blog and period.
      *
-     * @return Collection<int, array{post_id:int,title:string,views:int,unique_views:int,bot_views:int,anonymous_views:int}>
+     * @return Collection<int, array{post_id:int,title:string,views:int,unique_views:int,bot_views:int,anonymous_views:int,markdown_views:int}>
      */
     public function postViews(StatsCriteria $criteria): Collection
     {

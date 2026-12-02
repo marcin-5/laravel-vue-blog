@@ -5,6 +5,8 @@ import FontSetToggle from '@/components/FontSetToggle.vue';
 import HomeButton from '@/components/HomeButton.vue';
 import ThemeToggle from '@/components/ThemeToggle.vue';
 import { about, contact, dashboard, home, login, logout, register } from '@/routes';
+import type { Blog } from '@/types/blog.types';
+import type { AppPageProps } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
 import { Menu, X } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
@@ -29,11 +31,19 @@ const emit = defineEmits<{
 
 // Use translations already injected via props (hydrated in app.ts/ssr.ts)
 const { t } = useI18n();
-const page = usePage();
+const page = usePage<AppPageProps<{ blog?: Blog | { data: Blog } }>>();
 const isHomePage = computed(() => page.url === home().url);
 
-const user = computed(() => (page.props as any).auth?.user);
-const blog = computed(() => (page.props as any).blog?.data || (page.props as any).blog);
+const user = computed(() => page.props.auth?.user ?? null);
+const blog = computed(() => {
+    const blogProp = page.props.blog;
+
+    if (!blogProp) {
+        return null;
+    }
+
+    return 'data' in blogProp ? blogProp.data : blogProp;
+});
 
 interface NavLink {
     href: string;

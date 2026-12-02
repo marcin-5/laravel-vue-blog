@@ -4,6 +4,10 @@ import { computed, ref } from 'vue';
 
 export type { Appearance };
 
+function isAppearance(value: string | null | undefined): value is Appearance {
+    return value === 'light' || value === 'dark' || value === 'system';
+}
+
 export function updateTheme(value: Appearance) {
     if (typeof window === 'undefined') {
         return;
@@ -42,7 +46,9 @@ const getStoredAppearance = (): Appearance | null => {
         return null;
     }
 
-    return localStorage.getItem('appearance') as Appearance | null;
+    const appearance = localStorage.getItem('appearance');
+
+    return isAppearance(appearance) ? appearance : null;
 };
 
 const handleSystemThemeChange = () => {
@@ -78,7 +84,7 @@ export function useAppearance() {
         try {
             const page = usePage<AppPageProps>();
             return {
-                appearance: computed<Appearance>(() => ((page?.props as any)?.appearance as Appearance) || 'system'),
+                appearance: computed<Appearance>(() => (isAppearance(page.props.appearance) ? page.props.appearance : 'system')),
                 updateAppearance: () => {},
             };
         } catch {
@@ -92,8 +98,8 @@ export function useAppearance() {
     if (getStoredAppearance() === null) {
         try {
             const page = usePage<AppPageProps>();
-            const pageAppearance = (page?.props as any)?.appearance as Appearance | undefined;
-            if (pageAppearance && clientAppearance.value !== pageAppearance) {
+            const pageAppearance = page.props.appearance;
+            if (isAppearance(pageAppearance) && clientAppearance.value !== pageAppearance) {
                 clientAppearance.value = pageAppearance;
             }
         } catch {

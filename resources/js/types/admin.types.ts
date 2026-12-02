@@ -1,34 +1,11 @@
-export interface CategoryRow {
-    id: number;
-    name: string | Record<string, string>;
-    slug: string;
-    blogs_count?: number;
-}
+export type CategoryRow = App.DataTransferObjects.Admin.CategoryRowData;
 
-export interface BlogVerificationRow {
-    id: number;
-    name: string;
-    owner_name: string;
-    bing_site_verification_token: string | null;
-}
+export type BlogVerificationRow = App.DataTransferObjects.Admin.BlogVerificationRowData;
 
-export type Role = 'admin' | 'blogger' | 'user';
+export type Role = App.Enums.UserRole;
 
-export interface UserWithQuota {
-    id: number;
-    role: Role;
-    blog_quota: number | null;
-}
+export type UserWithQuota = Pick<App.DataTransferObjects.Admin.UserRowData, 'id' | 'role' | 'blog_quota'>;
 
-export interface UserRow extends UserWithQuota {
-    name: string;
-    email: string;
-}
+export type UserRow = App.DataTransferObjects.Admin.UserRowData;
 
-export interface NewsletterSubscription {
-    email: string;
-    subscriptions: {
-        blog: string;
-        frequency: string;
-    }[];
-}
+export type NewsletterSubscription = App.DataTransferObjects.Dashboard.NewsletterSubscriptionData;

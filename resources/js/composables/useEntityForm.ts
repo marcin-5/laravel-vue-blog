@@ -1,9 +1,10 @@
 import type { InertiaForm } from '@/types/blog.types';
+import type { FormDataType } from '@inertiajs/core';
 import { useForm } from '@inertiajs/vue3';
 import { ref, shallowRef, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-export interface UseEntityFormOptions<TEntity extends { id: number }, TFormData extends Record<string, any>> {
+export interface UseEntityFormOptions<TEntity extends { id: number }, TFormData extends FormDataType<TFormData>> {
     createDefaultData: (locale: string) => TFormData;
     populateFromEntity: (form: InertiaForm<TFormData>, entity: TEntity) => void;
     storeRoute: string;
@@ -11,7 +12,7 @@ export interface UseEntityFormOptions<TEntity extends { id: number }, TFormData 
     showCreate?: Ref<boolean>;
 }
 
-export function useEntityForm<TEntity extends { id: number }, TFormData extends Record<string, any>>(
+export function useEntityForm<TEntity extends { id: number }, TFormData extends FormDataType<TFormData>>(
     options: UseEntityFormOptions<TEntity, TFormData>,
 ) {
     const showCreate = options.showCreate ?? shallowRef(false);

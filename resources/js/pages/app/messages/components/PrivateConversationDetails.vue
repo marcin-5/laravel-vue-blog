@@ -21,7 +21,7 @@ const editForm = useForm({ content: '' });
 const orderedMessages = computed(() => props.conversation.messages ?? []);
 const lastMessageId = computed(() => orderedMessages.value.at(-1)?.id ?? null);
 const canDeleteConversation = computed(
-    () => props.conversation.initiator.id === props.userId || props.conversation.owner.id === props.userId,
+    () => props.conversation.initiator?.id === props.userId || props.conversation.owner?.id === props.userId,
 );
 
 function startEdit(message: PrivateMessage): void {
@@ -65,7 +65,7 @@ function updateNotifications(value: boolean): void {
         <header class="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
             <div>
                 <h2 class="text-xl font-semibold">{{ props.conversation.subject }}</h2>
-                <p class="text-sm text-muted-foreground">{{ props.conversation.initiator.name }} · {{ props.conversation.owner.name }}</p>
+                <p class="text-sm text-muted-foreground">{{ props.conversation.initiator?.name }} · {{ props.conversation.owner?.name }}</p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
                 <Button v-if="canDeleteConversation" size="sm" variant="destructive" @click="deleteConversation">

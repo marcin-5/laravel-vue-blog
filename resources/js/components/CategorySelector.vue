@@ -43,7 +43,7 @@ function updateCategories(categoryIds: number[]) {
                         }
                     "
                 />
-                <span class="text-sm">{{ localizedName(category.name as any) }}</span>
+                <span class="text-sm">{{ localizedName(category.name) }}</span>
             </label>
         </div>
     </div>

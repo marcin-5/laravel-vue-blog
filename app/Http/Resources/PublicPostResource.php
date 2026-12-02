@@ -10,6 +10,11 @@ class PublicPostResource extends JsonResource
 {
     use FormatsDatesForLocale;
 
+    /**
+     * @return array{id: int, title: string, slug: string, excerpt: string, published_at: ?string, tags?: array<int, array{id: int, name: string, slug: string}>}
+     *
+     * @see \App\DataTransferObjects\PublicPostData
+     */
     public function toArray(Request $request): array
     {
         return [

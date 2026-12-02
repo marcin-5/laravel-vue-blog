@@ -80,7 +80,8 @@
             "@php artisan config:clear --ansi",
             "@php artisan test"
         ],
-        "typescript:transform": "@php artisan typescript:transform"
+        "typescript:transform": "@php artisan typescript:transform",
+        "types:generate": "@php artisan types:generate --no-interaction"
     },
     "extra": {
         "laravel": {

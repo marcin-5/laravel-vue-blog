@@ -1,9 +1,11 @@
 // Consolidated blog-related types (public + admin)
 
 // Public blog types (from resources/js/types/blog.ts)
-import { useForm } from '@inertiajs/vue3';
+import type { InertiaForm } from '@inertiajs/vue3';
 import type { ComputedRef, Ref } from 'vue';
-import type { Pagination, SEO } from './index';
+import type { SEO } from './index';
+
+export type { InertiaForm } from '@inertiajs/vue3';
 
 export type BlogTheme = App.DataTransferObjects.Blogger.BlogThemeData;
 
@@ -11,39 +13,23 @@ export type ThemeColors = NonNullable<App.DataTransferObjects.Blogger.BlogThemeD
 
 export type ThemeManagementEntity = App.DataTransferObjects.Blogger.ThemeManagementEntityData;
 
-export interface Blog {
-    id: number;
-    name: string;
-    slug: string;
-    url: string;
-    description?: string | null;
-    descriptionHtml?: string | null;
-    motto?: string | null;
-    displayedMotto?: string | null;
-    about?: string | null;
-    aboutHtml?: string | null;
-    seo_title?: string | null;
-    seo_description?: string | null;
-    about_seo_description?: string | null;
-    contact_seo_description?: string | null;
-    theme?: BlogTheme;
-    main_domain?: string | null;
-    allowMultipleTagFiltering?: boolean;
-}
+export type Blog = App.DataTransferObjects.PublicBlogData;
 
-export interface BlogItem extends Blog {
-    author: string;
-    categories: CategoryItem[];
-}
+export type BlogItem = App.DataTransferObjects.WelcomeBlogData;
 
-export interface PostItem {
+export type PostItem = Pick<App.DataTransferObjects.PublicPostData, 'id' | 'title' | 'slug'> & Partial<App.DataTransferObjects.PublicPostData>;
+
+export type PublicPostExtension = NonNullable<App.DataTransferObjects.PublicPostDetailData['extensions']>[number];
+
+export interface PostHeaderData {
     id: number;
     title: string;
     slug: string;
-    excerpt?: string | null;
-    summary?: string | null;
+    author: string;
+    author_email: string | null;
+    contentHtml: string;
     published_at?: string | null;
-    tags?: Tag[];
+    private_message_url?: string | null;
 }
 
 export interface PostExtension {
@@ -55,92 +41,25 @@ export interface PostExtension {
     is_published?: boolean;
 }
 
-export interface PostDetails extends PostItem {
-    author: string;
-    author_email: string | null;
-    private_message_url?: string | null;
-    summaryHtml?: string | null;
-    contentHtml: string;
-    extensions?: PostExtension[];
-    visibility?: PostVisibility;
-    allow_comments?: boolean;
-    comments_max_depth?: number;
-    threads?: Thread[];
-    relatedPosts?: (RelatedPostItem & { blog_slug?: string | null })[];
-    externalLinks?: ExternalLinkItem[];
-}
+export type PostDetails = App.DataTransferObjects.PublicPostDetailData;
 
-export interface ThreadAuthor {
-    id: number;
-    name: string;
-}
+export type Thread = NonNullable<App.DataTransferObjects.PublicPostDetailData['threads']>[number];
 
-export interface Thread {
-    id: number;
-    post_id: number;
-    user_id: number;
-    title: string;
-    visibility: 'public' | 'registered';
-    is_locked: boolean;
-    author?: ThreadAuthor;
-    comments_count?: number;
-    created_at?: string;
-    updated_at?: string;
-}
+export type Comment = App.DataTransferObjects.CommentData;
 
-export interface Comment {
-    id: number;
-    thread_id: number;
-    user_id: number;
-    parent_id: number | null;
-    content: string;
-    depth: number;
-    user?: ThreadAuthor;
-    created_at?: string;
-    updated_at?: string;
-    children?: Comment[];
-}
+type GeneratedNavigation = NonNullable<App.DataTransferObjects.PublicBlogChromeData['navigation']>;
 
-export interface NavPost {
-    title: string;
-    slug: string;
-    url: string;
-}
+export type NavPost = NonNullable<GeneratedNavigation['prevPost']>;
 
-export interface BreadcrumbItem {
-    label: string;
-    url?: string | null;
-    is_external?: boolean;
-}
+export type BreadcrumbItem = NonNullable<App.DataTransferObjects.PublicBlogChromeData['navigation']>['breadcrumbs'][number];
 
-export interface Navigation {
-    prevPost?: NavPost | null;
-    nextPost?: NavPost | null;
-    landingUrl: string;
-    recommendedLinksUrl?: string | null;
-    isLandingPage?: boolean;
-    isGroup?: boolean;
-    breadcrumbs?: BreadcrumbItem[];
-}
+export type Navigation = Partial<GeneratedNavigation> & Pick<GeneratedNavigation, 'landingUrl'>;
 
 /** Layout-level data shared by every public blog page. */
-export interface BlogChrome {
-    locale: string;
-    sidebar: number;
-    sidebarPosition?: string | null;
-    navigation?: Navigation;
-    footerHtml?: string | null;
-}
+export type BlogChrome = App.DataTransferObjects.PublicBlogChromeData;
 
 /** Posts listing shown in the sidebar/stacked area of public blog pages. */
-export interface PostListing {
-    posts: PostItem[];
-    pagination?: Pagination | null;
-    activeTag?: Pick<Tag, 'id' | 'name' | 'slug'> | null;
-    activeTags?: Pick<Tag, 'id' | 'name' | 'slug'>[];
-    operator?: 'AND' | 'OR';
-    allTags?: Tag[];
-}
+export type PostListing = App.DataTransferObjects.PublicPostListingData;
 
 /** Common Inertia props shared by public blog pages. */
 export interface PublicBlogPageProps {
@@ -151,7 +70,8 @@ export interface PublicBlogPageProps {
     viewStats?: ViewStats | null;
 }
 
-export interface PublicBlogLandingPageProps extends PublicBlogPageProps {
+export interface PublicBlogLandingPageProps extends Omit<PublicBlogPageProps, 'blog'> {
+    blog: PublicBlogDetail;
     landingHtml: string;
     listing: PostListing;
 }
@@ -161,22 +81,13 @@ export interface PublicBlogPostPageProps extends PublicBlogPageProps {
     listing: PostListing;
 }
 
-export type PublicBlogStaticPageProps = PublicBlogPageProps;
+export type PublicBlogStaticPageProps = Omit<PublicBlogPageProps, 'blog'> & { blog: PublicBlogDetail };
 
-export interface RecommendedLinkItem {
-    id: number;
-    url: string;
-    name: string | null;
-    description: string | null;
-}
+export type RecommendedLinkItem = App.DataTransferObjects.PublicRecommendedLinkData;
 
-export interface RecommendedLinkCategoryItem {
-    id: number;
-    name: string;
-    recommendedLinks: RecommendedLinkItem[];
-}
+export type RecommendedLinkCategoryItem = App.DataTransferObjects.PublicRecommendedLinkCategoryData;
 
-export interface PublicBlogRecommendedLinksPageProps extends PublicBlogPageProps {
+export interface PublicBlogRecommendedLinksPageProps extends PublicBlogStaticPageProps {
     recommendedLinks: RecommendedLinkItem[];
     recommendedLinkCategories: RecommendedLinkCategoryItem[];
     seo: SEO;
@@ -187,169 +98,67 @@ export interface PublicBlogContactPageProps extends PublicBlogStaticPageProps {
     submitUrl: string;
 }
 
-export interface CategoryItem {
-    id: number;
-    name: string | Record<string, string>;
-    slug?: string;
-}
+export type CategoryItem = App.DataTransferObjects.WelcomeCategoryData;
 
 // Admin types (from resources/js/types/index.d.ts)
-export interface Category {
-    id: number;
-    name: string | Record<string, string>;
-    slug?: string;
-}
+export type Category = App.DataTransferObjects.Blogger.ManagedCategoryData;
 
-export type PostVisibility = 'public' | 'registered' | 'unlisted' | 'extension';
+export type PostVisibility = App.DataTransferObjects.Blogger.ManagedPostData['visibility'];
 
-export interface ViewStats {
-    anonymous: number;
-    bots: number;
-    consented: number;
-    markdown: number;
-}
+export type PostExtensionPivot = NonNullable<App.DataTransferObjects.Blogger.ManagedPostData['extensions']>[number];
 
-export interface PostExtensionPivot {
-    id: number;
-    title: string;
-    excerpt: string | null;
-    content: string;
-    pivot: {
-        display_order: number;
-    };
-}
+type GeneratedRelatedPost = NonNullable<App.DataTransferObjects.Blogger.ManagedPostData['related_posts']>[number];
 
-export interface RelatedPostItem {
-    id?: number;
-    post_id?: number;
-    blog_id: number;
-    related_post_id: number;
-    reason?: string;
-    display_order: number;
-    related_post?: {
-        id: number;
-        title: string;
-        slug: string;
-    };
-}
+export type RelatedPostItem = Omit<GeneratedRelatedPost, 'id' | 'related_post'> & Partial<Pick<GeneratedRelatedPost, 'id' | 'related_post'>>;
 
-export interface ExternalLinkItem {
-    id?: number;
-    post_id?: number;
-    title: string;
-    url: string;
-    description?: string;
-    reason?: string;
-    display_order: number;
-}
+type GeneratedExternalLink = NonNullable<App.DataTransferObjects.Blogger.ManagedPostData['external_links']>[number];
 
-export interface Tag {
-    id: number;
-    blog_id: number;
-    name: string;
-    slug: string;
-}
+export type ExternalLinkItem = Omit<GeneratedExternalLink, 'id' | 'post_id'> & Partial<Pick<GeneratedExternalLink, 'id' | 'post_id'>>;
 
-export interface AdminPostItem {
-    id: number;
-    blog_id: number;
-    group_id?: number | null;
-    seo_title?: string | null;
-    title: string;
-    slug: string;
-    excerpt: string | null;
-    summary?: string | null;
-    content?: string | null;
-    is_published: boolean;
-    visibility?: PostVisibility;
-    allow_comments?: boolean;
-    comments_max_depth?: number;
-    published_at?: string | null;
-    created_at?: string | null;
-    updated_at?: string | null;
-    extensions?: PostExtensionPivot[];
-    related_posts?: RelatedPostItem[];
-    external_links?: ExternalLinkItem[];
-    tags?: Tag[];
-}
+export type Tag = NonNullable<App.DataTransferObjects.PublicPostData['tags']>[number];
 
-export interface AdminBlog {
-    id: number;
-    user_id: number;
-    name: string;
-    seo_title: string | null;
-    seo_description: string | null;
-    about_seo_description?: string | null;
-    contact_seo_description?: string | null;
-    slug: string;
-    description: string | null;
-    motto?: string | null;
-    footer?: string | null;
-    about?: string | null;
-    is_published: boolean;
-    allow_multiple_tag_filtering: boolean;
-    locale: string;
-    sidebar?: number; // -50..50
-    page_size?: number; // default 10
-    creation_date?: string | null;
-    categories?: Category[];
-    posts?: AdminPostItem[];
-    theme?: BlogTheme;
-    landing_page?: {
-        content: string | null;
-    } | null;
-}
+export type AdminPostItem = App.DataTransferObjects.Blogger.ManagedPostData;
 
-export interface AdminGroup {
-    id: number;
-    user_id: number;
-    name: string;
-    slug: string;
-    content: string | null;
-    footer: string | null;
-    is_published: boolean;
-    allow_registration: boolean;
-    locale: string;
-    can_edit?: boolean;
-    sidebar?: number;
-    page_size?: number;
-    theme?: BlogTheme;
-    posts?: AdminPostItem[];
-    created_at?: string;
-}
+export type AdminBlog = App.DataTransferObjects.Blogger.ManagedBlogData;
+
+export type AdminGroup = App.DataTransferObjects.Blogger.ManagedGroupData;
+
+export type ViewStats = App.DataTransferObjects.ViewStatsData;
+
+export type PublicBlogDetail = App.DataTransferObjects.PublicBlogDetailData;
 
 export interface ListItemProps<T extends ManageableItem> {
     item: T;
-    postEditForm?: any;
-    postForm?: any;
-    editForm?: any;
+    postEditForm?: InertiaForm<PostFormData>;
+    postForm?: InertiaForm<PostFormData>;
+    editForm?: InertiaForm<BlogFormData> | InertiaForm<GroupFormData>;
     isEditing?: boolean;
     isCreatingPost?: boolean;
     isPostsExpanded?: boolean;
     editingPostId?: number | null;
     creatingExtensionId?: number | null;
     editingExtensionId?: number | null;
-    extensionForm?: any;
-    extensionEditForm?: any;
+    extensionForm?: InertiaForm<ExtensionFormData>;
+    extensionEditForm?: InertiaForm<ExtensionFormData>;
 }
 
 export interface ListItemEmits<T extends ManageableItem, P extends AdminPostItem> {
     (e: 'edit', item: T): void;
     (e: 'createPost', item: T): void;
     (e: 'togglePosts', item: T): void;
-    (e: 'submitEdit', form: any, item: T): void;
+    (e: 'submitEdit', form: InertiaForm<BlogFormData> | InertiaForm<GroupFormData>, item: T): void;
     (e: 'cancelEdit'): void;
-    (e: 'submitCreatePost', form: any): void;
+    (e: 'submitCreatePost', form: InertiaForm<PostFormData>): void;
     (e: 'cancelCreatePost'): void;
     (e: 'editPost', post: P): void;
-    (e: 'submitEditPost', form: any, post: P): void;
+    (e: 'submitEditPost', form: InertiaForm<PostFormData>, post: P): void;
     (e: 'cancelEditPost'): void;
     (e: 'createExtension', post: P): void;
-    (e: 'submitCreateExtension', form: any, post: P): void;
+    (e: 'submitCreateExtension', form: InertiaForm<ExtensionFormData>, post: P): void;
     (e: 'cancelCreateExtension'): void;
-    (e: 'editExtension', extension: any): void;
-    (e: 'submitEditExtension', form: any, extension: any): void;
-    (e: 'applyEditExtension', form: any, extension: any): void;
+    (e: 'editExtension', extension: PostExtension): void;
+    (e: 'submitEditExtension', form: InertiaForm<ExtensionFormData>, extension: PostExtension): void;
+    (e: 'applyEditExtension', form: InertiaForm<ExtensionFormData>, extension: PostExtension): void;
     (e: 'cancelEditExtension'): void;
     (e: 'postUpdated'): void;
 }
@@ -381,7 +190,11 @@ export interface BloggerItemActions<P extends AdminPostItem = AdminPostItem> {
     cancelEditExtension(): void;
 }
 
-export interface BloggerItemContext<T extends ManageableItem, P extends AdminPostItem = AdminPostItem> {
+export interface BloggerItemContext<
+    T extends ManageableItem,
+    P extends AdminPostItem = AdminPostItem,
+    TFormData extends BlogFormData | GroupFormData = GroupFormData,
+> {
     item: T;
     sourceContext: 'blog' | 'group';
     subtitle?: string;
@@ -389,8 +202,8 @@ export interface BloggerItemContext<T extends ManageableItem, P extends AdminPos
     isCreatingPost: boolean;
     isPostsExpanded: boolean;
     editingPostId: number | null;
-    editForm?: any;
-    postEditForm?: any;
+    editForm?: InertiaForm<TFormData>;
+    postEditForm?: InertiaForm<PostFormData>;
     actions: BloggerItemActions<P>;
 }
 
@@ -444,53 +257,33 @@ export interface MarkdownPreviewSection {
 }
 
 export interface PostFormData {
-    blog_id: number;
-    group_id: number;
+    blog_id?: number | null;
+    group_id?: number | null;
     title: string;
     seo_title: string;
     excerpt: string;
     summary: string;
     content: string;
     is_published: boolean;
-    visibility: string;
+    visibility: PostVisibility;
     allow_comments: boolean;
     comments_max_depth: number;
     related_posts: RelatedPostItem[];
     external_links: ExternalLinkItem[];
     tags: string[];
-    [key: string]: any; // Index signature for Inertia form compatibility
 }
 
-export interface ThreadAuthor {
-    id: number;
-    name: string;
-}
-
-export interface ThreadItem {
-    id: number;
-    post_id: number;
-    user_id: number;
+export interface ExtensionFormData {
     title: string;
-    visibility: 'public' | 'registered';
-    is_locked: boolean;
-    author: ThreadAuthor;
-    comments_count?: number;
-    created_at: string;
-    updated_at?: string;
+    content: string;
+    is_published: boolean;
 }
 
-export interface CommentItem {
-    id: number;
-    thread_id: number;
-    user_id: number;
-    parent_id?: number | null;
-    content: string;
-    depth: number;
-    user: ThreadAuthor;
-    created_at: string;
-    updated_at?: string;
-    children?: CommentItem[];
-}
+export type ThreadAuthor = NonNullable<NonNullable<App.DataTransferObjects.PublicThreadData['author']>>;
+
+export type ThreadItem = App.DataTransferObjects.PublicThreadData;
+
+export type CommentItem = App.DataTransferObjects.CommentData;
 
 export interface UsePostFormLogicOptions {
     post?: AdminPostItem;
@@ -516,7 +309,6 @@ export interface BlogFormData {
     categories: number[];
     landing_content: string | null;
     about: string | null;
-    [key: string]: any;
 }
 
 export interface GroupFormData {
@@ -528,10 +320,7 @@ export interface GroupFormData {
     locale: string;
     sidebar: number;
     page_size: number;
-    [key: string]: any;
 }
-
-export type InertiaForm<T extends Record<string, any>> = ReturnType<typeof useForm<T>>;
 
 export interface UseBlogFormLogicOptions {
     blog?: AdminBlog;

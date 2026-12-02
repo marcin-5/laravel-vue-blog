@@ -12,6 +12,8 @@ class PublicPostDetailResource extends JsonResource
      * Transform the resource into an array.
      *
      * @return array<string, mixed>
+     *
+     * @see \App\DataTransferObjects\PublicPostDetailData
      */
     public function toArray(Request $request): array
     {

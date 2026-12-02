@@ -1,11 +1,11 @@
-<script generic="T extends ManageableItem, P extends AdminPostItem" lang="ts" setup>
+<script generic="T extends ManageableItem, P extends AdminPostItem, TFormData extends BlogFormData | GroupFormData = GroupFormData" lang="ts" setup>
 import BaseListItem from '@/components/blogger/BaseListItem.vue';
 import PostListItem from '@/components/blogger/PostListItem.vue';
-import type { AdminPostItem, BloggerItemContext, ManageableItem } from '@/types/blog.types';
+import type { AdminPostItem, BlogFormData, BloggerItemContext, GroupFormData, ManageableItem } from '@/types/blog.types';
 import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
-    context: BloggerItemContext<T, P>;
+    context: BloggerItemContext<T, P, TFormData>;
 }>();
 
 const { t } = useI18n();

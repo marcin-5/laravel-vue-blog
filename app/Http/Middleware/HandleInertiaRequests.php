@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\DataTransferObjects\InertiaSharedPropsData;
 use App\Models\Group;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
@@ -32,6 +33,7 @@ class HandleInertiaRequests extends Middleware
      * Define the props that are shared by default.
      *
      * @see https://inertiajs.com/shared-data
+     * @see InertiaSharedPropsData
      *
      * @return array<string, mixed>
      */
@@ -73,9 +75,9 @@ class HandleInertiaRequests extends Middleware
                 ->all() ?? [],
             'locale' => app()->getLocale(),
             'mainDomain' => $mainDomain = (string) collect([config('app.domain'), config('app.domain_secondary')])
-                ->first(fn($d) => $d && str_ends_with((string) $request->getHost(), (string) $d)),
-            'currentBlogSlug' => $mainDomain && str_ends_with((string) $request->getHost(), '.' . $mainDomain)
-                ? str_replace('.' . $mainDomain, '', (string) $request->getHost())
+                ->first(fn($d) => $d && str_ends_with($request->getHost(), (string) $d)),
+            'currentBlogSlug' => $mainDomain && str_ends_with($request->getHost(), '.' . $mainDomain)
+                ? str_replace('.' . $mainDomain, '', $request->getHost())
                 : null,
             'sidebarOpen' => !$request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'appearance' => $request->cookie('appearance', 'system'),

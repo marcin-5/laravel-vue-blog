@@ -114,7 +114,7 @@ function handleCancel() {
                                 :placeholder="props.markdownPlaceholder"
                                 type="textarea"
                                 @input="handleInput"
-                                @update:model-value="(value: any) => emit('update:content', value || '')"
+                                @update:model-value="(value: string | null) => emit('update:content', value ?? '')"
                             />
                         </div>
                         <div :class="props.previewLayout === 'vertical' ? 'w-1/2 min-w-0' : 'h-1/2 min-h-0 overflow-auto'">

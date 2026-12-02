@@ -36,7 +36,7 @@ const updatePassword = () => {
     form.put(updatePasswordRoute.url(), {
         preserveScroll: true,
         onSuccess: () => form.reset(),
-        onError: (errors: any) => {
+        onError: (errors) => {
             if (errors.password) {
                 form.reset('password', 'password_confirmation');
                 if (passwordInput.value instanceof HTMLInputElement) {

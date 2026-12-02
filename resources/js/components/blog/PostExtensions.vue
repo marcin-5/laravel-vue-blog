@@ -2,13 +2,13 @@
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import type { PostExtension } from '@/types/blog.types';
+import type { PublicPostExtension } from '@/types/blog.types';
 import { blogBodyTextStyle } from '@/utils/blogStyles';
 import { Lock, LockOpen } from '@lucide/vue';
 import { ref } from 'vue';
 
 defineProps<{
-    extensions: PostExtension[];
+    extensions: PublicPostExtension[];
     theme?: Record<string, string>;
 }>();
 

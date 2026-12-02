@@ -5,7 +5,7 @@ import PostForm from '@/components/blogger/PostForm.vue';
 import { Badge } from '@/components/ui/badge';
 import { TooltipButton } from '@/components/ui/tooltip';
 import { useGroupItemState } from '@/composables/useGroupItemState';
-import type { AdminGroup as Group, AdminPostItem as PostItem, BloggerItemContext } from '@/types/blog.types';
+import type { AdminGroup as Group, AdminPostItem as PostItem, BloggerItemContext, GroupFormData } from '@/types/blog.types';
 import { edit as editGroupRoute } from '@/routes/blogger/groups/content';
 import { landing as groupLandingRoute } from '@/routes/group';
 import { router } from '@inertiajs/vue3';
@@ -42,13 +42,13 @@ const {
     submitEditPost,
     togglePosts,
 } = state;
-const postForm = rawPostForm as any;
+const postForm = rawPostForm;
 function editGroup(): void {
     edit();
     router.visit(editGroupRoute.url(props.item.id));
 }
 
-const context = computed<BloggerItemContext<Group, PostItem>>(() => ({
+const context = computed<BloggerItemContext<Group, PostItem, GroupFormData>>(() => ({
     item: props.item,
     sourceContext: 'group',
     subtitle: props.item.slug,

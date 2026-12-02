@@ -333,6 +333,10 @@ class PublicBlogController extends BasePublicController
     /**
      * Show recommended links for a blog.
      * Route: /recommended
+     *
+     * @see \App\DataTransferObjects\PublicRecommendedLinkData
+     * @see \App\DataTransferObjects\PublicRecommendedLinkCategoryData
+     *
      * @throws FileNotFoundException
      */
     public function recommended(Request $request, Blog $blog, string $mainDomain): Response

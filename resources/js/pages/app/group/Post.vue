@@ -8,7 +8,7 @@ import PostComments from '@/components/comments/PostComments.vue';
 import PostContent from '@/components/blog/PostContent.vue';
 import PostExtensions from '@/components/blog/PostExtensions.vue';
 import PostHeader from '@/components/blog/PostHeader.vue';
-import type { Navigation, PostDetails, PostItem } from '@/types/blog.types';
+import type { BlogTheme, Navigation, PostDetails, PostItem } from '@/types/blog.types';
 import { Head } from '@inertiajs/vue3';
 import { Pagination } from '@/types';
 
@@ -23,7 +23,7 @@ defineProps<{
     sidebar?: number; // numeric sidebar value (-50..50). Sign indicates side: negative -> left, positive -> right, 0 -> no sidebar
     pagination?: Pagination | null;
     navigation?: Navigation;
-    theme?: any;
+    theme?: BlogTheme | null;
 }>();
 </script>
 

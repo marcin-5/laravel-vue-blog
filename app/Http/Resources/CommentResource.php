@@ -11,6 +11,8 @@ class CommentResource extends JsonResource
      * Transform the resource into an array.
      *
      * @return array<string, mixed>
+     *
+     * @see \App\DataTransferObjects\CommentData
      */
     public function toArray(Request $request): array
     {

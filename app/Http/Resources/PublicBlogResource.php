@@ -8,6 +8,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class PublicBlogResource extends JsonResource
 {
+    /**
+     * @return array{id: int, name: string, slug: string, main_domain: ?string, url: string, motto: ?string, displayedMotto: ?string, theme: array<string, mixed>|null, allowMultipleTagFiltering: bool}
+     *
+     * @see \App\DataTransferObjects\PublicBlogData
+     */
     public function toArray(Request $request): array
     {
         return [

@@ -26,20 +26,13 @@ import AppFontScope from '@/components/AppFontScope.vue';
 import { initializeVisitorId } from '@/composables/useVisitorId';
 import { createInertiaApp, router } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
+import type { Page, PageProps } from '@inertiajs/core';
+import type { AppPageProps, Translations } from '@/types';
 import type { DefineComponent } from 'vue';
 import { createApp, h, Suspense } from 'vue';
 import { initializeTheme } from './composables/useAppearance';
 import { initializeFontSize } from './composables/useFontSize';
 import { i18n, setLocale } from './i18n';
-
-// Better type safety for props
-interface InertiaPageProps {
-    initialPage?: {
-        props?: {
-            locale?: string;
-        };
-    };
-}
 
 // Move theme and font-size initialization before app creation to prevent FOUC
 initializeVisitorId();
@@ -68,13 +61,11 @@ createInertiaApp({
             .use(plugin)
             .use(i18n);
 
-        // Better type safety for locale extraction
-        const typedProps = props as InertiaPageProps;
-        const pageProps: any = (props as any)?.initialPage?.props || (props as any)?.page?.props || {};
-        const initialLocale = (typedProps.initialPage?.props?.locale || (typedProps as any)?.page?.props?.locale || 'en') as string;
+        const pageProps = props.initialPage.props;
+        const initialLocale = pageProps.locale || 'en';
 
         // If server provided translations, hydrate them synchronously to avoid blinking
-        const provided = pageProps?.translations as { locale?: string; messages?: Record<string, any> } | undefined;
+        const provided = pageProps.translations as Translations | undefined;
         try {
             if (provided?.messages) {
                 const loc = provided.locale || initialLocale;
@@ -95,10 +86,10 @@ createInertiaApp({
 
         // Merge server-provided translations on every successful Inertia navigation
         try {
-            const handlePageTranslations = (page: any) => {
-                const props = page?.props || {};
-                const provided = props?.translations as { locale?: string; messages?: Record<string, any> } | undefined;
-                const nextLocale = (props?.locale as string) || i18n.global.locale.value || 'en';
+            const handlePageTranslations = (page: Page<PageProps & AppPageProps>) => {
+                const pageProps = page.props;
+                const provided = pageProps.translations as Translations | undefined;
+                const nextLocale = pageProps.locale || i18n.global.locale.value || 'en';
 
                 if (provided?.messages) {
                     const loc = provided.locale || nextLocale;
@@ -117,9 +108,9 @@ createInertiaApp({
             };
 
             // Prefer 'success' event which exposes the resolved page
-            router.on('success', (event: any) => handlePageTranslations(event.detail.page));
+            router.on('success', (event) => handlePageTranslations(event.detail.page));
             // Fallback for older adapters: try 'navigate'
-            router.on('navigate', (event: any) => handlePageTranslations(event.detail.page));
+            router.on('navigate', (event) => handlePageTranslations(event.detail.page));
         } catch (e) {
             console.warn('Failed to attach Inertia navigation listeners for translations:', e);
         }
@@ -130,4 +121,6 @@ createInertiaApp({
     progress: {
         color: '#4B5563',
     },
+}).catch((error: unknown) => {
+    console.error('Failed to initialize Inertia app:', error);
 });

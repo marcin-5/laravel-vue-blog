@@ -1,8 +1,9 @@
 import type { InertiaForm } from '@inertiajs/vue3';
+import type { FormDataType } from '@inertiajs/core';
 import { useForm } from '@inertiajs/vue3';
 import { computed, watch } from 'vue';
 
-export interface UseEntityFormLogicOptions<TEntity, TFormData extends Record<string, any>> {
+export interface UseEntityFormLogicOptions<TEntity, TFormData extends FormDataType<TFormData>> {
     entity: () => TEntity | undefined;
     entityType: string;
     isEdit?: boolean;
@@ -11,7 +12,7 @@ export interface UseEntityFormLogicOptions<TEntity, TFormData extends Record<str
     populateForm: (form: InertiaForm<TFormData>, entity: TEntity) => void;
 }
 
-export function useEntityFormLogic<TEntity extends { id?: number }, TFormData extends Record<string, any>>(
+export function useEntityFormLogic<TEntity extends { id?: number }, TFormData extends FormDataType<TFormData>>(
     options: UseEntityFormLogicOptions<TEntity, TFormData>,
 ) {
     const { isEdit = false, externalForm, entityType, createFormData, populateForm } = options;

@@ -5,9 +5,17 @@ import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
-import { home } from '@/routes';
+import { dashboard, home } from '@/routes';
+import { index as adminCategoriesIndex } from '@/routes/admin/categories';
+import { index as adminLogsIndex } from '@/routes/admin/logs';
+import { index as adminStatsIndex } from '@/routes/admin/stats';
+import { index as adminUsersIndex } from '@/routes/admin/users';
+import { index as bloggerBlogsIndex } from '@/routes/blogs';
+import { index as bloggerStatsIndex } from '@/routes/blogger/stats';
 import { index as bloggerBlogsThemeIndex } from '@/routes/blogger/blogs/theme';
 import { index as bloggerGroupsThemeIndex } from '@/routes/blogger/groups/theme';
+import { index as bloggerGroupsContentIndex } from '@/routes/blogger/groups/content';
+import { index as bloggerGroupsMembersIndex } from '@/routes/blogger/groups/members';
 import { index as blogPrivateConversationsIndex } from '@/routes/blog-private-conversations';
 import { index as groupPrivateConversationsIndex } from '@/routes/group-private-conversations';
 import { Link } from '@inertiajs/vue3';
@@ -20,36 +28,36 @@ const { t } = useI18n();
 const mainNavItems = computed<NavItem[]>(() => [
     {
         title: t('common.nav.dashboard'),
-        href: '/dashboard',
+        href: dashboard.url(),
         icon: LayoutGrid,
     },
     {
         title: t('common.nav.users'),
-        href: '/admin/users',
+        href: adminUsersIndex.url(),
         icon: Users,
         roles: ['view_admin_users'],
     },
     {
         title: t('common.nav.categories'),
-        href: '/admin/categories',
+        href: adminCategoriesIndex.url(),
         icon: Folder,
         roles: ['view_admin_categories'],
     },
     {
         title: t('common.nav.statistics'),
-        href: '/admin/stats',
+        href: adminStatsIndex.url(),
         icon: BarChart3,
         roles: ['view_admin_stats'],
     },
     {
         title: t('common.nav.logs'),
-        href: '/admin/logs',
+        href: adminLogsIndex.url(),
         icon: Logs,
         roles: ['view_admin_stats'],
     },
     {
         title: t('common.nav.blogs'),
-        href: '/blogs',
+        href: bloggerBlogsIndex.url(),
         icon: BookOpen,
         roles: ['view_blogs'],
     },
@@ -61,7 +69,7 @@ const mainNavItems = computed<NavItem[]>(() => [
     },
     {
         title: t('common.nav.statistics'),
-        href: '/blogs/stats',
+        href: bloggerStatsIndex.url(),
         icon: BarChart3,
         roles: ['view_blogger_stats'],
     },
@@ -76,7 +84,7 @@ const mainNavItems = computed<NavItem[]>(() => [
 const footerNavItems = computed<NavItem[]>(() => [
     {
         title: t('blogger.groups.title'),
-        href: '/groups/content',
+        href: bloggerGroupsContentIndex.url(),
         icon: BookOpen,
         roles: ['contribute_groups'],
     },
@@ -88,7 +96,7 @@ const footerNavItems = computed<NavItem[]>(() => [
     },
     {
         title: t('blogger.groups.members.title'),
-        href: '/groups/members',
+        href: bloggerGroupsMembersIndex.url(),
         icon: Users,
         roles: ['manage_groups'],
     },

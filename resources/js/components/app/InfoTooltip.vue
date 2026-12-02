@@ -5,7 +5,7 @@ import { Info } from '@lucide/vue';
 interface Props {
     title: string;
     columns: string[];
-    rows: Record<string, any>[];
+    rows: Record<string, unknown>[];
 }
 
 defineProps<Props>();

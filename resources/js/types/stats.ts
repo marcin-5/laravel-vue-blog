@@ -3,20 +3,12 @@ import type { index as bloggerStatsIndex } from '@/routes/blogger/stats';
 
 export type StatsRange = App.Enums.StatsRange;
 export type StatsSort = App.Enums.StatsSort;
-export type StatsGroupBy = 'visitor_id' | 'fingerprint';
-export type StatsVisitorType = 'all' | 'bots' | 'anonymous' | 'markdown';
+export type StatsGroupBy = App.DataTransferObjects.Stats.StatsFilterData['group_by'];
+export type StatsVisitorType = App.DataTransferObjects.Stats.StatsFilterData['visitor_type'];
 
 export type StatsPageRoute = typeof adminStatsIndex | typeof bloggerStatsIndex;
 
-export interface SeoTitleIssue {
-    type: 'blog' | 'post';
-    blog_id: number;
-    post_id: number | null;
-    blog_name: string;
-    title: string;
-    length: number;
-    edit_url: string;
-}
+export type SeoTitleIssue = App.DataTransferObjects.Dashboard.SeoTitleIssueData;
 
 export interface StatsSortOption {
     readonly value: StatsSort;
@@ -31,64 +23,30 @@ export interface StatsTableColumn<TRow extends object> {
     isDate?: boolean;
 }
 
-export type BlogRow = {
-    blog_id: number;
-    name: string;
-    owner_id: number;
-    owner_name: string;
-    views: number;
-    unique_views: number;
-    post_views: number;
-    unique_post_views: number;
-    markdown_views: number;
-};
+export type BlogRow = App.DataTransferObjects.Stats.BlogStatsRow;
 
-export type PostRow = {
-    post_id: number;
-    title: string;
-    views: number;
-    unique_views: number;
-    bot_views: number;
-    anonymous_views: number;
-    markdown_views: number;
-};
+export type PostRow = App.DataTransferObjects.Stats.PostStatsRow;
 
-export type VisitorRow = {
-    visitor_label: string;
-    blog_views: number;
-    post_views: number;
-    views: number;
-    lifetime_views: number;
-    row_id: string | null;
-    user_agent?: string | null;
-    last_seen_at: string | null;
-};
+export type VisitorRow = App.DataTransferObjects.Stats.VisitorStatsRow;
 
-export type UserOption = { id: number; name: string };
-export type BlogOption = { id: number; name: string };
+export type UserOption = App.DataTransferObjects.Stats.StatsOptionData;
+export type BlogOption = App.DataTransferObjects.Stats.StatsOptionData;
 
-export interface FontUsageEntry {
-    value: string;
-    label: string;
-    count: number;
-    blogs: string[];
-}
+export type FontUsageEntry = App.DataTransferObjects.Dashboard.FontUsageData['fonts'][number];
 
-export interface FontUsageStats {
-    bloggers: UserOption[];
-    selectedBloggerId: number | null;
-    fonts: FontUsageEntry[];
-}
+export type FontUsageStats = App.DataTransferObjects.Dashboard.FontUsageData;
 
-export interface FilterState {
-    range: StatsRange;
-    sort: StatsSort;
+type BackendStatsFilter = App.DataTransferObjects.Stats.StatsFilterData;
+
+export type FilterState = {
+    range: BackendStatsFilter['range'];
+    sort: BackendStatsFilter['sort'];
     size: number;
-    blogger_id?: number | null;
-    blog_id?: number | null;
-    group_by?: StatsGroupBy;
-    visitor_type?: StatsVisitorType;
-}
+    blogger_id?: BackendStatsFilter['blogger_id'];
+    blog_id?: BackendStatsFilter['blog_id'];
+    group_by?: BackendStatsFilter['group_by'];
+    visitor_type?: BackendStatsFilter['visitor_type'];
+};
 
 export interface StatsQuery extends Record<string, string | number | undefined> {
     range: StatsRange;
@@ -164,10 +122,10 @@ export interface StatsPageProps {
 }
 
 export interface StatsPageInertiaProps {
-    blogFilters: FilterState;
-    postFilters: FilterState;
-    visitorFilters: FilterState;
-    specialVisitorFilters: FilterState;
+    blogFilters: BackendStatsFilter;
+    postFilters: BackendStatsFilter;
+    visitorFilters: BackendStatsFilter;
+    specialVisitorFilters: BackendStatsFilter;
     blogs: BlogRow[];
     posts: PostRow[];
     visitorsFromPage: VisitorRow[];
@@ -202,60 +160,21 @@ export function mapStatsPageProps(props: StatsPageInertiaProps, config: StatsPag
     };
 }
 
-export interface BlogStats {
-    id: number;
-    name: string;
-    posts_count: number;
-    lifetime_views: number;
-    daily_subscriptions_count: number;
-    weekly_subscriptions_count: number;
-}
+export type BlogStats = App.DataTransferObjects.Dashboard.BlogStatsData;
 
-export interface PostTimelineEntry {
-    id: number;
-    title: string;
-    published_at: string;
-    views: {
-        total: number;
-        year: number;
-        half_year: number;
-        month: number;
-        week: number;
-        day: number;
-    };
-}
+export type PostTimelineEntry = App.DataTransferObjects.Dashboard.PostTimelineData;
 
-export interface PostPerformanceEntry {
-    id: number;
-    title: string;
-    ratio: number;
-}
+export type PostPerformanceEntry = App.DataTransferObjects.Dashboard.PostPerformanceData;
 
 export interface PostsStats {
     timeline: PostTimelineEntry[];
     performance: PostPerformanceEntry[];
 }
 
-export interface UserAgentEntry {
-    id: number;
-    name: string;
-}
+export type UserAgentEntry = App.DataTransferObjects.Dashboard.UserAgentData;
 
-export interface UserAgentStats {
-    last_unique: UserAgentEntry[];
-    last_added: UserAgentEntry[];
-}
+export type UserAgentStats = App.DataTransferObjects.Dashboard.UserAgentStatsData;
 
-export interface BotViewEntry {
-    id: number;
-    name: string;
-    matched_fragment?: string;
-    hits: number;
-    last_seen_at: string;
-}
+export type BotViewEntry = App.DataTransferObjects.Dashboard.BotViewData;
 
-export interface BotStats {
-    last_seen: BotViewEntry[];
-    top_hits: BotViewEntry[];
-    total_hits: number;
-}
+export type BotStats = App.DataTransferObjects.Dashboard.BotStatsData;

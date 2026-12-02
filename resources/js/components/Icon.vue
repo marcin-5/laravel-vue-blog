@@ -2,6 +2,7 @@
 import { cn } from '@/utils/classUtils';
 import * as icons from '@lucide/vue';
 import { computed } from 'vue';
+import type { Component } from 'vue';
 
 interface Props {
     name: string;
@@ -21,7 +22,7 @@ const className = computed(() => cn('h-4 w-4', props.class));
 
 const icon = computed(() => {
     const iconName = props.name.charAt(0).toUpperCase() + props.name.slice(1);
-    return (icons as Record<string, any>)[iconName];
+    return (icons as unknown as Record<string, Component>)[iconName];
 });
 </script>
 

@@ -1,8 +1,6 @@
 import type { LucideIcon } from '@lucide/vue';
 
-export interface Auth {
-    user: User | null;
-}
+export type Auth = App.DataTransferObjects.SharedAuthData;
 
 export interface BreadcrumbItem {
     title: string;
@@ -22,16 +20,9 @@ export interface NavItem {
     disabled?: boolean;
 }
 
-export interface UserGroup {
-    id: number;
-    name: string;
-    slug: string;
-}
+export type UserGroup = App.DataTransferObjects.SharedUserGroupData;
 
-export interface Translations {
-    locale: string;
-    messages: Record<string, any>;
-}
+export type Translations = App.DataTransferObjects.SharedTranslationsData;
 
 export interface PaginationLink {
     url: string | null;
@@ -57,45 +48,10 @@ export interface InertiaPageProps {
 
 export type Appearance = 'light' | 'dark' | 'system';
 
-export type AppPageProps<T extends Record<string, unknown> = Record<string, unknown>> = T & {
-    name: string;
-    quote: { message: string; author: string };
-    auth: Auth;
-    registrationEnabled: boolean;
-    sidebarOpen: boolean;
-    userGroups: UserGroup[];
-    appearance: Appearance;
-};
+export type AppPageProps<T extends Record<string, unknown> = Record<string, unknown>> = T & App.DataTransferObjects.InertiaSharedPropsData;
 
-export interface User {
-    id: number;
-    name: string;
-    email: string;
-    avatar?: string;
-    role: string;
-    blog_quota?: number | null;
-    font_nav: string | null;
-    font_body: string | null;
-    can_create_blog?: boolean;
-    can?: Record<string, boolean>;
-    email_verified_at: string | null;
-    created_at: string;
-    updated_at: string;
-}
+export type User = App.DataTransferObjects.SharedUserData;
 
-export interface SEO {
-    title: string;
-    description: string;
-    canonicalUrl: string;
-    ogImage: string;
-    ogType: string;
-    locale: string;
-    robots?: string;
-    bingSiteVerificationToken?: string | null;
-    publishedTime?: string | null;
-    modifiedTime?: string | null;
-    structuredData: Record<string, any>;
-    alternateLinks?: Array<{ hreflang: string; href: string }> | null;
-}
+export type SEO = App.DataTransferObjects.SeoData;
 
 export type BreadcrumbItemType = BreadcrumbItem;

@@ -1,67 +1,22 @@
-export type PrivateConversationSortField = 'subject' | 'created_at' | 'updated_at';
-export type PrivateConversationSortDirection = 'asc' | 'desc';
-export type PrivateConversationContext = 'blog' | 'group';
+export type PrivateConversationSortField = App.DataTransferObjects.PrivateMessaging.ConversationFiltersData['sort_by'];
+export type PrivateConversationSortDirection = App.DataTransferObjects.PrivateMessaging.ConversationFiltersData['sort_dir'];
+export type PrivateConversationContext = App.DataTransferObjects.PrivateMessaging.ConversationFiltersData['context'];
 
-export interface PrivateConversationContextOption {
-    id: number;
-    name: string;
-}
+export type PrivateConversationContextOption = App.DataTransferObjects.PrivateMessaging.ConversationContextOptionData;
 
-export interface PrivateConversationSource {
-    type: 'post' | 'blog' | 'group';
-    label: string;
-    url: string;
-}
+export type PrivateConversationSource = App.DataTransferObjects.PrivateMessaging.ConversationSourceData;
 
 export interface PrivateConversationParticipant {
     user_id: number;
     email_notifications: boolean;
 }
 
-export interface PrivateMessageAuthor {
-    id: number;
-    name: string;
-}
+export type PrivateMessageAuthor = NonNullable<App.DataTransferObjects.PrivateMessaging.PrivateMessageData['author']>;
 
-export interface PrivateMessage {
-    id: number;
-    private_conversation_id: number;
-    user_id: number;
-    content: string;
-    author?: PrivateMessageAuthor;
-    created_at?: string;
-    updated_at?: string;
-    can_edit?: boolean;
-}
+export type PrivateMessage = App.DataTransferObjects.PrivateMessaging.PrivateMessageData;
 
-export interface PrivateConversation {
-    id: number;
-    blog_id: number | null;
-    group_id: number | null;
-    post_id: number | null;
-    subject: string;
-    source: PrivateConversationSource | null;
-    initiator: PrivateMessageAuthor;
-    owner: PrivateMessageAuthor;
-    messages_count?: number;
-    messages?: PrivateMessage[];
-    email_notifications: boolean | null;
-    created_at?: string;
-    updated_at?: string;
-}
+export type PrivateConversation = App.DataTransferObjects.PrivateMessaging.PrivateConversationData;
 
-export interface PrivateConversationFilters {
-    context: PrivateConversationContext;
-    context_id: number | null;
-    sort_by: PrivateConversationSortField;
-    sort_dir: PrivateConversationSortDirection;
-    per_page: number;
-}
+export type PrivateConversationFilters = App.DataTransferObjects.PrivateMessaging.ConversationFiltersData;
 
-export interface PrivateConversationPagination {
-    current_page: number;
-    last_page: number;
-    per_page: number;
-    total: number;
-    links: Array<{ url: string | null; label: string; active: boolean }>;
-}
+export type PrivateConversationPagination = App.DataTransferObjects.PrivateMessaging.ConversationPaginationData;

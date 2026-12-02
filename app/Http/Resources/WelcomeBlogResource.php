@@ -7,6 +7,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class WelcomeBlogResource extends JsonResource
 {
+    /**
+     * @return array{id: int, name: string, slug: string, url: string, author: string, descriptionHtml: string, categories: list<array{id: int, slug: string, name: string}>}
+     *
+     * @see \App\DataTransferObjects\WelcomeBlogData
+     */
     public function toArray(Request $request): array
     {
         $blogLocale = $this->locale ?: app()->getLocale();

@@ -22,7 +22,7 @@ type LinkedPostNavItem = PostNavItem & {
 };
 
 const props = defineProps<{
-    navigation?: Navigation;
+    navigation?: Navigation | null;
     activeTag?: {
         id: number;
         name: string;

@@ -3,7 +3,7 @@ import PrivateMessageDialog from '@/components/blog/PrivateMessageDialog.vue';
 import { Button } from '@/components/ui/button';
 import ViewStatsComponent from '@/components/blog/ViewStats.vue';
 import type { AppPageProps, SEO } from '@/types';
-import type { PostDetails, ViewStats } from '@/types/blog.types';
+import type { PostHeaderData, ViewStats } from '@/types/blog.types';
 import { usePage } from '@inertiajs/vue3';
 import { Mail } from '@lucide/vue';
 import { formatDate, shouldShowUpdatedDate } from '@/utils/dateUtils';
@@ -12,7 +12,7 @@ import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
-    post: PostDetails;
+    post: PostHeaderData;
     viewStats?: ViewStats | null;
     locale?: string;
     seo?: Pick<SEO, 'publishedTime' | 'modifiedTime'> | null;

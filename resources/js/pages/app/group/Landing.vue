@@ -6,7 +6,7 @@ import BlogPostNav from '@/components/blog/BlogPostNav.vue';
 import BlogPostsList from '@/components/blog/BlogPostsList.vue';
 import BorderDivider from '@/components/blog/BorderDivider.vue';
 import PostHeader from '@/components/blog/PostHeader.vue';
-import type { Navigation, PostDetails, PostItem } from '@/types/blog.types';
+import type { BlogTheme, Navigation, PostHeaderData, PostItem } from '@/types/blog.types';
 import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -27,7 +27,7 @@ const props = defineProps<{
     authorEmail: string | null;
     posts: PostItem[];
     pagination: Pagination;
-    theme: any;
+    theme: BlogTheme | null;
     sidebar: number;
     navigation: Navigation;
     translations: {
@@ -35,7 +35,7 @@ const props = defineProps<{
     };
 }>();
 
-const groupAsPost = computed<PostDetails>(() => ({
+const groupAsPost = computed<PostHeaderData>(() => ({
     id: props.group.id,
     title: props.group.name,
     slug: props.group.slug,

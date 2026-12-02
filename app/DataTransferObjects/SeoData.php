@@ -2,8 +2,16 @@
 
 namespace App\DataTransferObjects;
 
+use Spatie\TypeScriptTransformer\Attributes\Optional;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+#[TypeScript]
 readonly class SeoData
 {
+    /**
+     * @param  array<string, mixed>  $structuredData
+     * @param  list<array{hreflang: string, href: string}>|null  $alternateLinks
+     */
     public function __construct(
         public string $title,
         public string $description,
@@ -12,10 +20,15 @@ readonly class SeoData
         public string $ogType,
         public string $locale,
         public array $structuredData,
+        #[Optional]
         public ?string $publishedTime = null,
+        #[Optional]
         public ?string $modifiedTime = null,
+        #[Optional]
         public ?array $alternateLinks = null,
+        #[Optional]
         public ?string $robots = null,
+        #[Optional]
         public ?string $bingSiteVerificationToken = null,
     ) {}
 

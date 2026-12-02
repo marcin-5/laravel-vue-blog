@@ -8,11 +8,16 @@ import type { App, DefineComponent } from 'vue';
 import { createSSRApp, h, Suspense } from 'vue';
 import { createI18n } from 'vue-i18n';
 import AppFontScope from './components/AppFontScope.vue';
-import type { AppPageProps } from './types';
+import type { AppPageProps, Translations } from './types';
 
 // Constants for default values to avoid magic strings and duplication
 const DEFAULT_LOCALE = 'en';
 const SSR_PORT = Number(process.env.PORT || 13714);
+type SsrPageProps = AppPageProps<{ locale?: string; translations?: Translations }>;
+
+function getErrorDetails(error: unknown): unknown {
+    return error instanceof Error ? error.stack || error.message : error;
+}
 
 const HTTP_STATUS = {
     OK: 200,
@@ -32,11 +37,11 @@ const ROUTES = {
  * Sets up global process error handlers for better SSR error visibility.
  */
 function setupProcessErrorHandling(): void {
-    process.on('unhandledRejection', (reason: any) => {
-        console.error('SSR unhandledRejection:', reason?.stack || reason);
+    process.on('unhandledRejection', (reason: unknown) => {
+        console.error('SSR unhandledRejection:', getErrorDetails(reason));
     });
-    process.on('uncaughtException', (err: any) => {
-        console.error('SSR uncaughtException:', err?.stack || err);
+    process.on('uncaughtException', (error: Error) => {
+        console.error('SSR uncaughtException:', getErrorDetails(error));
     });
 }
 
@@ -45,7 +50,7 @@ function setupProcessErrorHandling(): void {
  */
 function configureVueErrorHandlers(app: App): void {
     app.config.errorHandler = (err, _instance, info) => {
-        console.error('SSR Vue errorHandler:', info, (err as any)?.stack || err);
+        console.error('SSR Vue errorHandler:', info, getErrorDetails(err));
         throw err;
     };
     app.config.warnHandler = (msg, _instance, trace) => {
@@ -56,17 +61,19 @@ function configureVueErrorHandlers(app: App): void {
 /**
  * Creates a minimal, SSR-safe i18n instance.
  */
-function createSsrI18nInstance(pageProps: AppPageProps) {
-    const initialLocale = (pageProps as any)?.locale || DEFAULT_LOCALE;
-    const provided = (pageProps as any)?.translations as { locale?: string; messages?: Record<string, any> } | undefined;
+function createSsrI18nInstance(pageProps: SsrPageProps) {
+    const initialLocale = pageProps.locale || DEFAULT_LOCALE;
+    const provided = pageProps.translations;
     const locale = provided?.locale || initialLocale;
-    const messages = provided?.messages ? { [locale]: provided.messages } : {};
+    const messages = provided?.messages
+        ? { [locale]: provided.messages }
+        : {};
 
     return createI18n({
         legacy: false,
         locale,
         fallbackLocale: DEFAULT_LOCALE,
-        messages,
+        messages: messages as never,
     });
 }
 
@@ -104,7 +111,7 @@ function handleShutdown(response: ServerResponse): void {
     setTimeout(() => process.exit(0), 10);
 }
 
-async function handleRender(request: IncomingMessage, response: ServerResponse, renderPage: (page: Page) => Promise<any>): Promise<void> {
+async function handleRender(request: IncomingMessage, response: ServerResponse, renderPage: (page: Page) => Promise<unknown>): Promise<void> {
     if (request.method !== 'POST') {
         sendJson(response, HTTP_STATUS.METHOD_NOT_ALLOWED, { error: 'METHOD_NOT_ALLOWED' });
         return;
@@ -134,9 +141,12 @@ async function handleRender(request: IncomingMessage, response: ServerResponse, 
     try {
         const result = await renderPage(page);
         sendJson(response, HTTP_STATUS.OK, result);
-    } catch (e: any) {
-        console.error(`SSR render failed for ${page.url}:`, e?.stack || e);
-        sendJson(response, HTTP_STATUS.INTERNAL_SERVER_ERROR, { error: 'RENDER_FAILED', message: e?.message });
+    } catch (error) {
+        console.error(`SSR render failed for ${page.url}:`, getErrorDetails(error));
+        sendJson(response, HTTP_STATUS.INTERNAL_SERVER_ERROR, {
+            error: 'RENDER_FAILED',
+            message: error instanceof Error ? error.message : undefined,
+        });
     }
 }
 
@@ -146,7 +156,7 @@ function handleNotFound(response: ServerResponse): void {
 
 // ── Server bootstrap ────────────────────────────────────────────────────────
 
-function startSafeSsrServer(renderPage: (page: Page) => Promise<any>, port: number = SSR_PORT): void {
+function startSafeSsrServer(renderPage: (page: Page) => Promise<unknown>, port: number = SSR_PORT): void {
     console.log(`Starting SSR server on port ${port}...`);
 
     const server = createHttpServer(async (request, response) => {
@@ -195,14 +205,14 @@ export default function render(page: Page) {
         page,
         render: renderToString,
         resolve: (name: string) => resolvePageComponent(`./pages/${name}.vue`, import.meta.glob<DefineComponent>('./pages/**/*.vue')),
-        setup({ App, props, plugin }: { App: any; props: any; plugin: any }) {
+        setup({ App, props, plugin }) {
             const app = createSSRApp({
                 render: () =>
                     h(Suspense, null, {
                         default: () => h(AppFontScope, null, { default: () => h(App, props) }),
                     }),
             });
-            const pageProps = page.props as unknown as AppPageProps;
+            const pageProps = page.props as unknown as SsrPageProps;
 
             configureVueErrorHandlers(app);
 

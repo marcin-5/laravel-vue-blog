@@ -11,7 +11,7 @@ import { useMarkdownPreviewSection } from '@/composables/useMarkdownPreviewSecti
 import { usePostFormLogic } from '@/composables/usePostFormLogic';
 import { useSeoLengthClasses } from '@/composables/useSeoLengthClasses';
 import { useBloggerFormTranslations } from '@/composables/useBloggerFormTranslations';
-import type { AdminPostItem as PostItem, PostFormData } from '@/types/blog.types';
+import type { AdminPostItem as PostItem, PostFormData, PostVisibility } from '@/types/blog.types';
 import { update as updatePostRoute } from '@/routes/posts';
 import type { InertiaForm } from '@inertiajs/vue3';
 import { computed, watch } from 'vue';
@@ -56,7 +56,7 @@ const { form } = usePostFormLogic({
 });
 
 // Visibility computed properties
-const createVisibilityComputed = (value: string) =>
+const createVisibilityComputed = (value: PostVisibility) =>
     computed({
         get: () => form.visibility === value,
         set: (v: boolean) => {
@@ -125,7 +125,11 @@ const externalLinksErrors = computed(() => {
     const errors: Record<string, string> = {};
     Object.keys(form.errors).forEach((key) => {
         if (key.startsWith('external_links.')) {
-            errors[key] = form.errors[key];
+            const error = form.errors[key as keyof PostFormData];
+
+            if (typeof error === 'string') {
+                errors[key] = error;
+            }
         }
     });
     return errors;
@@ -341,7 +345,7 @@ const { getRangeClass, getThresholdClass } = useSeoLengthClasses();
                 <PostTagsSelector
                     v-if="!props.groupId && !form.group_id && (props.post?.blog_id || form.blog_id)"
                     v-model="form.tags"
-                    :blog-id="props.post?.blog_id || form.blog_id"
+                    :blog-id="props.post?.blog_id ?? form.blog_id ?? 0"
                     :id-prefix="fieldIdPrefix"
                 />
             </template>

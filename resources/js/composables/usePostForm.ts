@@ -1,4 +1,13 @@
-import type { AdminBlog as Blog, AdminGroup as Group, PostExtension, AdminPostItem as PostItem } from '@/types/blog.types';
+import type {
+    AdminBlog as Blog,
+    AdminGroup as Group,
+    AdminPostItem as PostItem,
+    ExternalLinkItem,
+    ExtensionFormData,
+    PostExtension,
+    PostFormData,
+    RelatedPostItem,
+} from '@/types/blog.types';
 import { useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { store as storePost, update as updatePost } from '@/actions/App/Http/Controllers/Blogger/PostsController';
@@ -11,7 +20,7 @@ export function usePostForm() {
     const creatingExtensionForId = ref<number | null>(null);
     const editingExtensionId = ref<number | null>(null);
 
-    const postForm = useForm({
+    const postForm = useForm<PostFormData>({
         blog_id: null as number | null,
         group_id: null as number | null,
         title: '' as string,
@@ -20,36 +29,36 @@ export function usePostForm() {
         summary: '' as string,
         content: '' as string,
         is_published: false as boolean,
-        visibility: 'public' as string,
+        visibility: 'public',
         allow_comments: true as boolean,
         comments_max_depth: 5 as number,
-        related_posts: [] as any[],
-        external_links: [] as any[],
+        related_posts: [] as RelatedPostItem[],
+        external_links: [] as ExternalLinkItem[],
         tags: [] as string[],
     });
 
-    const postEditForm = useForm({
+    const postEditForm = useForm<PostFormData>({
         title: '' as string,
         seo_title: '' as string,
-        excerpt: '' as string | null,
-        summary: '' as string | null,
-        content: '' as string | null,
+        excerpt: '',
+        summary: '',
+        content: '',
         is_published: false as boolean,
-        visibility: 'public' as string,
+        visibility: 'public',
         allow_comments: true as boolean,
         comments_max_depth: 5 as number,
-        related_posts: [] as any[],
-        external_links: [] as any[],
+        related_posts: [] as RelatedPostItem[],
+        external_links: [] as ExternalLinkItem[],
         tags: [] as string[],
     });
 
-    const extensionForm = useForm({
+    const extensionForm = useForm<ExtensionFormData>({
         title: '' as string,
         content: '' as string,
         is_published: false as boolean,
     });
 
-    const extensionEditForm = useForm({
+    const extensionEditForm = useForm<ExtensionFormData>({
         title: '' as string,
         content: '' as string,
         is_published: false as boolean,
@@ -114,7 +123,7 @@ export function usePostForm() {
         postEditForm.comments_max_depth = post.comments_max_depth ?? 5;
         postEditForm.related_posts = [...(post.related_posts || [])];
         postEditForm.external_links = [...(post.external_links || [])];
-        postEditForm.tags = (post as any).tags?.map((t: any) => t.slug) || [];
+        postEditForm.tags = post.tags?.map((tag) => tag.slug) ?? [];
     }
 
     function cancelEditPost() {

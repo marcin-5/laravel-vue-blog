@@ -11,6 +11,9 @@ use Illuminate\Support\Collection;
 
 trait HandlesStatsFilters
 {
+    /**
+     * @return Collection<int, Blog>
+     */
     protected function getBlogOptions(?int $bloggerId = null): Collection
     {
         return Blog::query()
@@ -20,6 +23,18 @@ trait HandlesStatsFilters
             ->get();
     }
 
+    /**
+     * @return array{
+     *     blogFilters: array{range: string, sort: string, size: int, blogger_id: ?int, blog_id: ?int, group_by: string, visitor_type: string},
+     *     postFilters: array{range: string, sort: string, size: int, blogger_id: ?int, blog_id: ?int, group_by: string, visitor_type: string},
+     *     visitorFilters: array{range: string, sort: string, size: int, blogger_id: ?int, blog_id: ?int, group_by: string, visitor_type: string},
+     *     specialVisitorFilters: array{range: string, sort: string, size: int, blogger_id: ?int, blog_id: ?int, group_by: string, visitor_type: string},
+     *     blogs: Collection<int, array{blog_id: int, name: string, owner_id: int, owner_name: string, views: int, unique_views: int, post_views: int, unique_post_views: int, markdown_views: int}>,
+     *     posts: Collection<int, array{post_id: int, title: string, views: int, unique_views: int, bot_views: int, anonymous_views: int, markdown_views: int}>,
+     *     visitorsFromPage: Collection<int, array{visitor_label: string, blog_views: int, post_views: int, views: int, lifetime_views: int, user_agent: ?string, last_seen_at: ?string, row_id: ?string}>,
+     *     visitorsFromSpecial: Collection<int, array{visitor_label: string, blog_views: int, post_views: int, views: int, lifetime_views: int, user_agent: ?string, last_seen_at: ?string, row_id: ?string}>
+     * }
+     */
     protected function getStatsData(Request $request, ?int $forceBloggerId = null): array
     {
         $blogFilters = $this->parseStatsFilters($request);
@@ -62,6 +77,9 @@ trait HandlesStatsFilters
         ];
     }
 
+    /**
+     * @return array{range: string, sort: string, size: int, limit: ?int, blogger_id: ?int, blog_id: ?int, group_by: string, visitor_type: string}
+     */
     protected function parseStatsFilters(Request $request, string $prefix = ''): array
     {
         $range = (string) $request->query($prefix . 'range', 'week');
@@ -69,7 +87,13 @@ trait HandlesStatsFilters
         // Default to 5 items when no explicit size is provided; 0 still means "All".
         $size = $request->integer($prefix . 'size', 5);
         // 0 means "All" -> no limit
-        $limit = $size === 0 ? null : (in_array($size, [5, 10, 20], true) ? $size : 5);
+        if ($size === 0) {
+            $limit = null;
+        } elseif (in_array($size, [5, 10, 20], true)) {
+            $limit = $size;
+        } else {
+            $limit = 5;
+        }
         $bloggerId = $request->has($prefix . 'blogger_id') ? (int) $request->query($prefix . 'blogger_id') : null;
         $blogId = $request->has($prefix . 'blog_id') ? (int) $request->query($prefix . 'blog_id') : null;
         $groupBy = (string) $request->query($prefix . 'group_by', 'visitor_id');
@@ -87,6 +111,9 @@ trait HandlesStatsFilters
         ];
     }
 
+    /**
+     * @param  array{range: string, sort: string, size: int, limit: ?int, blogger_id: ?int, blog_id: ?int, group_by?: string, visitor_type?: string}  $filters
+     */
     protected function createCriteria(array $filters, ?int $forceBloggerId = null): StatsCriteria
     {
         return new StatsCriteria(
@@ -100,6 +127,10 @@ trait HandlesStatsFilters
         );
     }
 
+    /**
+     * @param  array{range: string, sort: string, size: int, limit: ?int, blogger_id: ?int, blog_id: ?int, group_by?: string, visitor_type?: string}  $filters
+     * @return array{range: string, sort: string, size: int, blogger_id: ?int, blog_id: ?int, group_by: string, visitor_type: string}
+     */
     protected function formatFiltersForResponse(array $filters, ?int $limit): array
     {
         return [

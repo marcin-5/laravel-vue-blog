@@ -7,14 +7,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useNewsletterForm } from '@/composables/useNewsletterForm';
-import type { Blog } from '@/types/blog.types';
-import type { ExistingSubscription, NewsletterConfig, NewsletterTranslate } from '@/types/newsletter.types';
+import type { ExistingSubscription, NewsletterBlog, NewsletterConfig, NewsletterTranslate } from '@/types/newsletter.types';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
     mode: 'subscribe' | 'manage';
-    blogs: Blog[];
+    blogs: NewsletterBlog[];
     // subscribe
     selectedBlogId?: number | string;
     userEmail?: string;

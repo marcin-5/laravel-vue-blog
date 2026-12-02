@@ -10,7 +10,7 @@ interface Props {
     ogType?: string | null; // e.g., website, blog, article
     publishedTime?: string | null;
     modifiedTime?: string | null;
-    structuredData?: Record<string, any> | null;
+    structuredData?: Record<string, unknown> | null;
     alternateLinks?: Array<{ hreflang: string; href: string }> | null;
 }
 

@@ -16,7 +16,7 @@ const usePolling = process.env.VITE_POLLING === 'true';
 
 export default defineConfig({
     plugins: [
-        wayfinder({ command: 'php artisan wayfinder:generate-app --no-interaction', formVariants: true }),
+        wayfinder({ command: 'php artisan types:generate --no-interaction', formVariants: true }),
         laravel({
             input: ['resources/js/app.ts'],
             ssr: 'resources/js/ssr.ts',

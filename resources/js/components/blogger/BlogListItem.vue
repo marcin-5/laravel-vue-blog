@@ -4,7 +4,7 @@ import BloggerListItem from '@/components/blogger/BloggerListItem.vue';
 import ItemActionGroup from '@/components/blogger/ItemActionGroup.vue';
 import PostForm from '@/components/blogger/PostForm.vue';
 import { useBlogItemState } from '@/composables/useBlogItemState';
-import type { AdminBlog as Blog, AdminPostItem as PostItem, BloggerItemContext, Category } from '@/types/blog.types';
+import type { AdminBlog as Blog, AdminPostItem as PostItem, BlogFormData, BloggerItemContext, Category } from '@/types/blog.types';
 import { index as recommendedLinksIndex } from '@/routes/blogger/recommended-links';
 import { index as tagsIndex } from '@/routes/blogger/tags';
 import { localizedName } from '@/utils/localization';
@@ -45,8 +45,8 @@ const {
     submitEditPost,
     togglePosts,
 } = state;
-const postForm = rawPostForm as any;
-const context = computed<BloggerItemContext<Blog, PostItem>>(() => ({
+const postForm = rawPostForm;
+const context = computed<BloggerItemContext<Blog, PostItem, BlogFormData>>(() => ({
     item: props.item,
     sourceContext: 'blog',
     subtitle: `/${props.item.slug} · ${props.item.creation_date ?? ''}`,
@@ -87,7 +87,7 @@ const context = computed<BloggerItemContext<Blog, PostItem>>(() => ({
                         :key="`badge-${item.id}-${cat.id}`"
                         class="rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground"
                     >
-                        {{ localizedName(cat.name as any) }}
+                        {{ localizedName(cat.name) }}
                     </span>
                 </div>
             </template>

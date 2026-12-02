@@ -23,7 +23,7 @@ const { t } = useI18n();
                         <span class="font-medium">{{ conversation.subject }}</span>
                     </span>
                     <span class="mt-1 flex items-start justify-between gap-3 text-xs text-muted-foreground">
-                        <span>{{ conversation.initiator.name }} · {{ conversation.messages_count ?? 0 }}</span>
+                        <span>{{ conversation.initiator?.name }} · {{ conversation.messages_count ?? 0 }}</span>
                         <span class="shrink-0">{{ formatDate(conversation.updated_at) }}</span>
                     </span>
                 </button>

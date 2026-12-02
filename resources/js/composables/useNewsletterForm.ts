@@ -1,8 +1,8 @@
 import { useToast } from '@/composables/useToast';
-import type { Blog } from '@/types/blog.types';
 import type {
     ExistingSubscription,
     NewsletterConfig,
+    NewsletterBlog,
     NewsletterFormData,
     NewsletterSubscription,
     NewsletterSubscriptionPayload,
@@ -14,7 +14,7 @@ import { store as newsletterStore } from '@/actions/App/Http/Controllers/Newslet
 
 interface UseNewsletterFormOptions {
     mode: 'subscribe' | 'manage';
-    blogs: Blog[];
+    blogs: NewsletterBlog[];
     config: NewsletterConfig;
     selectedBlogId?: number | string;
     userEmail?: string;

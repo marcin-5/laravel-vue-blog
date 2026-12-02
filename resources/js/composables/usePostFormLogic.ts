@@ -1,4 +1,4 @@
-import type { UsePostFormLogicOptions } from '@/types/blog.types';
+import type { AdminPostItem, UsePostFormLogicOptions } from '@/types/blog.types';
 import { computed, watch } from 'vue';
 import { createFormDataFromPost, populateFormFromPost } from './blogFormUtils';
 import { useEntityFormLogic } from './useEntityFormLogic';
@@ -37,6 +37,6 @@ export function usePostFormLogic(options: UsePostFormLogicOptions = {}) {
     return {
         form,
         fieldIdPrefix,
-        updateFormFromPost: (post: any) => populateFormFromPost(form, post),
+        updateFormFromPost: (post: AdminPostItem) => populateFormFromPost(form, post),
     };
 }

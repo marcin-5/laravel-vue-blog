@@ -29,7 +29,7 @@ class NewsletterQuery
     }
 
     /**
-     * @return array{blogs: EloquentCollection<int, Blog>, currentSubscriptions: Collection<int, array<string, mixed>>}
+     * @return array{blogs: EloquentCollection<int, Blog>, currentSubscriptions: Collection<int, array{blog_id: int, frequency: 'daily'|'weekly', send_time: ?string, send_time_weekend: ?string, send_day: ?int}>}
      */
     public function handleManage(string $email): array
     {
@@ -85,7 +85,7 @@ class NewsletterQuery
 
     /**
      * @param Collection<int, NewsletterSubscription> $subscriptions
-     * @return Collection<int, array{blog_id: int, frequency: string, send_time: string|null, send_time_weekend: string|null, send_day: int|null}>
+     * @return Collection<int, array{blog_id: int, frequency: 'daily'|'weekly', send_time: ?string, send_time_weekend: ?string, send_day: ?int}>
      */
     private function mapSubscriptions(Collection $subscriptions): Collection
     {

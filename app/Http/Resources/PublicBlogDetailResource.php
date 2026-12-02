@@ -12,6 +12,8 @@ class PublicBlogDetailResource extends JsonResource
      * Transform the resource into an array.
      *
      * @return array<string, mixed>
+     *
+     * @see \App\DataTransferObjects\PublicBlogDetailData
      */
     public function toArray(Request $request): array
     {

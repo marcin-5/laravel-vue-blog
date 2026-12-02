@@ -7,13 +7,13 @@ import { router } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { update as updateUser } from '@/routes/admin/users';
+import type { FormDataConvertible } from '@inertiajs/core';
 
 const { t } = useI18n();
 
-interface SavePayload {
+interface SavePayload extends Record<string, FormDataConvertible> {
     role: Role;
     blog_quota?: number;
-    [key: string]: any;
 }
 
 const props = defineProps<{
