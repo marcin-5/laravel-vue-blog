@@ -19,6 +19,13 @@ const ALTERNATIVE_FONT_ROLES = [
     },
 ] as const;
 
+const CRITICAL_FONT_ROLES = [
+    { styleKey: '--blog-header-font', defaultFamily: 'var(--font-overpass)' },
+    { styleKey: '--blog-body-font', defaultFamily: 'var(--font-figtree)' },
+    { styleKey: '--blog-motto-font', defaultFamily: 'var(--font-vollkorn)' },
+    { styleKey: '--blog-excerpt-font', defaultFamily: 'var(--font-source-sans-3)' },
+] as const;
+
 function mapThemeKeyToStyles(key: string, value: string, style: Record<string, string>, currentTheme: Record<string, string>): void {
     let finalValue = value;
 
@@ -89,11 +96,13 @@ export function useBlogTheme(theme: ComputedRef<BlogTheme | undefined>, useAlter
     const isDark = computed(() => appearance.value === 'dark' || (appearance.value === 'system' && isSystemDark.value));
 
     const currentTheme = computed(() => (isDark.value ? theme.value?.dark : theme.value?.light) ?? {});
-    const hasAlternativeFonts = computed(() => ['--font-header-alternative', '--font-body-alternative'].some((key) => {
-        const value = currentTheme.value[key];
+    const hasAlternativeFonts = computed(() =>
+        ['--font-header-alternative', '--font-body-alternative'].some((key) => {
+            const value = currentTheme.value[key];
 
-        return Boolean(value && value !== NO_ALTERNATIVE_FONT);
-    }));
+            return Boolean(value && value !== NO_ALTERNATIVE_FONT);
+        }),
+    );
 
     const mergedThemeStyle = computed<Record<string, string>>(() => {
         const activeTheme = { ...currentTheme.value };
@@ -121,5 +130,11 @@ export function useBlogTheme(theme: ComputedRef<BlogTheme | undefined>, useAlter
         return style;
     });
 
-    return { isDark, mergedThemeStyle, hasAlternativeFonts };
+    const criticalFontFamilies = computed(() => {
+        const style = mergedThemeStyle.value;
+
+        return [...new Set(CRITICAL_FONT_ROLES.map(({ styleKey, defaultFamily }) => style[styleKey] || defaultFamily))];
+    });
+
+    return { isDark, mergedThemeStyle, hasAlternativeFonts, criticalFontFamilies };
 }

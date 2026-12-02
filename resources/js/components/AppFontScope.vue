@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import CrossHostNavigationIndicator from '@/components/CrossHostNavigationIndicator.vue';
 import { type AppPageProps } from '@/types';
 import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -24,6 +25,7 @@ const fontStyle = computed(() => ({
 <template>
     <div class="app-font-scope" :style="isAppPage ? fontStyle : undefined">
         <slot />
+        <CrossHostNavigationIndicator />
     </div>
 </template>
 

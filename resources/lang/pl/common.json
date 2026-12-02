@@ -22,6 +22,7 @@
                 "label": "Wielkość czcionki",
                 "adjust": "Dostosuj wielkość czcionki"
             },
+            "loading": "Ładowanie strony",
             "font_set_toggle": "Przełącz zestaw fontów"
         },
         "cookie_notice": {

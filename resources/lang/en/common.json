@@ -22,6 +22,7 @@
                 "label": "Font size",
                 "adjust": "Adjust font size"
             },
+            "loading": "Loading page",
             "font_set_toggle": "Toggle font set"
         },
         "cookie_notice": {

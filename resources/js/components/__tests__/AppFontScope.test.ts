@@ -26,6 +26,10 @@ vi.mock('@inertiajs/vue3', async () => {
     };
 });
 
+vi.mock('vue-i18n', () => ({
+    useI18n: () => ({ t: (key: string) => key }),
+}));
+
 function mountFontScope() {
     return mount(AppFontScope, {
         slots: {

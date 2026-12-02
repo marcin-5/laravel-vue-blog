@@ -1,7 +1,21 @@
 <script lang="ts" setup>
 import PublicNavbar from '@/components/PublicNavbar.vue';
+import FontPreloadHints from '@/components/FontPreloadHints.vue';
 import HeadSEO from '@/components/HeadSEO.vue';
+import { PUBLIC_HOME_CRITICAL_FONT_FAMILIES, PUBLIC_HOME_SLOGAN_FONT_FAMILY } from '@/constants/fontPreloadAssets';
 import { Toaster } from '@/components/ui/toast';
+import type { AppPageProps } from '@/types';
+import { usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+
+const page = usePage<AppPageProps<{ displayedSlogan?: string | null; locale?: string }>>();
+
+const criticalFontFamilies = computed(() => [
+    ...PUBLIC_HOME_CRITICAL_FONT_FAMILIES,
+    ...(page.props.displayedSlogan ? [PUBLIC_HOME_SLOGAN_FONT_FAMILY] : []),
+]);
+
+const locale = computed(() => page.props.locale ?? 'en');
 
 defineProps<{
     maxWidth?: string;
@@ -9,6 +23,7 @@ defineProps<{
 </script>
 
 <template>
+    <FontPreloadHints :font-families="criticalFontFamilies" :locale="locale" />
     <HeadSEO />
     <div class="flex min-h-screen flex-col">
         <PublicNavbar />

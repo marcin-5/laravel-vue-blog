@@ -190,4 +190,38 @@ describe('useBlogTheme', () => {
         expect(mergedThemeStyle.value['--blog-header-alternative-font']).toBeUndefined();
         expect(mergedThemeStyle.value['--blog-body-alternative-font']).toBeUndefined();
     });
+
+    it('uses default critical font families when the theme does not override them', () => {
+        const theme = computed(() => ({ light: {} }));
+        const { criticalFontFamilies } = useBlogTheme(theme);
+
+        expect(criticalFontFamilies.value).toEqual([
+            'var(--font-overpass)',
+            'var(--font-figtree)',
+            'var(--font-vollkorn)',
+            'var(--font-source-sans-3)',
+        ]);
+    });
+
+    it('tracks the active theme and alternative critical font families', () => {
+        appearance.value = 'light';
+        const theme = computed(() => ({
+            light: {
+                '--font-header': 'var(--font-inter)',
+                '--font-body': 'var(--font-manuale)',
+                '--font-header-alternative': 'var(--font-bitter)',
+                '--font-body-alternative': 'var(--font-faustina)',
+                '--font-motto': 'var(--font-kreon)',
+                '--font-excerpt': 'var(--font-afacad)',
+            },
+        }));
+        const useAlternativeFonts = ref(false);
+        const { criticalFontFamilies } = useBlogTheme(theme, useAlternativeFonts);
+
+        expect(criticalFontFamilies.value).toEqual(['var(--font-inter)', 'var(--font-manuale)', 'var(--font-kreon)', 'var(--font-afacad)']);
+
+        useAlternativeFonts.value = true;
+
+        expect(criticalFontFamilies.value).toEqual(['var(--font-bitter)', 'var(--font-faustina)', 'var(--font-kreon)', 'var(--font-afacad)']);
+    });
 });

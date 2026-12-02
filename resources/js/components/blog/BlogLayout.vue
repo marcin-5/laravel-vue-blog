@@ -1,10 +1,14 @@
 <script lang="ts" setup>
 import PublicNavbar from '@/components/PublicNavbar.vue';
+import FontPreloadHints from '@/components/FontPreloadHints.vue';
 import HeadSEO from '@/components/HeadSEO.vue';
 import { useBlogTheme } from '@/composables/useBlogTheme';
 import { useFontSetPreference } from '@/composables/useFontSetPreference';
+import { PUBLIC_BLOG_NAV_FONT_FAMILY } from '@/constants/fontPreloadAssets';
 import { useSidebarLayout } from '@/composables/useSidebarLayout';
 import { SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH } from '@/types/blog';
+import type { AppPageProps } from '@/types';
+import { usePage } from '@inertiajs/vue3';
 import type { BlogTheme } from '@/types/blog.types';
 import { computed } from 'vue';
 
@@ -17,6 +21,8 @@ const props = defineProps<{
     ownerId: number;
 }>();
 
+const page = usePage<AppPageProps<{ locale?: string }>>();
+
 const { hasSidebar, asideStyle, mainStyle, asideOrderClass, mainOrderClass, navbarMaxWidth } = useSidebarLayout({
     sidebar: props.sidebar,
     minPercent: SIDEBAR_MIN_WIDTH,
@@ -27,10 +33,17 @@ const fontSetPreference = useFontSetPreference(
     () => props.ownerType,
     () => props.ownerId,
 );
-const { mergedThemeStyle, hasAlternativeFonts } = useBlogTheme(
+const {
+    mergedThemeStyle,
+    hasAlternativeFonts,
+    criticalFontFamilies: themeFontFamilies,
+} = useBlogTheme(
     computed(() => props.theme || undefined),
     fontSetPreference,
 );
+
+const criticalFontFamilies = computed(() => [PUBLIC_BLOG_NAV_FONT_FAMILY, ...themeFontFamilies.value]);
+const locale = computed(() => page.props.locale ?? 'en');
 
 const containerClass = computed(() => [
     'mx-auto w-full p-4 sm:px-12 md:px-16',
@@ -47,6 +60,7 @@ const textClass = computed(() => (props.isPublic ? 'text-primary' : 'text-foregr
 </script>
 
 <template>
+    <FontPreloadHints v-if="props.isPublic" :font-families="criticalFontFamilies" :locale="locale" />
     <HeadSEO />
     <div :class="['flex min-h-screen flex-col bg-background antialiased', textClass]" :style="mergedThemeStyle">
         <PublicNavbar
