@@ -423,26 +423,8 @@ prod-optimize: ## Cache config/routes/views
 
 prod-check-assets: ## Verify built assets in app and SSR containers
 	@set -eu; \
-	$(DOCKER_COMPOSE_PROD) exec -T app sh -lc '
-		for asset_dir in /var/www/html/bootstrap/ssr /var/www/html/public/build /var/www/html/public/img /var/www/html/public/pl /var/www/html/public/en; do
-			if [ ! -d "$$asset_dir" ] || [ -z "$$(find "$$asset_dir" -mindepth 1 -maxdepth 1 -print -quit)" ]; then
-				echo "❌ Missing or empty asset directory: $$asset_dir" >&2
-				exit 1
-			fi
-		done
-		if [ ! -f /var/www/html/bootstrap/cache/.assets-version ] \
-			|| [ "$$(cat /opt/built/assets.sha256)" != "$$(cat /var/www/html/bootstrap/cache/.assets-version)" ]; then
-			echo "❌ Production asset marker does not match the built image." >&2
-			exit 1
-		fi
-		if ! cmp -s /opt/built/public/build/manifest.json /var/www/html/public/build/manifest.json; then
-			echo "❌ Production Vite manifest differs from the built image." >&2
-			exit 1
-		fi
-	'; \
-	$(DOCKER_COMPOSE_PROD) exec -T ssr sh -lc '
-		test -d /var/www/html/bootstrap/ssr && test -n "$$(find /var/www/html/bootstrap/ssr -mindepth 1 -maxdepth 1 -print -quit)"
-	'
+	$(DOCKER_COMPOSE_PROD) exec -T app sh -lc 'for asset_dir in /var/www/html/bootstrap/ssr /var/www/html/public/build /var/www/html/public/img /var/www/html/public/pl /var/www/html/public/en; do if [ ! -d "$$asset_dir" ] || [ -z "$$(find "$$asset_dir" -mindepth 1 -maxdepth 1 -print -quit)" ]; then echo "❌ Missing or empty asset directory: $$asset_dir" >&2; exit 1; fi; done; if [ ! -f /var/www/html/bootstrap/cache/.assets-version ] || [ "$$(cat /opt/built/assets.sha256)" != "$$(cat /var/www/html/bootstrap/cache/.assets-version)" ]; then echo "❌ Production asset marker does not match the built image." >&2; exit 1; fi; if ! cmp -s /opt/built/public/build/manifest.json /var/www/html/public/build/manifest.json; then echo "❌ Production Vite manifest differs from the built image." >&2; exit 1; fi'; \
+	$(DOCKER_COMPOSE_PROD) exec -T ssr sh -lc 'test -d /var/www/html/bootstrap/ssr && test -n "$$(find /var/www/html/bootstrap/ssr -mindepth 1 -maxdepth 1 -print -quit)"'
 
 prod-assets-status: ## Show built vs mounted asset manifests and marker (no manual --env-file needed)
 	@$(DOCKER_COMPOSE_PROD) exec -T app sh -lc 'ls -l --time-style=full-iso /opt/built/public/build/manifest.json /var/www/html/public/build/manifest.json /var/www/html/bootstrap/cache/.assets-version; sha256sum /opt/built/public/build/manifest.json /var/www/html/public/build/manifest.json; cat /opt/built/assets.sha256 /var/www/html/bootstrap/cache/.assets-version'
@@ -863,7 +845,7 @@ prod-rebuild-pg-redis-preflight: ## Validate production rebuild confirmation, ve
 			*@sha256:*) ;; \
 			*@*) fail "Image '$$image' must use a sha256 digest when using a digest reference." ;; \
 			*/*) \
-				image_name=$${image##*/}; \
+				image_name=$$(basename "$$image"); \
 				case "$$image_name" in \
 					*:*) ;; \
 					*) fail "Image '$$image' must use an explicit tag or digest." ;; \
