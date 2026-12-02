@@ -834,7 +834,7 @@ prod-rebuild-pg-redis: prod-rebuild-pg-redis-preflight ## Recreate postgres and 
 	done; \
 	printf '%s\n' '🔌 Verifying database and Redis connectivity from the app container...'; \
 	$(DOCKER_COMPOSE_PROD) exec -T app php artisan migrate:status >/dev/null; \
-	$(DOCKER_COMPOSE_PROD) exec -T app php artisan tinker --execute='Illuminate\\Support\\Facades\\Redis::connection()->ping();' >/dev/null; \
+	$(DOCKER_COMPOSE_PROD) exec -T app php artisan tinker --execute='Illuminate\Support\Facades\Redis::connection()->ping();'; \
 	printf '%s\n' '🚀 Starting scheduler and queue workers after readiness checks...'; \
 	$(DOCKER_COMPOSE_PROD) up -d --no-deps scheduler queue; \
 	for service in scheduler queue; do \
