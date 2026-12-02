@@ -27,6 +27,7 @@ services:
       - "5173:5173"
     volumes:
       - ../:/var/www/html
+      - node_modules:/var/www/html/node_modules
       - fish_history:/root/.local/share/fish
       - fish_config:/root/.config/fish
 
@@ -98,6 +99,7 @@ services:
       - redis_data_dev:/data
 
 volumes:
+  node_modules:
   fish_history:
   fish_config:
   postgres_data_dev:

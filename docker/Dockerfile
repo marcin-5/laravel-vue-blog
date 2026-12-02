@@ -146,6 +146,7 @@ RUN ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
 
 # FIX: Copy the application code and assets BEFORE running composer install.
 COPY . .
+COPY --from=node-builder /var/www/html/node_modules ./node_modules
 COPY --from=node-builder /var/www/html/public/build ./public/build
 COPY --from=node-builder /var/www/html/bootstrap/ssr ./bootstrap/ssr
 COPY --from=node-builder /var/www/html/assets.sha256 /opt/built/assets.sha256
