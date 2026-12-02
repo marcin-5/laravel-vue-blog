@@ -29,7 +29,7 @@ function handleInput(event: Event) {
             <span
                 :style="{ backgroundColor: props.modelValue || props.placeholder || 'transparent' }"
                 aria-hidden="true"
-                class="h-9 w-9 shrink-0 rounded border border-border"
+                class="h-6 w-9 shrink-0 rounded border border-border"
                 data-testid="color-preview"
             ></span>
             <input
