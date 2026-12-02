@@ -24,6 +24,7 @@
         "translatable-development",
         "debug-using-debugbar",
         "test-ai-agent",
+        "laravel-architecture",
         "laravel-inertia-vue",
         "laravel-performance-caching",
         "laravel-query-builders",
