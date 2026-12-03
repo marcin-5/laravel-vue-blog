@@ -3,6 +3,8 @@ export const BLOG_SORT_OPTIONS = [
     { value: 'views_asc', label: 'Views ↑' },
     { value: 'name_asc', label: 'Name A→Z' },
     { value: 'name_desc', label: 'Name Z→A' },
+    { value: 'last_viewed_desc', label: 'Last viewed ↓' },
+    { value: 'last_viewed_asc', label: 'Last viewed ↑' },
 ] as const;
 
 export const POST_SORT_OPTIONS = [

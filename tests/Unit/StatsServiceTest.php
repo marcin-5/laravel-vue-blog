@@ -125,6 +125,32 @@ it('filters blog stats by blogger and blog and applies name sorting', function (
         ->and($row['name'])->toBe('Alpha');
 });
 
+it('sorts blog stats by the latest view across the blog and its posts', function () {
+    Carbon::setTestNow('2025-01-15 12:00:00');
+
+    [, $blog1] = createBlogWithOwner(blogAttributes: ['name' => 'Blog view']);
+    [, $blog2] = createBlogWithOwner(blogAttributes: ['name' => 'Post view']);
+    $post2 = Post::factory()->create(['blog_id' => $blog2->id, 'title' => 'Post']);
+
+    createPageView($blog1->getMorphClass(), $blog1->id, ['created_at' => '2025-01-10 10:00:00']);
+    createPageView($post2->getMorphClass(), $post2->id, ['created_at' => '2025-01-12 10:00:00']);
+
+    $service = app(StatsService::class);
+    $ascending = $service->blogViews(new StatsCriteria(
+        range: StatsRange::Lifetime,
+        limit: null,
+        sort: StatsSort::LastViewedAsc,
+    ));
+    $descending = $service->blogViews(new StatsCriteria(
+        range: StatsRange::Lifetime,
+        limit: null,
+        sort: StatsSort::LastViewedDesc,
+    ));
+
+    expect($ascending->pluck('blog_id')->all())->toBe([$blog1->id, $blog2->id])
+        ->and($descending->pluck('blog_id')->all())->toBe([$blog2->id, $blog1->id]);
+});
+
 it('limits number of returned blogs to at least one when size is small positive', function () {
     Carbon::setTestNow('2025-01-15 12:00:00');
 

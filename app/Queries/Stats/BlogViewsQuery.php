@@ -61,7 +61,7 @@ class BlogViewsQuery
 
         return PageView::query()
             ->selectRaw(
-                "page_views.viewable_id as blog_id, COUNT(page_views.id) as views, COUNT(DISTINCT ($uniqueViewerKeySql)) as unique_views, " .
+                "page_views.viewable_id as blog_id, COUNT(page_views.id) as views, MAX(page_views.created_at) as last_viewed_at, COUNT(DISTINCT ($uniqueViewerKeySql)) as unique_views, " .
                 'COALESCE(markdown.markdown_views, 0) as markdown_views',
             )
             ->leftJoinSub($markdownSub, 'markdown', 'markdown.viewable_id', '=', 'page_views.viewable_id')
@@ -100,6 +100,7 @@ class BlogViewsQuery
         return PageView::query()
             ->selectRaw('posts.blog_id')
             ->selectRaw('COUNT(page_views.id) as views')
+            ->selectRaw('MAX(page_views.created_at) as last_viewed_at')
             ->selectRaw("COUNT(DISTINCT ($uniqueViewerKeySql)) as unique_views")
             ->selectRaw('COALESCE(SUM(markdown.markdown_views), 0) as markdown_views')
             ->join('posts', function ($join) use ($postClass, $from, $to) {
@@ -141,8 +142,18 @@ class BlogViewsQuery
             StatsSort::ViewsAsc => $query->orderBy('views', 'asc'),
             StatsSort::NameAsc => $query->orderBy('blogs.name', 'asc'),
             StatsSort::NameDesc => $query->orderBy('blogs.name', 'desc'),
+            StatsSort::LastViewedAsc => $query->orderByRaw($this->latestViewedAtExpression() . ' asc'),
+            StatsSort::LastViewedDesc => $query->orderByRaw($this->latestViewedAtExpression() . ' desc'),
             default => $query->orderBy('views', 'desc'),
         };
+    }
+
+    private function latestViewedAtExpression(): string
+    {
+        return 'CASE WHEN blog_views_agg.last_viewed_at IS NULL THEN post_views_agg.last_viewed_at ' .
+            'WHEN post_views_agg.last_viewed_at IS NULL THEN blog_views_agg.last_viewed_at ' .
+            'WHEN blog_views_agg.last_viewed_at > post_views_agg.last_viewed_at THEN blog_views_agg.last_viewed_at ' .
+            'ELSE post_views_agg.last_viewed_at END';
     }
 
     private function applyLimit(Builder $query, ?int $limit): void
