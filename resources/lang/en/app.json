@@ -783,7 +783,9 @@
             "post_views_desc": "Post views ↓",
             "post_views_asc": "Post views ↑",
             "last_seen_desc": "Last seen ↓",
-            "last_seen_asc": "Last seen ↑"
+            "last_seen_asc": "Last seen ↑",
+            "last_viewed_desc": "Last viewed ↓",
+            "last_viewed_asc": "Last viewed ↑"
         },
         "no_data": "No data"
     }

@@ -59,7 +59,7 @@ class PostViewsQuery
 
         return PageView::query()
             ->selectRaw(
-                "posts.id as post_id, posts.title, COUNT(page_views.id) as views, COUNT(DISTINCT ($uniqueViewerKeySql)) as unique_views, " .
+                "posts.id as post_id, posts.title, COUNT(page_views.id) as views, MAX(page_views.created_at) as last_viewed_at, COUNT(DISTINCT ($uniqueViewerKeySql)) as unique_views, " .
                 'COALESCE(bot.bot_views, 0) as bot_views, COALESCE(anon.anonymous_views, 0) as anonymous_views, COALESCE(markdown.markdown_views, 0) as markdown_views',
             )
             ->join('posts', function ($join) use ($postClass) {
@@ -100,6 +100,8 @@ class PostViewsQuery
             StatsSort::ViewsAsc => $query->orderBy('views', 'asc'),
             StatsSort::TitleAsc => $query->orderBy('posts.title', 'asc'),
             StatsSort::TitleDesc => $query->orderBy('posts.title', 'desc'),
+            StatsSort::LastViewedAsc => $query->orderBy('last_viewed_at', 'asc'),
+            StatsSort::LastViewedDesc => $query->orderBy('last_viewed_at', 'desc'),
             default => $query->orderBy('views', 'desc'),
         };
     }

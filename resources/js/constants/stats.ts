@@ -10,6 +10,8 @@ export const POST_SORT_OPTIONS = [
     { value: 'views_asc', label: 'Views ↑' },
     { value: 'title_asc', label: 'Title A→Z' },
     { value: 'title_desc', label: 'Title Z→A' },
+    { value: 'last_viewed_desc', label: 'Last viewed ↓' },
+    { value: 'last_viewed_asc', label: 'Last viewed ↑' },
 ] as const;
 
 export const VISITOR_SORT_OPTIONS = [

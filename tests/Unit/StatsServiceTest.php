@@ -232,6 +232,33 @@ it('applies title sorting and respects post limit', function () {
         ->and($results[1]['title'])->toBe('Beta');
 });
 
+it('sorts posts by their most recent view', function () {
+    Carbon::setTestNow('2025-01-15 12:00:00');
+
+    [, $blog] = createBlogWithOwner();
+    $postA = Post::factory()->create(['blog_id' => $blog->id, 'title' => 'Older view']);
+    $postB = Post::factory()->create(['blog_id' => $blog->id, 'title' => 'Newer view']);
+    $postMorph = $postA->getMorphClass();
+
+    createPageView($postMorph, $postA->id, ['created_at' => now()->subDay()]);
+    createPageView($postMorph, $postB->id, ['created_at' => now()->subHour()]);
+
+    $service = app(StatsService::class);
+    $descending = $service->postViews(new StatsCriteria(
+        range: StatsRange::Week,
+        blogId: $blog->id,
+        sort: StatsSort::LastViewedDesc,
+    ));
+    $ascending = $service->postViews(new StatsCriteria(
+        range: StatsRange::Week,
+        blogId: $blog->id,
+        sort: StatsSort::LastViewedAsc,
+    ));
+
+    expect($descending[0]['title'])->toBe('Newer view')
+        ->and($ascending[0]['title'])->toBe('Older view');
+});
+
 it('correctly counts post views when blog has multiple blog views', function () {
     Carbon::setTestNow('2025-01-15 12:00:00');
 

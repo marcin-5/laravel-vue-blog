@@ -31,7 +31,18 @@ function isStatsRange(value: unknown): value is StatsRange {
 }
 
 function isStatsSort(value: unknown): value is StatsSort {
-    return ['views_desc', 'views_asc', 'name_asc', 'name_desc', 'title_asc', 'title_desc', 'last_seen_asc', 'last_seen_desc'].includes(value as string);
+    return [
+        'views_desc',
+        'views_asc',
+        'name_asc',
+        'name_desc',
+        'title_asc',
+        'title_desc',
+        'last_seen_asc',
+        'last_seen_desc',
+        'last_viewed_asc',
+        'last_viewed_desc',
+    ].includes(value as string);
 }
 
 function isStatsGroupBy(value: unknown): value is StatsGroupBy {

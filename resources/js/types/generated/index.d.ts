@@ -668,7 +668,16 @@ declare namespace App {
         export type MarkdownProfile = 'preview' | 'model-content';
         export type StatsRange = 'today' | 'week' | 'month' | 'half_year' | 'year' | 'lifetime';
         export type StatsSort =
-            'views_desc' | 'views_asc' | 'name_asc' | 'name_desc' | 'title_asc' | 'title_desc' | 'last_seen_asc' | 'last_seen_desc';
+            | 'views_desc'
+            | 'views_asc'
+            | 'name_asc'
+            | 'name_desc'
+            | 'title_asc'
+            | 'title_desc'
+            | 'last_seen_asc'
+            | 'last_seen_desc'
+            | 'last_viewed_asc'
+            | 'last_viewed_desc';
         export type UserRole = 'admin' | 'blogger' | 'user';
     }
 }

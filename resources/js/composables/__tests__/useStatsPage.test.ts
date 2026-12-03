@@ -92,9 +92,8 @@ describe('useStatsPage', () => {
     });
 
     it('normalizes section options and creates typed filter configurations', () => {
-        const { postBlogOptions, visitorBlogOptions, blogFilterConfig, visitorFilterConfig, specialVisitorFilterConfig } = mountStatsPage(
-            createPageProps(true),
-        );
+        const { postBlogOptions, visitorBlogOptions, blogFilterConfig, postFilterConfig, visitorFilterConfig, specialVisitorFilterConfig } =
+            mountStatsPage(createPageProps(true));
 
         expect(postBlogOptions.value).toEqual([{ id: 1, name: 'Default blog' }]);
         expect(visitorBlogOptions.value).toEqual([{ id: 2, name: 'Visitor blog' }]);
@@ -103,6 +102,9 @@ describe('useStatsPage', () => {
             showBlogFilter: false,
             sortOptions: expect.arrayContaining([expect.objectContaining({ value: 'views_desc' })]),
         });
+        expect(postFilterConfig.value.sortOptions).toEqual(
+            expect.arrayContaining([expect.objectContaining({ value: 'last_viewed_desc' }), expect.objectContaining({ value: 'last_viewed_asc' })]),
+        );
         expect(visitorFilterConfig.value).toMatchObject({ showBlogFilter: true, showGroupByFilter: true });
         expect(visitorFilterConfig.value.sortOptions).toEqual(
             expect.arrayContaining([expect.objectContaining({ value: 'last_seen_desc' }), expect.objectContaining({ value: 'last_seen_asc' })]),
