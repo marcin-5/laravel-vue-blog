@@ -94,7 +94,7 @@ export function useGroupMembers(options: UseGroupMembersOptions) {
         }
 
         isAdding.value = true;
-        router.post(store.url(groupId.value), payload, {
+        router.post(store.url(Number(groupId.value)), payload, {
             preserveScroll: true,
             onSuccess,
             onFinish: () => {
