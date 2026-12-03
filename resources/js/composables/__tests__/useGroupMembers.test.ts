@@ -119,7 +119,7 @@ describe('useGroupMembers', () => {
         state.removeMember(member);
         expect(state.isMutating.value).toBe(true);
 
-        expect(mocks.store).toHaveBeenCalledWith('4');
+        expect(mocks.store).toHaveBeenCalledWith(4);
         expect(mocks.update).toHaveBeenCalledWith({ group: 4, user: 12 });
         expect(mocks.destroy).toHaveBeenCalledWith({ group: 4, user: 12 });
         expect(mocks.post).toHaveBeenCalledWith(
