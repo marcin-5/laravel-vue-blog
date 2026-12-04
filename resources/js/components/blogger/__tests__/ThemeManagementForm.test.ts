@@ -71,6 +71,7 @@ describe('ThemeManagementForm.vue', () => {
         const wrapper = mount(ThemeManagementForm, {
             props: {
                 entityType: 'blog',
+                title: 'Theme management',
                 entities: [
                     { id: 1, name: 'First blog', theme: firstTheme },
                     { id: 2, name: 'Second blog', theme: secondTheme },
@@ -92,6 +93,7 @@ describe('ThemeManagementForm.vue', () => {
         const wrapper = mount(ThemeManagementForm, {
             props: {
                 entityType: 'group',
+                title: 'Theme management',
                 entities: [{ id: 7, name: 'Group', theme: { dark: { '--background': '#111111' } } }],
                 selectedEntity: { id: 7, name: 'Group', theme: { dark: { '--background': '#111111' } } },
             },
@@ -111,6 +113,7 @@ describe('ThemeManagementForm.vue', () => {
         const wrapper = mount(ThemeManagementForm, {
             props: {
                 entityType: 'blog',
+                title: 'Theme management',
                 entities: [
                     { id: 1, name: 'First blog', theme: { light: { '--background': '#ffffff' } } },
                     { id: 2, name: 'Second blog', theme: selectedTheme },
@@ -131,6 +134,7 @@ describe('ThemeManagementForm.vue', () => {
         const wrapper = mount(ThemeManagementForm, {
             props: {
                 entityType: 'group',
+                title: 'Theme management',
                 entities: [{ id: 7, name: 'Available group', theme: fallbackTheme }],
                 selectedEntity: { id: 7, name: 'Available group', theme: fallbackTheme },
             },
@@ -152,6 +156,7 @@ describe('ThemeManagementForm.vue', () => {
         const wrapper = mount(ThemeManagementForm, {
             props: {
                 entityType: 'blog',
+                title: 'Theme management',
                 entities: [
                     { id: 1, name: 'First blog', theme: firstTheme },
                     { id: 2, name: 'Second blog', theme: secondTheme },
@@ -180,6 +185,7 @@ describe('ThemeManagementForm.vue', () => {
         const wrapper = mount(ThemeManagementForm, {
             props: {
                 entityType: 'blog',
+                title: 'Theme management',
                 entities: [
                     { id: 1, name: 'First blog', theme: {} },
                     { id: 2, name: 'Second blog', theme: selectedTheme },
@@ -205,6 +211,7 @@ describe('ThemeManagementForm.vue', () => {
         const wrapper = mount(ThemeManagementForm, {
             props: {
                 entityType: 'group',
+                title: 'Theme management',
                 entities: [{ id: 7, name: 'Group', theme: selectedTheme }],
                 selectedEntity: { id: 7, name: 'Group', theme: selectedTheme },
             },

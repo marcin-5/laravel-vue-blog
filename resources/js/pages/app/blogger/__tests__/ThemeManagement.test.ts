@@ -19,7 +19,7 @@ vi.mock('@inertiajs/vue3', () => ({
 vi.mock('@/components/blogger/ThemeManagementForm.vue', () => ({
     default: {
         name: 'ThemeManagementForm',
-        props: ['entityType', 'entities', 'selectedEntity'],
+        props: ['entityType', 'entities', 'selectedEntity', 'title'],
         template: '<div />',
     },
 }));
@@ -86,6 +86,7 @@ describe('ThemeManagement.vue', () => {
             entityType,
             entities,
             selectedEntity,
+            title,
         });
     });
 });

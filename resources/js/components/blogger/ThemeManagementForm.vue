@@ -14,6 +14,7 @@ interface Props {
     entityType: 'blog' | 'group';
     entities: ThemeManagementEntity[];
     selectedEntity: ThemeManagementEntity | null;
+    title: string;
 }
 
 const props = defineProps<Props>();
@@ -24,7 +25,6 @@ const selectedEntityId = shallowRef<string | number>(String(props.selectedEntity
 const selectedEntity = computed(() => props.entities.find((entity) => String(entity.id) === String(selectedEntityId.value)));
 const entityOptions = computed(() => props.entities.map((entity) => ({ value: entity.id, label: entity.name })));
 const form = useForm<{ theme: BlogTheme }>({ theme: props.selectedEntity?.theme ?? {} });
-const title = computed(() => t(props.entityType === 'blog' ? 'blogger.theme_management.blog_title' : 'blogger.theme_management.group_title'));
 const selectLabel = computed(() => t(props.entityType === 'blog' ? 'blogger.theme_management.select_blog' : 'blogger.theme_management.select_group'));
 const emptyMessage = computed(() => t(props.entityType === 'blog' ? 'blogger.theme_management.no_blogs' : 'blogger.theme_management.no_groups'));
 
@@ -70,7 +70,7 @@ function saveTheme(): void {
 
 <template>
     <div class="flex h-full flex-1 flex-col gap-6 overflow-x-auto rounded-xl p-4">
-        <h1 class="text-xl font-semibold">{{ title }}</h1>
+        <h1 class="text-xl font-semibold">{{ props.title }}</h1>
 
         <form v-if="selectedEntity" class="space-y-4" @submit.prevent="saveTheme">
             <FormSelectField id="theme-management-entity" v-model="selectedEntityId" :label="selectLabel" :options="entityOptions" />

@@ -32,6 +32,6 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
 <template>
     <Head :title="title" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <ThemeManagementForm :entities="props.entities" :entity-type="props.entityType" :selected-entity="props.selectedEntity" />
+        <ThemeManagementForm :entities="props.entities" :entity-type="props.entityType" :selected-entity="props.selectedEntity" :title="title" />
     </AppLayout>
 </template>
