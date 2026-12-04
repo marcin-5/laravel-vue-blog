@@ -272,7 +272,6 @@ const { getRangeClass, getThresholdClass } = useSeoLengthClasses();
 
             <MarkdownPreviewSection
                 :id="`${fieldIdPrefix}-content`"
-                storage-key="post.content"
                 v-model="form.content"
                 :error="form.errors.content"
                 :hint="`${form.content?.length || 0} ${translationKeys.characters}`"
@@ -285,6 +284,7 @@ const { getRangeClass, getThresholdClass } = useSeoLengthClasses();
                 :preview-html="contentPreview.previewHtml.value"
                 :preview-layout="contentPreview.previewLayout.value"
                 :translations="contentTranslations"
+                storage-key="post.content"
                 @cancel="handleCancel"
                 @input="handleContentInput"
                 @submit="handleSubmit"
@@ -296,7 +296,6 @@ const { getRangeClass, getThresholdClass } = useSeoLengthClasses();
             <MarkdownPreviewSection
                 v-if="!isExtension"
                 :id="`${fieldIdPrefix}-summary`"
-                storage-key="post.summary"
                 v-model="form.summary"
                 :error="form.errors.summary"
                 :is-edit="props.isEdit"
@@ -308,6 +307,7 @@ const { getRangeClass, getThresholdClass } = useSeoLengthClasses();
                 :preview-html="summaryPreview.previewHtml.value"
                 :preview-layout="summaryPreview.previewLayout.value"
                 :translations="summaryTranslations"
+                storage-key="post.summary"
                 @cancel="handleCancel"
                 @input="handleSummaryInput"
                 @submit="handleSubmit"
@@ -338,7 +338,7 @@ const { getRangeClass, getThresholdClass } = useSeoLengthClasses();
                 />
 
                 <PostTagsSelector
-                    v-if="!props.groupId && !form.group_id && (props.post?.blog_id || form.blog_id)"
+                    v-if="form.tags.length > 0 && !props.groupId && !form.group_id && (props.post?.blog_id || form.blog_id)"
                     v-model="form.tags"
                     :blog-id="props.post?.blog_id ?? form.blog_id ?? 0"
                     :id-prefix="fieldIdPrefix"
