@@ -134,11 +134,21 @@
         "skipLibCheck": true
         /* Skip type checking all .d.ts files. */
     },
+    // Keep IDE path resolution enabled for the affected tests without including the full test suite.
+    "files": [
+        "resources/js/components/blogger/__tests__/BlogListItem.test.ts",
+        "resources/js/pages/app/blogger/__tests__/Blogs.test.ts",
+        "resources/js/pages/app/blogger/__tests__/BlogEditor.test.ts",
+        "resources/js/pages/app/blogger/__tests__/GroupEditor.test.ts"
+    ],
     "include": [
         "resources/js/**/*.ts",
         "resources/js/**/*.d.ts",
         "resources/js/**/*.tsx",
         "resources/js/**/*.vue",
         "vite.config.ts"
+    ],
+    "exclude": [
+        "resources/js/**/__tests__/**"
     ]
 }
