@@ -372,6 +372,9 @@
         "create_section": {
             "title": "Your Blogs",
             "create_button": "Create New Blog",
+            "create_heading": "Create a blog",
+            "edit_heading": "Edit {blog}",
+            "back_to_list": "Back to blogs",
             "close_button": "Close",
             "quota_reached_tooltip": "Maximum number of blogs reached. Please ask an admin to increase your blog quota."
         },

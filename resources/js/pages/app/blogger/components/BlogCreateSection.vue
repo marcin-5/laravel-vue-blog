@@ -1,40 +1,29 @@
 <script lang="ts" setup>
-import BlogForm from '@/components/blogger/BlogForm.vue';
-import CreateEntitySection from '@/components/blogger/CreateEntitySection.vue';
-import { useBlogForm } from '@/composables/useBlogForm';
-import type { Category } from '@/types/blog.types';
-import { computed } from 'vue';
+import CreateSection from '@/components/blogger/CreateSection.vue';
+import { create as createBlogRoute } from '@/routes/blogs';
+import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
     canCreate: boolean;
-    categories: Category[];
-    showCreate: boolean;
-    open: () => void;
-    close: () => void;
 }>();
 const { t } = useI18n();
-const showCreate = computed({
-    get: () => props.showCreate,
-    set: (value: boolean) => (value ? props.open() : props.close()),
-});
-const { createForm, closeCreateForm, submitCreate } = useBlogForm({ showCreate });
+
+function handleCreateStateChange(showCreate: boolean): void {
+    if (showCreate) {
+        router.visit(createBlogRoute.url());
+    }
+}
 </script>
 
 <template>
-    <CreateEntitySection
-        v-model:show-create="showCreate"
-        :can-create="canCreate"
-        :form="createForm"
+    <CreateSection
+        :can-create="props.canCreate"
+        :show-create="false"
         :title="t('blogger.create_section.title')"
         :tooltip-close="t('blogger.create_section.close_button')"
         :tooltip-create="t('blogger.create_section.create_button')"
         :tooltip-limit="t('blogger.create_section.quota_reached_tooltip')"
-        @cancel="closeCreateForm"
-        @submit="submitCreate"
-    >
-        <template #form="{ form, onCancel, onSubmit }">
-            <BlogForm :categories="categories" :form="form" :is-edit="false" id-prefix="new" @cancel="onCancel" @submit="onSubmit" />
-        </template>
-    </CreateEntitySection>
+        @update:show-create="handleCreateStateChange"
+    />
 </template>

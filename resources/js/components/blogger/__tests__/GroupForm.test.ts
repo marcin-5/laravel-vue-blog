@@ -112,6 +112,21 @@ describe('GroupForm.vue', () => {
         expect(wrapper.emitted('submit')![0]).toEqual([]);
     });
 
+    it('emits apply separately from submit', async () => {
+        const wrapper = mount(GroupForm, {
+            props: {
+                ...defaultProps(),
+                isEdit: true,
+            },
+        });
+
+        const submitActions = wrapper.findComponent({ name: 'FormSubmitActions' });
+        await submitActions.vm.$emit('apply');
+
+        expect(wrapper.emitted('apply')).toEqual([[]]);
+        expect(wrapper.emitted('submit')).toBeUndefined();
+    });
+
     it('emits cancel when handleCancel is called', async () => {
         const wrapper = mount(GroupForm, {
             props: defaultProps(),

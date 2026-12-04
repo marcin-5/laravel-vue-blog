@@ -9,8 +9,9 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import type { BlogVerificationRow } from '@/types/admin.types';
 import type { BreadcrumbItem } from '@/types';
 import { dashboard } from '@/routes';
-import { index as blogsIndex } from '@/routes/blogs';
-import type { AdminBlog as Blog, Category } from '@/types/blog.types';
+import { create as createBlogRoute, index as blogsIndex } from '@/routes/blogs';
+import type { AdminBlog as Blog } from '@/types/blog.types';
+import { router } from '@inertiajs/vue3';
 import { ChevronDown } from '@lucide/vue';
 import { shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -18,7 +19,6 @@ import { useI18n } from 'vue-i18n';
 const props = defineProps<{
     blogs: Blog[];
     canCreate: boolean;
-    categories: Category[];
     adminBlogs?: BlogVerificationRow[];
 }>();
 const { t } = useI18n();
@@ -28,6 +28,10 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: t('blogger.breadcrumb.dashboard'), href: dashboard.url() },
     { title: t('blogger.breadcrumb.index'), href: blogsIndex.url() },
 ];
+
+function navigateToCreate(): void {
+    router.visit(createBlogRoute.url());
+}
 </script>
 
 <template>
@@ -55,17 +59,11 @@ const breadcrumbs: BreadcrumbItem[] = [
         <div class="flex h-full flex-1 flex-col gap-6 overflow-x-auto rounded-xl p-4">
             <template v-if="selectedView === 'blogger'">
                 <BloggerManagementPanel :can-create="props.canCreate" :items="props.blogs">
-                    <template #create="{ isOpen, open, close }">
-                        <BlogCreateSection
-                            :can-create="props.canCreate"
-                            :categories="props.categories"
-                            :close="close"
-                            :open="open"
-                            :show-create="isOpen"
-                        />
+                    <template #create>
+                        <BlogCreateSection :can-create="props.canCreate" />
                     </template>
-                    <template #list="{ items, canCreate, requestCreate }">
-                        <BlogList :blogs="items" :can-create="canCreate" :categories="props.categories" @create="requestCreate" />
+                    <template #list="{ items, canCreate }">
+                        <BlogList :blogs="items" :can-create="canCreate" @create="navigateToCreate" />
                     </template>
                 </BloggerManagementPanel>
             </template>

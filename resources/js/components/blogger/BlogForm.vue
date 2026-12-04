@@ -6,8 +6,7 @@ import FormPublishingSettings from '@/components/blogger/FormPublishingSettings.
 import FormSubmitActions from '@/components/blogger/FormSubmitActions.vue';
 import { useBlogFormLogic } from '@/composables/useBlogFormLogic';
 import { useBloggerFormTranslations } from '@/composables/useBloggerFormTranslations';
-import type { AdminBlog as Blog, BlogContentTranslations, BlogFormData, Category } from '@/types/blog.types';
-import { update as updateBlogRoute } from '@/routes/blogs';
+import type { EditableBlog as Blog, BlogContentTranslations, BlogFormData, Category } from '@/types/blog.types';
 import { InertiaForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -25,6 +24,7 @@ interface Props {
 
 interface Emits {
     submit: [form: InertiaForm<BlogFormData>];
+    apply: [form: InertiaForm<BlogFormData>];
     cancel: [];
 }
 
@@ -87,12 +87,9 @@ function handleSubmit() {
     emit('submit', form);
 }
 
-const handleApply = () => {
-    form.patch(updateBlogRoute.patch(props.blog?.id ?? 0).url, {
-        preserveScroll: true,
-        preserveState: true,
-    });
-};
+function handleApply() {
+    emit('apply', form);
+}
 
 function handleCancel() {
     emit('cancel');

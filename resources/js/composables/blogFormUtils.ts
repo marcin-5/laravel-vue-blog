@@ -1,5 +1,5 @@
 import type {
-    AdminBlog as Blog,
+    EditableBlog as Blog,
     BlogFormData,
     AdminGroup as Group,
     GroupFormData,

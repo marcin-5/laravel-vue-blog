@@ -8,6 +8,7 @@ use App\Http\Controllers\AuthenticatedController;
 use App\Http\Requests\StoreBlogRequest;
 use App\Http\Requests\UpdateBlogRequest;
 use App\Models\Blog;
+use App\Models\Category;
 use App\Services\BlogService;
 use App\Services\TranslationService;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
@@ -38,11 +39,8 @@ class BlogsController extends AuthenticatedController
         $user = $request->user();
 
         $blogs = $this->blogService->getUserBlogs($user);
-        $categories = $this->blogService->getCategories();
-
         return Inertia::render('app/blogger/Blogs', [
             'blogs' => $blogs,
-            'categories' => $categories,
             ...($user->can('view_admin_users') ? [
                 'adminBlogs' => Blog::query()
                     ->with('user:id,name')
@@ -102,6 +100,47 @@ class BlogsController extends AuthenticatedController
         ]);
     }
 
+    public function create(): Response
+    {
+        return Inertia::render('app/blogger/BlogEditor', [
+            'blog' => null,
+            'categories' => $this->blogService->getCategories(),
+            'isEdit' => false,
+        ]);
+    }
+
+    public function edit(Blog $blog): Response
+    {
+        $blog->load(['categories:id,name', 'landingPage:blog_id,content']);
+
+        return Inertia::render('app/blogger/BlogEditor', [
+            'blog' => [
+                ...$blog->only([
+                    'id',
+                    'name',
+                    'seo_title',
+                    'seo_description',
+                    'about_seo_description',
+                    'contact_seo_description',
+                    'slug',
+                    'description',
+                    'motto',
+                    'footer',
+                    'about',
+                    'is_published',
+                    'allow_multiple_tag_filtering',
+                    'locale',
+                    'sidebar',
+                    'page_size',
+                ]),
+                'categories' => $blog->categories->map(fn(Category $category): array => $category->only(['id', 'name'])),
+                'landing_page' => $blog->landingPage?->only(['content']),
+            ],
+            'categories' => $this->blogService->getCategories(),
+            'isEdit' => true,
+        ]);
+    }
+
     /**
      * Store a newly created blog in storage.
      */
@@ -111,6 +150,8 @@ class BlogsController extends AuthenticatedController
         $categories = $request->getCategories();
 
         $this->blogService->createBlog($blogData, $categories);
+
+        Inertia::flash('success', __('blogs.messages.blog_created'));
 
         return redirect()->route('blogs.index')->with('success', __('blogs.messages.blog_created'));
     }
@@ -124,6 +165,8 @@ class BlogsController extends AuthenticatedController
         $categories = $request->hasCategories() ? $request->getCategories() : null;
 
         $this->blogService->updateBlog($blog, $blogData, $categories);
+
+        Inertia::flash('success', __('blogs.messages.blog_updated'));
 
         return back()->with('success', __('blogs.messages.blog_updated'));
     }

@@ -1,14 +1,13 @@
 <script lang="ts" setup>
 import BloggerEntityList from '@/components/blogger/BloggerEntityList.vue';
 import BlogListItem from '@/components/blogger/BlogListItem.vue';
-import type { AdminBlog as Blog, Category } from '@/types/blog.types';
+import type { AdminBlog as Blog } from '@/types/blog.types';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
     blogs: Blog[];
     canCreate: boolean;
-    categories: Category[];
 }>();
 
 const emit = defineEmits<{
@@ -31,7 +30,7 @@ function handleCreate(): void {
 <template>
     <BloggerEntityList :can-create="props.canCreate" :empty-state="emptyState" :items="props.blogs" @create="handleCreate">
         <template #default="{ item }">
-            <BlogListItem :categories="props.categories" :item="item" />
+            <BlogListItem :item="item" />
         </template>
     </BloggerEntityList>
 </template>

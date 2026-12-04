@@ -21,7 +21,8 @@ it('saves landing_content when creating a blog', function () {
 
     actingAs($user)
         ->post(route('blogs.store'), $blogData)
-        ->assertRedirect(route('blogs.index'));
+        ->assertRedirect(route('blogs.index'))
+        ->assertInertiaFlash('success', __('blogs.messages.blog_created'));
 
     $blog = Blog::where('name', 'New Blog with Landing Content')->first();
 

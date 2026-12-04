@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import GroupForm from '@/components/blogger/GroupForm.vue';
 import { Button } from '@/components/ui/button';
+import { populateFormFromGroup } from '@/composables/blogFormUtils';
+import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import type { AdminGroup as Group, GroupFormData } from '@/types/blog.types';
@@ -19,6 +21,7 @@ const props = defineProps<{
 }>();
 
 const { t, locale } = useI18n();
+const { toast } = useToast();
 const groupsUrl = index.url();
 const pageTitle = computed(() =>
     props.isEdit ? t('blogger.groups.edit_heading', { group: props.group?.name }) : t('blogger.groups.create_heading'),
@@ -40,13 +43,53 @@ const form = useForm<GroupFormData>({
     page_size: props.group?.page_size ?? 10,
 });
 
+function showSuccessToast(message: unknown): void {
+    if (typeof message === 'string') {
+        toast({ title: message, variant: 'success' });
+    }
+}
+
 function submitForm(): void {
-    if (props.isEdit && props.group) {
-        form.patch(update.url(props.group.id), { preserveScroll: true });
+    if (form.processing) {
         return;
     }
 
-    form.post(store.url(), { preserveScroll: true });
+    if (props.isEdit && props.group) {
+        form.patch(update.url(props.group.id), {
+            preserveScroll: true,
+            onSuccess: (page) => {
+                const message = page.flash.success;
+                router.visit(groupsUrl, {
+                    onSuccess: () => showSuccessToast(message),
+                });
+            },
+        });
+        return;
+    }
+
+    form.post(store.url(), {
+        preserveScroll: true,
+        onSuccess: (page) => showSuccessToast(page.flash.success),
+    });
+}
+
+function applyForm(): void {
+    if (form.processing || !props.isEdit || !props.group) {
+        return;
+    }
+
+    form.patch(update.url(props.group.id), {
+        preserveScroll: true,
+        onSuccess: (page) => {
+            const updatedGroup = page.props.group as Group | undefined;
+
+            if (updatedGroup) {
+                populateFormFromGroup(form, updatedGroup, locale.value);
+            }
+
+            showSuccessToast(page.flash.success);
+        },
+    });
 }
 
 function returnToGroups(): void {
@@ -68,7 +111,14 @@ function returnToGroups(): void {
                 </Button>
             </header>
             <section class="rounded-xl border border-sidebar-border/70 bg-card p-5 shadow-sm">
-                <GroupForm :form="form" :group="props.group ?? undefined" :is-edit="props.isEdit" @cancel="returnToGroups" @submit="submitForm" />
+                <GroupForm
+                    :form="form"
+                    :group="props.group ?? undefined"
+                    :is-edit="props.isEdit"
+                    @apply="applyForm"
+                    @cancel="returnToGroups"
+                    @submit="submitForm"
+                />
             </section>
         </main>
     </AppLayout>

@@ -1,12 +1,12 @@
 <script lang="ts" setup>
-import BlogForm from '@/components/blogger/BlogForm.vue';
 import BloggerListItem from '@/components/blogger/BloggerListItem.vue';
 import ItemActionGroup from '@/components/blogger/ItemActionGroup.vue';
 import PostForm from '@/components/blogger/PostForm.vue';
 import { useBlogItemState } from '@/composables/useBlogItemState';
-import type { AdminBlog as Blog, AdminPostItem as PostItem, BlogFormData, BloggerItemContext, Category } from '@/types/blog.types';
+import type { AdminBlog as Blog, AdminPostItem as PostItem, BlogFormData, BloggerItemContext } from '@/types/blog.types';
 import { index as recommendedLinksIndex } from '@/routes/blogger/recommended-links';
 import { index as tagsIndex } from '@/routes/blogger/tags';
+import { edit as editBlogRoute } from '@/routes/blogs';
 import { localizedName } from '@/utils/localization';
 import { router } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -14,14 +14,12 @@ import { useI18n } from 'vue-i18n';
 
 interface Props {
     item: Blog;
-    categories: Category[];
 }
 
 const props = defineProps<Props>();
 const { t } = useI18n();
 const state = useBlogItemState(() => props.item);
 const {
-    editForm,
     editingPostId,
     isCreatingPost,
     isEditing,
@@ -46,6 +44,12 @@ const {
     togglePosts,
 } = state;
 const postForm = rawPostForm;
+
+function editBlog(): void {
+    edit();
+    router.visit(editBlogRoute.url(props.item.id));
+}
+
 const context = computed<BloggerItemContext<Blog, PostItem, BlogFormData>>(() => ({
     item: props.item,
     sourceContext: 'blog',
@@ -54,10 +58,9 @@ const context = computed<BloggerItemContext<Blog, PostItem, BlogFormData>>(() =>
     isCreatingPost: isCreatingPost.value,
     isPostsExpanded: isPostsExpanded.value,
     editingPostId: editingPostId.value,
-    editForm,
     postEditForm,
     actions: {
-        edit,
+        edit: editBlog,
         createPost,
         togglePosts,
         editPost,
@@ -107,18 +110,6 @@ const context = computed<BloggerItemContext<Blog, PostItem, BlogFormData>>(() =>
                 />
             </template>
 
-            <template #edit-form="{ handleCancelEdit }">
-                <BlogForm
-                    :blog="item"
-                    :categories="categories"
-                    :form="editForm"
-                    :id-prefix="`edit-${item.id}`"
-                    :is-edit="true"
-                    class="mt-4"
-                    @cancel="handleCancelEdit"
-                    @submit="submitEdit"
-                />
-            </template>
 
             <template #create-post-form="">
                 <PostForm

@@ -20,7 +20,8 @@ it('lists only blogs the current user can update for theme management', function
         'name' => 'Other blog',
     ]);
 
-    $this->actingAs($user)
+    $this
+        ->actingAs($user)
         ->get(route('blogger.blogs.theme.index'))
         ->assertSuccessful()
         ->assertInertia(fn(Assert $page) => $page
@@ -52,7 +53,8 @@ it('lists only owned or maintainable groups for theme management', function () {
     $maintainableGroup->members()->attach($user->id, ['role' => GroupMember::ROLE_MAINTAINER]);
     $memberOnlyGroup->members()->attach($user->id, ['role' => GroupMember::ROLE_MEMBER]);
 
-    $this->actingAs($user)
+    $this
+        ->actingAs($user)
         ->get(route('blogger.groups.theme.index'))
         ->assertSuccessful()
         ->assertInertia(fn(Assert $page) => $page
@@ -75,7 +77,7 @@ it('checks maintainer access to multiple group themes with a fixed number of mem
     foreach (range(1, 4) as $index) {
         $group = Group::factory()->create([
             'user_id' => User::factory()->create()->id,
-            'name' => "Maintained group {$index}",
+            'name' => "Maintained group $index",
         ]);
         $group->members()->attach($maintainer->id, ['role' => GroupMember::ROLE_MAINTAINER]);
     }
@@ -87,7 +89,8 @@ it('checks maintainer access to multiple group themes with a fixed number of mem
         }
     });
 
-    $this->actingAs($maintainer)
+    $this
+        ->actingAs($maintainer)
         ->get(route('blogger.groups.theme.index'))
         ->assertSuccessful()
         ->assertInertia(fn(Assert $page) => $page
@@ -108,13 +111,16 @@ it('updates only the selected blog theme', function () {
     ]);
     $theme = ['light' => ['--background' => '#eeeeee'], 'dark' => ['--background' => '#111111']];
 
-    $this->actingAs($user)
+    $this
+        ->actingAs($user)
         ->from(route('blogger.blogs.theme.index', ['entity_id' => $blog->id]))
         ->patch(route('blogs.update', $blog), ['theme' => $theme])
         ->assertRedirect(route('blogger.blogs.theme.index', ['entity_id' => $blog->id]))
-        ->assertSessionHas('success', __('blogs.messages.blog_updated'));
+        ->assertSessionHas('success', __('blogs.messages.blog_updated'))
+        ->assertInertiaFlash('success', __('blogs.messages.blog_updated'));
 
-    expect($blog->refresh()->theme)->toBe($theme)
+    expect($blog->refresh()->theme)
+        ->toBe($theme)
         ->and($blog->name)->toBe('Unchanged blog name');
 });
 
@@ -127,13 +133,16 @@ it('updates only the selected group theme', function () {
     ]);
     $theme = ['light' => ['--background' => '#eeeeee'], 'dark' => ['--background' => '#111111']];
 
-    $this->actingAs($user)
+    $this
+        ->actingAs($user)
         ->from(route('blogger.groups.theme.index', ['entity_id' => $group->id]))
         ->patch(route('blogger.groups.content.update', $group), ['theme' => $theme])
         ->assertRedirect(route('blogger.groups.theme.index', ['entity_id' => $group->id]))
-        ->assertSessionHas('success', __('groups.messages.group_updated'));
+        ->assertSessionHas('success', __('groups.messages.group_updated'))
+        ->assertInertiaFlash('success', __('groups.messages.group_updated'));
 
-    expect($group->refresh()->theme)->toBe($theme)
+    expect($group->refresh()->theme)
+        ->toBe($theme)
         ->and($group->name)->toBe('Unchanged group name');
 });
 
@@ -146,7 +155,8 @@ it('provides the requested blog and its theme in the initial page props', functi
         'theme' => ['light' => ['--custom-color' => 'color-mix(in srgb, red, blue)']],
     ]);
 
-    $this->actingAs($user)
+    $this
+        ->actingAs($user)
         ->get(route('blogger.blogs.theme.index', ['entity_id' => $selectedBlog->id]))
         ->assertSuccessful()
         ->assertInertia(fn(Assert $page) => $page
@@ -161,7 +171,8 @@ it('falls back to the first manageable blog for an unknown requested id', functi
     $firstBlog = Blog::factory()->create(['user_id' => $user->id, 'name' => 'A Blog']);
     Blog::factory()->create(['user_id' => $user->id, 'name' => 'B Blog']);
 
-    $this->actingAs($user)
+    $this
+        ->actingAs($user)
         ->get(route('blogger.blogs.theme.index', ['entity_id' => 999999]))
         ->assertSuccessful()
         ->assertInertia(fn(Assert $page) => $page
@@ -177,7 +188,8 @@ it('falls back to the first manageable group when the requested group is unautho
     $unauthorizedGroup = Group::factory()->create(['user_id' => $otherOwner->id, 'name' => 'B Group']);
     $unauthorizedGroup->members()->attach($user->id, ['role' => GroupMember::ROLE_MEMBER]);
 
-    $this->actingAs($user)
+    $this
+        ->actingAs($user)
         ->get(route('blogger.groups.theme.index', ['entity_id' => $unauthorizedGroup->id]))
         ->assertSuccessful()
         ->assertInertia(fn(Assert $page) => $page
@@ -196,7 +208,8 @@ it('provides the requested group and its theme in the initial page props', funct
         'theme' => ['dark' => ['--custom-color' => 'color-mix(in srgb, black, white)']],
     ]);
 
-    $this->actingAs($user)
+    $this
+        ->actingAs($user)
         ->get(route('blogger.groups.theme.index', ['entity_id' => $selectedGroup->id]))
         ->assertSuccessful()
         ->assertInertia(fn(Assert $page) => $page
@@ -206,34 +219,46 @@ it('provides the requested group and its theme in the initial page props', funct
         );
 });
 
-it('rejects invalid theme payloads for blogs and groups without changing the saved theme', function (string $entityType, array $theme, string $errorKey) {
-    $user = User::factory()->create(['role' => 'blogger']);
-    $originalTheme = ['light' => ['--background' => '#ffffff']];
+it(
+    'rejects invalid theme payloads for blogs and groups without changing the saved theme',
+    function (string $entityType, array $theme, string $errorKey) {
+        $user = User::factory()->create(['role' => 'blogger']);
+        $originalTheme = ['light' => ['--background' => '#ffffff']];
 
-    if ($entityType === 'blog') {
-        $entity = Blog::factory()->create(['user_id' => $user->id, 'theme' => $originalTheme]);
-        $updateRoute = 'blogs.update';
-        $themeManagementRoute = 'blogger.blogs.theme.index';
-    } else {
-        $entity = Group::factory()->create(['user_id' => $user->id, 'theme' => $originalTheme]);
-        $updateRoute = 'blogger.groups.content.update';
-        $themeManagementRoute = 'blogger.groups.theme.index';
-    }
+        if ($entityType === 'blog') {
+            $entity = Blog::factory()->create(['user_id' => $user->id, 'theme' => $originalTheme]);
+            $updateRoute = 'blogs.update';
+            $themeManagementRoute = 'blogger.blogs.theme.index';
+        } else {
+            $entity = Group::factory()->create(['user_id' => $user->id, 'theme' => $originalTheme]);
+            $updateRoute = 'blogger.groups.content.update';
+            $themeManagementRoute = 'blogger.groups.theme.index';
+        }
 
-    $this->actingAs($user)
-        ->from(route($themeManagementRoute, ['entity_id' => $entity->id]))
-        ->patch(route($updateRoute, $entity), ['theme' => $theme])
-        ->assertRedirect(route($themeManagementRoute, ['entity_id' => $entity->id]))
-        ->assertSessionHasErrors($errorKey);
+        $this
+            ->actingAs($user)
+            ->from(route($themeManagementRoute, ['entity_id' => $entity->id]))
+            ->patch(route($updateRoute, $entity), ['theme' => $theme])
+            ->assertRedirect(route($themeManagementRoute, ['entity_id' => $entity->id]))
+            ->assertSessionHasErrors($errorKey);
 
-    expect($entity->refresh()->theme)->toBe($originalTheme);
-})->with([
+        expect($entity->refresh()->theme)->toBe($originalTheme);
+    },
+)->with([
     'blog rejects unknown variants' => ['blog', ['custom' => ['--background' => '#ffffff']], 'theme'],
     'group rejects unknown variants' => ['group', ['custom' => ['--background' => '#ffffff']], 'theme'],
     'blog rejects non-array variants' => ['blog', ['light' => '#ffffff'], 'theme.light'],
     'group rejects non-array variants' => ['group', ['light' => '#ffffff'], 'theme.light'],
-    'blog rejects non-string css values' => ['blog', ['light' => ['--background' => ['#ffffff']]], 'theme.light.--background'],
-    'group rejects non-string css values' => ['group', ['light' => ['--background' => ['#ffffff']]], 'theme.light.--background'],
+    'blog rejects non-string css values' => [
+        'blog',
+        ['light' => ['--background' => ['#ffffff']]],
+        'theme.light.--background',
+    ],
+    'group rejects non-string css values' => [
+        'group',
+        ['light' => ['--background' => ['#ffffff']]],
+        'theme.light.--background',
+    ],
 ]);
 
 it('does not allow users to update themes they cannot manage', function () {
@@ -244,14 +269,17 @@ it('does not allow users to update themes they cannot manage', function () {
     $group = Group::factory()->create(['user_id' => $owner->id, 'theme' => $originalTheme]);
     $group->members()->attach($user->id, ['role' => GroupMember::ROLE_MEMBER]);
 
-    $this->actingAs($user)
+    $this
+        ->actingAs($user)
         ->patch(route('blogs.update', $blog), ['theme' => ['light' => ['--background' => '#000000']]])
         ->assertForbidden();
 
-    $this->actingAs($user)
+    $this
+        ->actingAs($user)
         ->patch(route('blogger.groups.content.update', $group), ['theme' => ['light' => ['--background' => '#000000']]])
         ->assertForbidden();
 
-    expect($blog->refresh()->theme)->toBe($originalTheme)
+    expect($blog->refresh()->theme)
+        ->toBe($originalTheme)
         ->and($group->refresh()->theme)->toBe($originalTheme);
 });

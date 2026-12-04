@@ -121,6 +121,28 @@ export type AdminPostItem = App.DataTransferObjects.Blogger.ManagedPostData;
 
 export type AdminBlog = App.DataTransferObjects.Blogger.ManagedBlogData;
 
+export type EditableBlog = Pick<
+    AdminBlog,
+    | 'id'
+    | 'name'
+    | 'seo_title'
+    | 'seo_description'
+    | 'about_seo_description'
+    | 'contact_seo_description'
+    | 'slug'
+    | 'description'
+    | 'motto'
+    | 'footer'
+    | 'about'
+    | 'is_published'
+    | 'allow_multiple_tag_filtering'
+    | 'locale'
+    | 'sidebar'
+    | 'page_size'
+    | 'categories'
+    | 'landing_page'
+>;
+
 export type AdminGroup = App.DataTransferObjects.Blogger.ManagedGroupData;
 
 export type ViewStats = App.DataTransferObjects.ViewStatsData;
@@ -323,8 +345,9 @@ export interface GroupFormData {
 }
 
 export interface UseBlogFormLogicOptions {
-    blog?: AdminBlog;
+    blog?: EditableBlog;
     isEdit?: boolean;
+    defaultLocale?: string;
     externalForm?: InertiaForm<BlogFormData>;
 }
 

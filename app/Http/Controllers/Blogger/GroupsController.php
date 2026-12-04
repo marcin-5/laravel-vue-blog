@@ -139,6 +139,8 @@ class GroupsController extends AuthenticatedController
         $groupData = $request->getGroupData();
         $this->groupService->createGroup($groupData);
 
+        Inertia::flash('success', __('groups.messages.group_created'));
+
         return redirect()->route('blogger.groups.content.index')->with('success', __('groups.messages.group_created'));
     }
 
@@ -149,6 +151,8 @@ class GroupsController extends AuthenticatedController
     {
         $groupData = $request->getGroupData();
         $this->groupService->updateGroup($group, $groupData);
+
+        Inertia::flash('success', __('groups.messages.group_updated'));
 
         return back()->with('success', __('groups.messages.group_updated'));
     }

@@ -1,11 +1,10 @@
 import type { AdminBlog } from '@/types/blog.types';
 import { router } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import BlogListItem from '../BlogListItem.vue';
 
 const mocks = vi.hoisted(() => ({
-    entityStates: [] as any[],
     postStates: [] as any[],
     uiStates: [] as any[],
 }));
@@ -18,10 +17,6 @@ vi.mock('vue-i18n', () => ({
 vi.mock('@inertiajs/vue3', () => ({
     useForm: vi.fn(),
     router: { reload: vi.fn(), visit: vi.fn() },
-}));
-
-vi.mock('@/composables/useBlogForm', () => ({
-    useBlogForm: () => mocks.entityStates.shift(),
 }));
 
 vi.mock('@/composables/usePostForm', () => ({
@@ -60,30 +55,14 @@ vi.mock('@/components/blogger/BloggerListItem.vue', () => ({
         </div>`,
     },
 }));
-vi.mock('@/components/blogger/BlogForm.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('@/components/blogger/ItemActionGroup.vue', () => ({
     default: {
         name: 'ItemActionGroup',
-        emits: ['manage-tags'],
-        template: '<button data-testid="manage-tags" type="button" @click="$emit(\'manage-tags\')">Manage tags</button>',
+        emits: ['manage-tags', 'manage-recommended-links'],
+        template: '<div><button data-testid="manage-tags" type="button" @click="$emit(\'manage-tags\')">Manage tags</button><button data-testid="recommended-links" type="button" @click="$emit(\'manage-recommended-links\')">Recommended links</button></div>',
     },
 }));
 vi.mock('@/components/blogger/PostForm.vue', () => ({ default: { template: '<div />' } }));
-
-function createEntityState() {
-    return {
-        showCreate: { value: false },
-        editingId: { value: null },
-        createForm: {},
-        editForm: { reset: vi.fn() },
-        openCreateForm: vi.fn(),
-        closeCreateForm: vi.fn(),
-        submitCreate: vi.fn(),
-        startEdit: vi.fn(),
-        cancelEdit: vi.fn(),
-        submitEdit: vi.fn(),
-    };
-}
 
 function createPostState() {
     return {
@@ -126,21 +105,40 @@ function createBlog(id: number): AdminBlog {
         slug: `blog-${id}`,
         seo_title: null,
         seo_description: null,
+        about_seo_description: null,
+        contact_seo_description: null,
         description: null,
+        motto: null,
+        footer: null,
+        about: null,
         is_published: true,
         allow_multiple_tag_filtering: false,
         locale: 'en',
+        sidebar: null,
+        page_size: null,
+        creation_date: null,
+        main_domain: null,
+        created_at: null,
+        categories: [],
+        posts: [],
+        theme: null,
+        landing_page: null,
     };
 }
 
 describe('BlogListItem.vue', () => {
+    beforeEach(() => {
+        mocks.postStates.length = 0;
+        mocks.uiStates.length = 0;
+        vi.mocked(router.visit).mockReset();
+    });
+
     it('navigates to the blog tag management page', async () => {
-        mocks.entityStates.push(createEntityState());
         mocks.postStates.push(createPostState());
         mocks.uiStates.push(createUIState());
 
         const wrapper = mount(BlogListItem, {
-            props: { item: createBlog(1), categories: [] },
+            props: { item: createBlog(1) },
         });
 
         await wrapper.get('[data-testid="manage-tags"]').trigger('click');
@@ -148,18 +146,45 @@ describe('BlogListItem.vue', () => {
         expect(router.visit).toHaveBeenCalledWith('/blogs/1/tags');
     });
 
+    it('navigates to the dedicated blog editor instead of rendering inline edit', () => {
+        mocks.postStates.push(createPostState());
+        mocks.uiStates.push(createUIState());
+
+        const wrapper = mount(BlogListItem, {
+            props: { item: createBlog(3) },
+        });
+        const listItem = wrapper.findComponent({ name: 'BloggerListItem' });
+
+        listItem.props('context').actions.edit();
+
+        expect(router.visit).toHaveBeenCalledWith('/blogs/3/edit');
+        expect(wrapper.findComponent({ name: 'BlogForm' }).exists()).toBe(false);
+    });
+
+    it('keeps recommended links available from the blog list', async () => {
+        mocks.postStates.push(createPostState());
+        mocks.uiStates.push(createUIState());
+
+        const wrapper = mount(BlogListItem, {
+            props: { item: createBlog(5) },
+        });
+
+        await wrapper.get('[data-testid="recommended-links"]').trigger('click');
+
+        expect(router.visit).toHaveBeenCalledWith('/blogs/5/recommended-links');
+    });
+
     it('keeps create-post actions isolated between mounted items', async () => {
         const firstPostState = createPostState();
         const secondPostState = createPostState();
 
-        mocks.entityStates.push(createEntityState(), createEntityState());
         mocks.postStates.push(firstPostState, secondPostState);
         mocks.uiStates.push(createUIState(), createUIState());
 
         const wrapper = mount(
             {
                 components: { BlogListItem },
-                template: '<div><BlogListItem v-for="blog in blogs" :key="blog.id" :categories="[]" :item="blog" /></div>',
+                template: '<div><BlogListItem v-for="blog in blogs" :key="blog.id" :item="blog" /></div>',
                 data: () => ({ blogs: [createBlog(1), createBlog(2)] }),
             },
         );

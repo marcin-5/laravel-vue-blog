@@ -22,6 +22,7 @@ interface Props {
 
 interface Emits {
     submit: [];
+    apply: [];
     cancel: [];
 }
 
@@ -50,6 +51,10 @@ const footerTranslations = createMarkdownTranslations();
 
 function handleSubmit() {
     emit('submit');
+}
+
+function handleApply() {
+    emit('apply');
 }
 
 function handleCancel() {
@@ -116,7 +121,7 @@ function handleCancel() {
                     creating: actionTranslations.creating,
                     saving: actionTranslations.saving,
                 }"
-                @apply="handleSubmit"
+                @apply="handleApply"
                 @cancel="handleCancel"
                 @submit="handleSubmit"
             />

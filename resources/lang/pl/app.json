@@ -371,6 +371,9 @@
         "create_section": {
             "title": "Twoje Blogi",
             "create_button": "Utwórz Nowy Blog",
+            "create_heading": "Utwórz blog",
+            "edit_heading": "Edytuj: {blog}",
+            "back_to_list": "Powrót do listy blogów",
             "close_button": "Zamknij",
             "quota_reached_tooltip": "Osiągnięto maksymalną liczbę blogów. Skontaktuj się z administratorem, aby zwiększyć limit."
         },

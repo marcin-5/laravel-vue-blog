@@ -19,10 +19,12 @@ class GroupsTest extends TestCase
         $owner = User::factory()->create(['role' => 'blogger']);
         $group = Group::factory()->create(['user_id' => $owner->id]);
 
-        $this->get(route('blogger.groups.content.create'))
+        $this
+            ->get(route('blogger.groups.content.create'))
             ->assertRedirect(route('login'));
 
-        $this->get(route('blogger.groups.content.edit', $group))
+        $this
+            ->get(route('blogger.groups.content.edit', $group))
             ->assertRedirect(route('login'));
     }
 
@@ -30,7 +32,8 @@ class GroupsTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'blogger']);
 
-        $this->actingAs($user)
+        $this
+            ->actingAs($user)
             ->get(route('blogger.groups.content.create'))
             ->assertSuccessful()
             ->assertInertia(fn(Assert $page) => $page
@@ -49,7 +52,8 @@ class GroupsTest extends TestCase
             'allow_registration' => true,
         ]);
 
-        $this->actingAs($owner)
+        $this
+            ->actingAs($owner)
             ->get(route('blogger.groups.content.edit', $group))
             ->assertSuccessful()
             ->assertInertia(fn(Assert $page) => $page
@@ -66,7 +70,8 @@ class GroupsTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)
+        $this
+            ->actingAs($user)
             ->get(route('blogger.groups.content.create'))
             ->assertForbidden();
     }
@@ -77,7 +82,8 @@ class GroupsTest extends TestCase
         $otherUser = User::factory()->create(['role' => 'blogger']);
         $group = Group::factory()->create(['user_id' => $owner->id]);
 
-        $this->actingAs($otherUser)
+        $this
+            ->actingAs($otherUser)
             ->get(route('blogger.groups.content.edit', $group))
             ->assertForbidden();
     }
@@ -89,7 +95,8 @@ class GroupsTest extends TestCase
         $group = Group::factory()->create(['user_id' => $owner->id]);
         $group->members()->attach($member->id, ['role' => 'member']);
 
-        $this->actingAs($member)
+        $this
+            ->actingAs($member)
             ->get(route('blogger.groups.content.edit', $group))
             ->assertForbidden();
     }
@@ -101,13 +108,15 @@ class GroupsTest extends TestCase
         $group = Group::factory()->create(['user_id' => $owner->id]);
         $group->members()->attach($contributor->id, ['role' => 'contributor']);
 
-        $this->actingAs($owner)
+        $this
+            ->actingAs($owner)
             ->get(route('blogger.groups.content.index'))
             ->assertInertia(fn(Assert $page) => $page
                 ->where('groups.0.can_edit', true),
             );
 
-        $this->actingAs($contributor)
+        $this
+            ->actingAs($contributor)
             ->get(route('blogger.groups.content.index'))
             ->assertInertia(fn(Assert $page) => $page
                 ->where('groups.0.can_edit', false),
@@ -122,7 +131,7 @@ class GroupsTest extends TestCase
         foreach (range(1, 4) as $index) {
             $group = Group::factory()->create([
                 'user_id' => User::factory()->create()->id,
-                'name' => "Maintained group {$index}",
+                'name' => "Maintained group $index",
             ]);
             $group->members()->attach($maintainer->id, ['role' => 'maintainer']);
         }
@@ -136,7 +145,8 @@ class GroupsTest extends TestCase
             }
         });
 
-        $this->actingAs($maintainer)
+        $this
+            ->actingAs($maintainer)
             ->get(route('blogger.groups.content.index'))
             ->assertSuccessful()
             ->assertInertia(fn(Assert $page) => $page
@@ -162,7 +172,9 @@ class GroupsTest extends TestCase
             'theme' => ['light' => [], 'dark' => []],
         ]);
 
-        $response->assertRedirect(route('blogger.groups.content.index'));
+        $response
+            ->assertRedirect(route('blogger.groups.content.index'))
+            ->assertInertiaFlash('success', __('groups.messages.group_created'));
         $this->assertDatabaseHas('groups', [
             'name' => 'A-Team',
             'slug' => 'a-team',
@@ -174,7 +186,8 @@ class GroupsTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'blogger']);
 
-        $this->actingAs($user)
+        $this
+            ->actingAs($user)
             ->from(route('blogger.groups.content.create'))
             ->post(route('blogger.groups.content.store'), [
                 'name' => '',
@@ -189,7 +202,7 @@ class GroupsTest extends TestCase
         $group = Group::factory()->create([
             'user_id' => $user->id,
             'name' => 'Old Name',
-            'slug' => 'old-name'
+            'slug' => 'old-name',
         ]);
 
         $response = $this->actingAs($user)->put(route('blogger.groups.content.update', $group), [
@@ -204,7 +217,9 @@ class GroupsTest extends TestCase
             'theme' => ['light' => [], 'dark' => []],
         ]);
 
-        $response->assertRedirect();
+        $response
+            ->assertRedirect()
+            ->assertInertiaFlash('success', __('groups.messages.group_updated'));
         $this->assertDatabaseHas('groups', [
             'id' => $group->id,
             'name' => 'New Name',

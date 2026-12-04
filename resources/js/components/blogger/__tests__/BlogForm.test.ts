@@ -113,7 +113,7 @@ describe('BlogForm.vue', () => {
         expect(wrapper.emitted('cancel')).toBeTruthy();
     });
 
-    it('calls form.patch when handleApply is called in edit mode', async () => {
+    it('emits apply with the form when handleApply is called in edit mode', async () => {
         const blog = { id: 1, name: 'Test Blog', slug: 'test-blog' };
         const wrapper = mount(BlogForm, {
             props: {
@@ -126,9 +126,7 @@ describe('BlogForm.vue', () => {
         const submitActions = wrapper.findComponent({ name: 'FormSubmitActions' });
         await submitActions.vm.$emit('apply');
 
-        expect(vi.mocked(useForm).mock.results[0].value.patch).toHaveBeenCalledWith('/blogs/1', {
-            preserveScroll: true,
-            preserveState: true,
-        });
+        expect(wrapper.emitted('apply')).toEqual([[vi.mocked(useForm).mock.results[0].value]]);
+        expect(vi.mocked(useForm).mock.results[0].value.patch).not.toHaveBeenCalled();
     });
 });

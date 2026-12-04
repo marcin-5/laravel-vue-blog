@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'verified', 'noindex'])->group(function () {
     Route::get('blogs/theme', [BlogsController::class, 'theme'])->name('blogger.blogs.theme.index');
     Route::resource('blogs', BlogsController::class)
-        ->only(['index', 'store', 'update']);
+        ->only(['index', 'create', 'store', 'edit', 'update']);
 
     Route::prefix('blogs/{blog}/recommended-links')->name('blogger.recommended-links.')->scopeBindings()->group(function () {
         Route::get('/', [RecommendedLinksController::class, 'index'])->name('index');
