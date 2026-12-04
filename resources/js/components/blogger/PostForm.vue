@@ -338,7 +338,7 @@ const { getRangeClass, getThresholdClass } = useSeoLengthClasses();
                 />
 
                 <PostTagsSelector
-                    v-if="form.tags.length > 0 && !props.groupId && !form.group_id && (props.post?.blog_id || form.blog_id)"
+                    v-if="form.tags?.length > 0 && !props.groupId && !form.group_id && (props.post?.blog_id || form.blog_id)"
                     v-model="form.tags"
                     :blog-id="props.post?.blog_id ?? form.blog_id ?? 0"
                     :id-prefix="fieldIdPrefix"

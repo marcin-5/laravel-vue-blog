@@ -253,6 +253,14 @@ describe('PostForm.vue', () => {
         expect(wrapper.find('form').exists()).toBe(true);
     });
 
+    it('does not render the tags selector when the form has no tags', () => {
+        const wrapper = mount(PostForm, {
+            props: { form: mockForm as any },
+        });
+
+        expect(wrapper.findComponent({ name: 'PostTagsSelector' }).exists()).toBe(false);
+    });
+
     it('emits apply with the form in edit mode instead of submitting directly', async () => {
         const patchMock = vi.fn();
         const form = { ...mockForm, patch: patchMock };
