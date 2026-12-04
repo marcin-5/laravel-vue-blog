@@ -1,5 +1,5 @@
 import BlogListItem from '@/components/blogger/BlogListItem.vue';
-import BlogCreateSection from '@/pages/app/blogger/components/BlogCreateSection.vue';
+import CreateSection from '@/components/blogger/CreateSection.vue';
 import BlogList from '@/pages/app/blogger/components/BlogList.vue';
 import type { AdminBlog } from '@/types/blog.types';
 import { create as createBlogRoute } from '@/routes/blogs';
@@ -108,7 +108,7 @@ describe('Blogs.vue', () => {
 
         expect(panel.exists()).toBe(true);
         expect(panel.props()).toMatchObject({ items: mockBlogs, canCreate: true });
-        expect(wrapper.findComponent(BlogCreateSection).props()).toMatchObject({ canCreate: true });
+        expect(wrapper.findComponent(CreateSection).props()).toMatchObject({ canCreate: true, showCreate: false });
         expect(wrapper.findComponent(BlogList).props()).toMatchObject({ blogs: mockBlogs, canCreate: true });
         expect(wrapper.findAllComponents(BlogListItem)).toHaveLength(mockBlogs.length);
     });

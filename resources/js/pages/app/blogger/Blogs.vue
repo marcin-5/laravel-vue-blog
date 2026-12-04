@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import BloggerManagementPanel from '@/components/blogger/BloggerManagementPanel.vue';
+import CreateSection from '@/components/blogger/CreateSection.vue';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import BlogCreateSection from '@/pages/app/blogger/components/BlogCreateSection.vue';
 import BlogList from '@/pages/app/blogger/components/BlogList.vue';
 import BlogVerificationList from '@/components/admin/BlogVerificationList.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -32,6 +32,12 @@ const breadcrumbs: BreadcrumbItem[] = [
 function navigateToCreate(): void {
     router.visit(createBlogRoute.url());
 }
+
+function handleCreateStateChange(showCreate: boolean): void {
+    if (showCreate) {
+        navigateToCreate();
+    }
+}
 </script>
 
 <template>
@@ -60,7 +66,15 @@ function navigateToCreate(): void {
             <template v-if="selectedView === 'blogger'">
                 <BloggerManagementPanel :can-create="props.canCreate" :items="props.blogs">
                     <template #create>
-                        <BlogCreateSection :can-create="props.canCreate" />
+                        <CreateSection
+                            :can-create="props.canCreate"
+                            :show-create="false"
+                            :title="t('blogger.create_section.title')"
+                            :tooltip-close="t('blogger.create_section.close_button')"
+                            :tooltip-create="t('blogger.create_section.create_button')"
+                            :tooltip-limit="t('blogger.create_section.quota_reached_tooltip')"
+                            @update:show-create="handleCreateStateChange"
+                        />
                     </template>
                     <template #list="{ items, canCreate }">
                         <BlogList :blogs="items" :can-create="canCreate" @create="navigateToCreate" />
