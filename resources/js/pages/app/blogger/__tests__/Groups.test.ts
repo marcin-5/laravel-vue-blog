@@ -45,16 +45,16 @@ vi.mock('@/components/ui/button', () => ({
 
 vi.mock('@/composables/usePostForm', () => ({
     usePostForm: () => ({
-        creatingPostForId: { value: null },
-        editingPostId: { value: null },
-        postForm: { reset: vi.fn() },
-        postEditForm: { reset: vi.fn() },
-        startCreatePostInGroup: vi.fn(),
-        cancelCreatePost: vi.fn(),
-        submitCreatePost: vi.fn(),
-        startEditPost: vi.fn(),
-        cancelEditPost: vi.fn(),
-        submitEditPost: vi.fn(),
+        creatingExtensionForId: { value: null },
+        editingExtensionId: { value: null },
+        extensionForm: { reset: vi.fn() },
+        extensionEditForm: { reset: vi.fn() },
+        startCreateExtension: vi.fn(),
+        cancelCreateExtension: vi.fn(),
+        submitCreateExtension: vi.fn(),
+        startEditExtension: vi.fn(),
+        cancelEditExtension: vi.fn(),
+        submitEditExtension: vi.fn(),
     }),
 }));
 

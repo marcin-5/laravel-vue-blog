@@ -1,4 +1,3 @@
-import type { AdminPostItem as PostItem } from '@/types/blog.types';
 import { describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 import { useBloggerItemState } from '../useBloggerItemState';
@@ -18,21 +17,10 @@ vi.mock('../useUIState', () => ({
 
 function createPostState() {
     return {
-        creatingPostForId: ref<number | null>(null),
-        editingPostId: ref<number | null>(null),
         creatingExtensionForId: ref<number | null>(null),
         editingExtensionId: ref<number | null>(null),
-        postForm: { reset: vi.fn() },
-        postEditForm: { reset: vi.fn() },
         extensionForm: { reset: vi.fn() },
         extensionEditForm: { reset: vi.fn() },
-        startCreatePost: vi.fn(),
-        startCreatePostInGroup: vi.fn(),
-        cancelCreatePost: vi.fn(),
-        submitCreatePost: vi.fn(),
-        startEditPost: vi.fn(),
-        cancelEditPost: vi.fn(),
-        submitEditPost: vi.fn(),
         startCreateExtension: vi.fn(),
         cancelCreateExtension: vi.fn(),
         submitCreateExtension: vi.fn(),
@@ -76,7 +64,6 @@ describe('useBloggerItemState', () => {
         const state = useBloggerItemState({
             item: () => item.value,
             entityState,
-            startCreatePost: vi.fn(),
         });
         const updatedItem = { ...createItem(1), name: 'Updated item' };
 
@@ -88,58 +75,28 @@ describe('useBloggerItemState', () => {
         expect(entityState.submitEdit).toHaveBeenCalledWith(updatedItem);
     });
 
-    it('keeps state independent for two list items', () => {
+    it('keeps expanded-post state independent for two list items', () => {
         const firstPostState = createPostState();
         const secondPostState = createPostState();
         const firstUIState = createUIState();
         const secondUIState = createUIState();
-        const firstEntityState = createEntityState();
-        const secondEntityState = createEntityState();
 
         mocks.postStates.push(firstPostState, secondPostState);
         mocks.uiStates.push(firstUIState, secondUIState);
 
-        const first = useBloggerItemState({
-            item: createItem(1),
-            entityState: firstEntityState,
-            startCreatePost: (postState) => postState.startCreatePost(createItem(1) as any),
-        });
-        const second = useBloggerItemState({
-            item: createItem(2),
-            entityState: secondEntityState,
-            startCreatePost: (postState) => postState.startCreatePost(createItem(2) as any),
-        });
+        const first = useBloggerItemState({ item: createItem(1) });
+        useBloggerItemState({ item: createItem(2) });
 
-        first.createPost();
         first.togglePosts();
 
-        expect(firstPostState.startCreatePost).toHaveBeenCalledOnce();
         expect(firstUIState.togglePosts).toHaveBeenCalledOnce();
-        expect(secondPostState.startCreatePost).not.toHaveBeenCalled();
         expect(secondUIState.togglePosts).not.toHaveBeenCalled();
-        expect(first.isCreatingPost.value).toBe(false);
-        expect(second.isCreatingPost.value).toBe(false);
     });
 
-    it('resets extension content forms before editing a post', () => {
+    it('resets extension controls before opening an entity editor', () => {
         const postState = createPostState();
         const uiState = createUIState();
         const entityState = createEntityState();
-        const post: PostItem = {
-            id: 4,
-            blog_id: 1,
-            group_id: null,
-            title: 'Post',
-            slug: 'post',
-            seo_title: null,
-            excerpt: null,
-            summary: null,
-            content: null,
-            is_published: true,
-            visibility: 'public',
-            related_posts: [],
-            external_links: [],
-        };
 
         mocks.postStates.push(postState);
         mocks.uiStates.push(uiState);
@@ -150,15 +107,13 @@ describe('useBloggerItemState', () => {
         const state = useBloggerItemState({
             item: createItem(1),
             entityState,
-            startCreatePost: vi.fn(),
         });
 
-        state.editPost(post);
+        state.edit();
 
-        expect(postState.startEditPost).toHaveBeenCalledWith(post);
+        expect(entityState.startEdit).toHaveBeenCalledWith(createItem(1));
         expect(postState.creatingExtensionForId.value).toBeNull();
         expect(postState.editingExtensionId.value).toBeNull();
-        expect(postState.postForm.reset).toHaveBeenCalled();
     });
 
     it('does not expose inline extension list state', () => {
@@ -172,7 +127,6 @@ describe('useBloggerItemState', () => {
         const state = useBloggerItemState({
             item: createItem(1),
             entityState,
-            startCreatePost: vi.fn(),
         });
 
         expect(state).not.toHaveProperty('toggleExtensions');

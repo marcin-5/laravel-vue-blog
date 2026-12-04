@@ -9,8 +9,7 @@ vi.mock('vue-i18n', () => ({
 }));
 
 describe('BloggerListItem.vue', () => {
-    it('passes the post edit form to each post item', () => {
-        const postEditForm = { title: 'Post edit form' };
+    it('passes each post and its source context to the list item', () => {
         const post = {
             id: 7,
             blog_id: 0,
@@ -29,22 +28,13 @@ describe('BloggerListItem.vue', () => {
             },
             sourceContext: 'group' as const,
             isEditing: false,
-            isCreatingPost: false,
             isPostsExpanded: true,
-            editingPostId: post.id,
-            editForm: { name: 'Group edit form' },
-            postEditForm,
             actions: {
                 edit: vi.fn(),
                 createPost: vi.fn(),
                 togglePosts: vi.fn(),
-                editPost: vi.fn(),
                 cancelEdit: vi.fn(),
-                cancelCreatePost: vi.fn(),
                 submitEdit: vi.fn(),
-                submitCreatePost: vi.fn(),
-                cancelEditPost: vi.fn(),
-                submitEditPost: vi.fn(),
                 createExtension: vi.fn(),
                 submitCreateExtension: vi.fn(),
                 cancelCreateExtension: vi.fn(),
@@ -56,7 +46,7 @@ describe('BloggerListItem.vue', () => {
 
         const postListItemStub = {
             name: 'PostListItem',
-            props: ['editForm', 'isEditing', 'post', 'sourceContext'],
+            props: ['post', 'sourceContext'],
             template: '<div />',
         };
 
@@ -72,7 +62,7 @@ describe('BloggerListItem.vue', () => {
             },
         });
 
-        expect(wrapper.findComponent(postListItemStub).props('editForm')).toEqual(postEditForm);
+        expect(wrapper.findComponent(postListItemStub).props('post')).toEqual(post);
         expect(wrapper.findComponent(postListItemStub).props('sourceContext')).toBe('group');
     });
 });

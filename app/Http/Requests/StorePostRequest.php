@@ -5,26 +5,25 @@ namespace App\Http\Requests;
 use App\Http\Requests\Concerns\HandlesPostValidation;
 use App\Models\Blog;
 use App\Models\Group;
+use App\Services\PostSourceAuthorizer;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StorePostRequest extends FormRequest
 {
     use HandlesPostValidation;
 
-    public function authorize(): bool
+    public function authorize(PostSourceAuthorizer $authorizer): bool
     {
+        $user = $this->user();
+        if (!$user) {
+            return false;
+        }
+
         $groupId = $this->input('group_id');
         if ($groupId) {
             $group = Group::find($groupId);
-            if (!$group) {
-                return false;
-            }
 
-            if ($group->user_id === $this->user()->id) {
-                return true;
-            }
-
-            return $group->members()->where('users.id', $this->user()->id)->wherePivot('role', 'contributor')->exists();
+            return $group && $authorizer->canCreateForSource($user, $group);
         }
 
         $blogId = $this->input('blog_id');
@@ -37,7 +36,7 @@ class StorePostRequest extends FormRequest
             return false;
         }
 
-        return $blog->user_id === $this->user()->id;
+        return $authorizer->canCreateForSource($user, $blog);
     }
 
     public function rules(): array

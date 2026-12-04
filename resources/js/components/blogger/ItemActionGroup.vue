@@ -7,7 +7,6 @@ const { t } = useI18n();
 
 interface Props {
     isEditing: boolean;
-    isCreatingPost: boolean;
     isPostsExpanded: boolean;
     showAddPost?: boolean;
     canEdit?: boolean;
@@ -72,13 +71,12 @@ defineEmits<{
 
         <TooltipButton
             v-if="showAddPost"
-            :tooltip-content="isCreatingPost ? t('blogger.actions.close') : t('blogger.actions.add_post')"
-            :variant="isCreatingPost ? 'exit' : 'constructive'"
+            :tooltip-content="t('blogger.actions.add_post')"
+            variant="constructive"
             size="icon"
             @click="$emit('createPost')"
         >
-            <X v-if="isCreatingPost" />
-            <Plus v-else />
+            <Plus />
         </TooltipButton>
 
         <slot name="suffix" />

@@ -13,17 +13,10 @@ const actions = props.context.actions;
 const handleEdit = () => actions.edit();
 const handleCreatePost = () => actions.createPost();
 const handleTogglePosts = () => actions.togglePosts();
-const handleEditPost = (post: AdminPostItem) => actions.editPost(post as P);
 </script>
 
 <template>
-    <BaseListItem
-        :is-creating-post="context.isCreatingPost"
-        :is-editing="context.isEditing"
-        :is-posts-expanded="context.isPostsExpanded"
-        :item="context.item"
-        :subtitle="context.subtitle"
-    >
+    <BaseListItem :is-editing="context.isEditing" :is-posts-expanded="context.isPostsExpanded" :item="context.item" :subtitle="context.subtitle">
         <template #badges>
             <slot name="badges" />
         </template>
@@ -33,7 +26,6 @@ const handleEditPost = (post: AdminPostItem) => actions.editPost(post as P);
                 :handle-create-post="handleCreatePost"
                 :handle-edit="handleEdit"
                 :handle-toggle-posts="handleTogglePosts"
-                :is-creating-post="context.isCreatingPost"
                 :is-editing="context.isEditing"
                 :is-posts-expanded="context.isPostsExpanded"
                 name="actions"
@@ -44,10 +36,6 @@ const handleEditPost = (post: AdminPostItem) => actions.editPost(post as P);
             <slot :handle-cancel-edit="context.actions.cancelEdit" name="edit-form" />
         </template>
 
-        <template #create-post-form>
-            <slot :handle-cancel-create-post="context.actions.cancelCreatePost" name="create-post-form" />
-        </template>
-
         <template #posts-list>
             <slot name="posts-header">
                 <div class="flex items-center justify-between">
@@ -56,17 +44,7 @@ const handleEditPost = (post: AdminPostItem) => actions.editPost(post as P);
             </slot>
 
             <div v-if="context.item.posts && context.item.posts.length > 0" class="mt-4 space-y-3">
-                <PostListItem
-                    v-for="post in context.item.posts"
-                    :key="post.id"
-                    :edit-form="context.postEditForm"
-                    :is-editing="context.editingPostId === post.id"
-                    :post="post"
-                    :source-context="context.sourceContext"
-                    @edit="handleEditPost"
-                    @cancel-edit="context.actions.cancelEditPost"
-                    @submit-edit="context.actions.submitEditPost"
-                />
+                <PostListItem v-for="post in context.item.posts" :key="post.id" :post="post" :source-context="context.sourceContext" />
             </div>
             <div v-else class="py-4 text-center text-sm text-muted-foreground">
                 <slot name="no-posts">

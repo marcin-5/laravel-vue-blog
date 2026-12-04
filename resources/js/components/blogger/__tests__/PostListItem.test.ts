@@ -20,10 +20,6 @@ vi.mock('@/composables/useToast', () => ({
     useToast: () => ({ toast: vi.fn() }),
 }));
 
-vi.mock('@/components/blogger/PostForm.vue', () => ({
-    default: { template: '<div />' },
-}));
-
 vi.mock('@/components/ui/badge', () => ({
     Badge: { template: '<div><slot /></div>' },
 }));
@@ -38,7 +34,52 @@ vi.mock('@/components/ui/tooltip', () => ({
 }));
 
 describe('PostListItem.vue', () => {
+    it('opens the shared post editor with its group source context', async () => {
+        vi.mocked(router.visit).mockReset();
+
+        const wrapper = mount(PostListItem, {
+            props: {
+                post: {
+                    id: 9,
+                    blog_id: null,
+                    group_id: 7,
+                    title: 'Post',
+                    slug: 'post',
+                    visibility: 'public',
+                } as any,
+                sourceContext: 'group',
+            },
+        });
+
+        await wrapper.get('[data-testid="edit-post"]').trigger('click');
+
+        expect(router.visit).toHaveBeenCalledWith('/posts/9/edit?source_type=group&source_id=7');
+    });
+
+    it('opens the shared post editor with its blog source context', async () => {
+        vi.mocked(router.visit).mockReset();
+
+        const wrapper = mount(PostListItem, {
+            props: {
+                post: {
+                    id: 9,
+                    blog_id: 4,
+                    group_id: null,
+                    title: 'Post',
+                    slug: 'post',
+                    visibility: 'public',
+                } as any,
+                sourceContext: 'blog',
+            },
+        });
+
+        await wrapper.get('[data-testid="edit-post"]').trigger('click');
+
+        expect(router.visit).toHaveBeenCalledWith('/posts/9/edit?source_type=blog&source_id=4');
+    });
+
     it('navigates to extension management with its source context', async () => {
+        vi.mocked(router.visit).mockReset();
         const wrapper = mount(PostListItem, {
             props: {
                 post: {
@@ -49,7 +90,6 @@ describe('PostListItem.vue', () => {
                     slug: 'post',
                     visibility: 'public',
                 } as any,
-                isEditing: false,
                 sourceContext: 'group',
             },
         });
@@ -73,7 +113,6 @@ describe('PostListItem.vue', () => {
                     slug: 'my-post',
                     visibility: 'unlisted',
                 } as any,
-                isEditing: false,
                 sourceContext: 'blog',
             },
         });

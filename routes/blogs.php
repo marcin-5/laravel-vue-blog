@@ -73,6 +73,8 @@ Route::middleware(['auth', 'verified', 'noindex'])->group(function () {
     Route::get('blogs/stats', [BloggerStatsController::class, 'index'])->name('blogger.stats.index');
 
     // Posts routes
+    Route::get('posts/create', [PostsController::class, 'create'])->name('posts.create');
+    Route::get('posts/{post}/edit', [PostsController::class, 'edit'])->name('posts.edit');
     Route::post('posts', [PostsController::class, 'store'])->name('posts.store');
     Route::patch('posts/{post}', [PostsController::class, 'update'])->name('posts.update');
 

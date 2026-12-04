@@ -1,13 +1,13 @@
 <script lang="ts" setup>
-import PostForm from '@/components/blogger/PostForm.vue';
 import { Badge } from '@/components/ui/badge';
 import { TooltipButton } from '@/components/ui/tooltip';
 import { useToast } from '@/composables/useToast';
-import type { AdminBlog as Blog, AdminPostItem as PostItem, InertiaForm, PostFormData } from '@/types/blog.types';
+import type { AdminBlog as Blog, AdminPostItem as PostItem } from '@/types/blog.types';
 import { index as postExtensionsIndex } from '@/routes/blogger/posts/extensions';
 import { post as publicPostRoute } from '@/routes/blog/public';
+import { edit as editPostRoute } from '@/actions/App/Http/Controllers/Blogger/PostsController';
 import { router, usePage } from '@inertiajs/vue3';
-import { Copy, Link as LinkIcon, Pencil, X } from '@lucide/vue';
+import { Copy, Link as LinkIcon, Pencil } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -17,22 +17,10 @@ const page = usePage();
 
 interface Props {
     post: PostItem;
-    isEditing: boolean;
-    editForm?: InertiaForm<PostFormData>;
     sourceContext: 'blog' | 'group';
 }
 
-interface Emits {
-    (e: 'edit', post: PostItem): void;
-    (e: 'submitEdit', form: InertiaForm<PostFormData>, post: PostItem): void;
-    (e: 'cancelEdit'): void;
-}
-
 const props = defineProps<Props>();
-const emit = defineEmits<Emits>();
-
-const editButtonVariant = computed(() => (props.isEditing ? 'exit' : 'toggle'));
-const editButtonLabel = computed(() => (props.isEditing ? t('blogger.post_item.close_button') : t('blogger.post_item.edit_button')));
 
 const extensionsUrl = computed(() => {
     const options = props.sourceContext === 'group' ? { query: { context: 'group' } } : undefined;
@@ -69,6 +57,26 @@ function copyUrl() {
         });
     });
 }
+
+function editPost(): void {
+    const sourceId = props.sourceContext === 'blog' ? props.post.blog_id : props.post.group_id;
+
+    if (sourceId === null || sourceId === undefined) {
+        return;
+    }
+
+    router.visit(
+        editPostRoute.url(
+            { post: props.post.id },
+            {
+                query: {
+                    source_type: props.sourceContext,
+                    source_id: sourceId,
+                },
+            },
+        ),
+    );
+}
 </script>
 
 <template>
@@ -100,9 +108,14 @@ function copyUrl() {
                     <Copy />
                 </TooltipButton>
 
-                <TooltipButton :tooltip-content="editButtonLabel" :variant="editButtonVariant" size="icon" @click="emit('edit', post)">
-                    <X v-if="isEditing" />
-                    <Pencil v-else />
+                <TooltipButton
+                    :tooltip-content="t('blogger.post_item.edit_button')"
+                    data-testid="edit-post"
+                    size="icon"
+                    variant="toggle"
+                    @click="editPost"
+                >
+                    <Pencil />
                 </TooltipButton>
 
                 <TooltipButton
@@ -117,16 +130,5 @@ function copyUrl() {
                 </TooltipButton>
             </div>
         </div>
-        <!-- Inline Post Edit Form -->
-        <PostForm
-            v-if="isEditing"
-            :form="editForm"
-            :group-id="post.group_id ?? undefined"
-            :id-prefix="`edit-post-${post.id}`"
-            :is-edit="true"
-            :post="post"
-            @cancel="emit('cancelEdit')"
-            @submit="(form) => emit('submitEdit', form, post)"
-        />
     </div>
 </template>

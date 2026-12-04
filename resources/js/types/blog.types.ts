@@ -197,13 +197,8 @@ export interface BloggerItemActions<P extends AdminPostItem = AdminPostItem> {
     edit(): void;
     createPost(): void;
     togglePosts(): void;
-    editPost(post: P): void;
     cancelEdit(): void;
-    cancelCreatePost(): void;
     submitEdit(): void;
-    submitCreatePost(): void;
-    cancelEditPost(): void;
-    submitEditPost(): void;
     createExtension(post: P): void;
     submitCreateExtension(post: P): void;
     cancelCreateExtension(): void;
@@ -221,12 +216,14 @@ export interface BloggerItemContext<
     sourceContext: 'blog' | 'group';
     subtitle?: string;
     isEditing: boolean;
-    isCreatingPost: boolean;
     isPostsExpanded: boolean;
-    editingPostId: number | null;
     editForm?: InertiaForm<TFormData>;
-    postEditForm?: InertiaForm<PostFormData>;
     actions: BloggerItemActions<P>;
+}
+
+export interface PostEditorSourceContext {
+    type: 'blog' | 'group';
+    id: number;
 }
 
 // ===== Blog form/composable shared types =====

@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import BloggerListItem from '@/components/blogger/BloggerListItem.vue';
 import ItemActionGroup from '@/components/blogger/ItemActionGroup.vue';
-import PostForm from '@/components/blogger/PostForm.vue';
 import { useBlogItemState } from '@/composables/useBlogItemState';
 import type { AdminBlog as Blog, AdminPostItem as PostItem, BlogFormData, BloggerItemContext } from '@/types/blog.types';
 import { index as recommendedLinksIndex } from '@/routes/blogger/recommended-links';
 import { index as tagsIndex } from '@/routes/blogger/tags';
 import { edit as editBlogRoute } from '@/routes/blogs';
+import { create as createPostRoute } from '@/actions/App/Http/Controllers/Blogger/PostsController';
 import { localizedName } from '@/utils/localization';
 import { router } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -20,34 +20,34 @@ const props = defineProps<Props>();
 const { t } = useI18n();
 const state = useBlogItemState(() => props.item);
 const {
-    editingPostId,
-    isCreatingPost,
     isEditing,
     isPostsExpanded,
-    postForm: rawPostForm,
-    postEditForm,
     cancelCreateExtension,
-    cancelCreatePost,
     cancelEdit,
     cancelEditExtension,
-    cancelEditPost,
-    createPost,
     edit,
-    editPost,
     startCreateExtension,
     startEditExtension,
     submitCreateExtension,
-    submitCreatePost,
     submitEdit,
     submitEditExtension,
-    submitEditPost,
     togglePosts,
 } = state;
-const postForm = rawPostForm;
 
 function editBlog(): void {
     edit();
     router.visit(editBlogRoute.url(props.item.id));
+}
+
+function createPost(): void {
+    router.visit(
+        createPostRoute.url({
+            query: {
+                source_type: 'blog',
+                source_id: props.item.id,
+            },
+        }),
+    );
 }
 
 const context = computed<BloggerItemContext<Blog, PostItem, BlogFormData>>(() => ({
@@ -55,21 +55,13 @@ const context = computed<BloggerItemContext<Blog, PostItem, BlogFormData>>(() =>
     sourceContext: 'blog',
     subtitle: `/${props.item.slug} · ${props.item.creation_date ?? ''}`,
     isEditing: isEditing.value,
-    isCreatingPost: isCreatingPost.value,
     isPostsExpanded: isPostsExpanded.value,
-    editingPostId: editingPostId.value,
-    postEditForm,
     actions: {
         edit: editBlog,
         createPost,
         togglePosts,
-        editPost,
         cancelEdit,
-        cancelCreatePost,
         submitEdit,
-        submitCreatePost,
-        cancelEditPost,
-        submitEditPost,
         createExtension: startCreateExtension,
         submitCreateExtension,
         cancelCreateExtension,
@@ -95,9 +87,8 @@ const context = computed<BloggerItemContext<Blog, PostItem, BlogFormData>>(() =>
                 </div>
             </template>
 
-            <template #actions="{ handleEdit, handleCreatePost, handleTogglePosts, isCreatingPost, isEditing, isPostsExpanded }">
+            <template #actions="{ handleEdit, handleCreatePost, handleTogglePosts, isEditing, isPostsExpanded }">
                 <ItemActionGroup
-                    :is-creating-post="isCreatingPost"
                     :is-editing="isEditing"
                     :is-posts-expanded="isPostsExpanded"
                     :recommended-links-url="recommendedLinksIndex.url(item.id)"
@@ -107,19 +98,6 @@ const context = computed<BloggerItemContext<Blog, PostItem, BlogFormData>>(() =>
                     @manage-tags="router.visit(tagsIndex.url(item.id))"
                     @create-post="handleCreatePost"
                     @toggle-posts="handleTogglePosts"
-                />
-            </template>
-
-
-            <template #create-post-form="">
-                <PostForm
-                    :blog-id="item.id"
-                    :form="postForm"
-                    :id-prefix="`post-${item.id}`"
-                    :is-edit="false"
-                    class="mt-4"
-                    @cancel="cancelCreatePost"
-                    @submit="submitCreatePost"
                 />
             </template>
 

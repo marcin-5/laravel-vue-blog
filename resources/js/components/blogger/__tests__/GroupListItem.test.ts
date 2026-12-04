@@ -1,10 +1,8 @@
 import BloggerListItem from '@/components/blogger/BloggerListItem.vue';
-import PostForm from '@/components/blogger/PostForm.vue';
 import type { AdminGroup, BloggerItemContext } from '@/types/blog.types';
 import { router } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import GroupListItem from '../GroupListItem.vue';
 
 // Mock dependencies
@@ -45,14 +43,10 @@ vi.mock('@/components/blogger/BloggerListItem.vue', async () => {
                             handleEdit: props.context.actions.edit,
                             handleCreatePost: props.context.actions.createPost,
                             handleTogglePosts: props.context.actions.togglePosts,
-                            isCreatingPost: props.context.isCreatingPost,
                             isEditing: props.context.isEditing,
                             isPostsExpanded: props.context.isPostsExpanded,
                         }),
                         ...(props.context.isEditing ? [slots['edit-form']?.({ handleCancelEdit: props.context.actions.cancelEdit })] : []),
-                        ...(props.context.isCreatingPost
-                            ? [slots['create-post-form']?.({ handleCancelCreatePost: props.context.actions.cancelCreatePost })]
-                            : []),
                     ]);
             },
         }),
@@ -61,12 +55,9 @@ vi.mock('@/components/blogger/BloggerListItem.vue', async () => {
 vi.mock('@/components/blogger/ItemActionGroup.vue', () => ({
     default: {
         name: 'ItemActionGroup',
-        props: ['canEdit', 'isCreatingPost', 'isEditing', 'isPostsExpanded'],
+        props: ['canEdit', 'isEditing', 'isPostsExpanded'],
         template: '<div><slot name="prefix" />ItemActionGroup</div>',
     },
-}));
-vi.mock('@/components/blogger/PostForm.vue', () => ({
-    default: { name: 'PostForm', template: '<div>PostForm</div>', props: ['form', 'groupId'] },
 }));
 vi.mock('@/components/ui/badge', () => ({
     Badge: { name: 'Badge', template: '<div><slot /></div>' },
@@ -90,6 +81,10 @@ describe('GroupListItem.vue', () => {
     };
 
     const defaultProps = { item: mockGroup };
+
+    beforeEach(() => {
+        vi.mocked(router.visit).mockReset();
+    });
 
     it('renders BloggerListItem with correct props', () => {
         const wrapper = mount(GroupListItem, {
@@ -117,15 +112,12 @@ describe('GroupListItem.vue', () => {
         expect(wrapper.findComponent({ name: 'ItemActionGroup' }).props('canEdit')).toBe(false);
     });
 
-    it('renders PostForm in create-post-form slot', async () => {
+    it('opens the shared post editor with this group as its source context', () => {
         const wrapper = mount(GroupListItem, { props: defaultProps });
         const { context } = wrapper.findComponent(BloggerListItem).props() as { context: BloggerItemContext<AdminGroup> };
         context.actions.createPost();
-        await nextTick();
 
-        const postForm = wrapper.findComponent(PostForm);
-        expect(postForm.exists()).toBe(true);
-        expect(postForm.props('groupId')).toBe(mockGroup.id);
+        expect(router.visit).toHaveBeenCalledWith('/posts/create?source_type=group&source_id=1');
+        expect(wrapper.findComponent({ name: 'PostForm' }).exists()).toBe(false);
     });
-
 });

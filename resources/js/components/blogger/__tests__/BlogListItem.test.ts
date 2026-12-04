@@ -59,28 +59,16 @@ vi.mock('@/components/blogger/ItemActionGroup.vue', () => ({
     default: {
         name: 'ItemActionGroup',
         emits: ['manage-tags', 'manage-recommended-links'],
-        template: '<div><button data-testid="manage-tags" type="button" @click="$emit(\'manage-tags\')">Manage tags</button><button data-testid="recommended-links" type="button" @click="$emit(\'manage-recommended-links\')">Recommended links</button></div>',
+        template:
+            '<div><button data-testid="manage-tags" type="button" @click="$emit(\'manage-tags\')">Manage tags</button><button data-testid="recommended-links" type="button" @click="$emit(\'manage-recommended-links\')">Recommended links</button></div>',
     },
 }));
-vi.mock('@/components/blogger/PostForm.vue', () => ({ default: { template: '<div />' } }));
-
 function createPostState() {
     return {
-        creatingPostForId: { value: null },
-        editingPostId: { value: null },
         creatingExtensionForId: { value: null },
         editingExtensionId: { value: null },
-        postForm: { reset: vi.fn() },
-        postEditForm: { reset: vi.fn() },
         extensionForm: {},
         extensionEditForm: {},
-        startCreatePost: vi.fn(),
-        startCreatePostInGroup: vi.fn(),
-        cancelCreatePost: vi.fn(),
-        submitCreatePost: vi.fn(),
-        startEditPost: vi.fn(),
-        cancelEditPost: vi.fn(),
-        submitEditPost: vi.fn(),
         startCreateExtension: vi.fn(),
         cancelCreateExtension: vi.fn(),
         submitCreateExtension: vi.fn(),
@@ -174,24 +162,19 @@ describe('BlogListItem.vue', () => {
         expect(router.visit).toHaveBeenCalledWith('/blogs/5/recommended-links');
     });
 
-    it('keeps create-post actions isolated between mounted items', async () => {
+    it('opens the shared post editor with this blog as its source context', async () => {
         const firstPostState = createPostState();
-        const secondPostState = createPostState();
 
-        mocks.postStates.push(firstPostState, secondPostState);
-        mocks.uiStates.push(createUIState(), createUIState());
+        mocks.postStates.push(firstPostState);
+        mocks.uiStates.push(createUIState());
 
-        const wrapper = mount(
-            {
-                components: { BlogListItem },
-                template: '<div><BlogListItem v-for="blog in blogs" :key="blog.id" :item="blog" /></div>',
-                data: () => ({ blogs: [createBlog(1), createBlog(2)] }),
-            },
-        );
+        const wrapper = mount(BlogListItem, {
+            props: { item: createBlog(1) },
+        });
 
-        wrapper.findAllComponents({ name: 'BloggerListItem' })[0].props('context').actions.createPost();
+        wrapper.findComponent({ name: 'BloggerListItem' }).props('context').actions.createPost();
 
-        expect(firstPostState.startCreatePost).toHaveBeenCalledWith(createBlog(1));
-        expect(secondPostState.startCreatePost).not.toHaveBeenCalled();
+        expect(router.visit).toHaveBeenCalledWith('/posts/create?source_type=blog&source_id=1');
+        expect(wrapper.findComponent({ name: 'PostForm' }).exists()).toBe(false);
     });
 });

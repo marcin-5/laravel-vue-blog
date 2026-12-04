@@ -8,7 +8,6 @@ const { t } = useI18n();
 interface Props {
     item: ManageableItem;
     isEditing: boolean;
-    isCreatingPost: boolean;
     isPostsExpanded: boolean;
     title?: string;
     subtitle?: string;
@@ -40,8 +39,6 @@ defineProps<Props>();
         </div>
 
         <slot v-if="isEditing" name="edit-form" />
-
-        <slot v-if="isCreatingPost" name="create-post-form" />
 
         <div v-if="isPostsExpanded" class="mt-4 border-t pt-4">
             <slot name="posts-list" />

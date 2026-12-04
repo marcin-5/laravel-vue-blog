@@ -65,7 +65,11 @@ vi.mock('@/components/blogger/FormCheckboxField.vue', () => ({
     default: { name: 'FormCheckboxField', template: '<div>FormCheckboxField</div>' },
 }));
 vi.mock('@/components/blogger/FormSubmitActions.vue', () => ({
-    default: { name: 'FormSubmitActions', template: '<div>FormSubmitActions</div>' },
+    default: {
+        name: 'FormSubmitActions',
+        props: ['isEdit', 'isProcessing', 'translations'],
+        template: '<div>FormSubmitActions</div>',
+    },
 }));
 vi.mock('@/components/blogger/MarkdownPreviewSection.vue', () => ({
     default: { name: 'MarkdownPreviewSection', template: '<div>MarkdownPreviewSection</div>' },
@@ -188,6 +192,22 @@ describe('PostForm.vue', () => {
         expect(wrapper.vm.form!.tags).toEqual(['foo']);
     });
 
+    it('keeps entered values and displays validation errors from the external form', () => {
+        const externalForm = {
+            ...mockForm,
+            title: 'Draft title',
+            errors: { title: 'The title field is required.' },
+        };
+
+        const wrapper = mount(PostForm, {
+            props: { form: externalForm as any },
+        });
+        const titleField = wrapper.findAllComponents({ name: 'PostFormField' }).find((field) => field.props('id') === 'post-title');
+
+        expect(wrapper.vm.form!.title).toBe('Draft title');
+        expect(titleField?.props('error')).toBe('The title field is required.');
+    });
+
     it('emits submit when form is submitted', async () => {
         const wrapper = mount(PostForm);
 
@@ -233,8 +253,9 @@ describe('PostForm.vue', () => {
         expect(wrapper.find('form').exists()).toBe(true);
     });
 
-    it('calls form.patch when handleApply is called in edit mode', async () => {
+    it('emits apply with the form in edit mode instead of submitting directly', async () => {
         const patchMock = vi.fn();
+        const form = { ...mockForm, patch: patchMock };
         const post = {
             id: 5,
             blog_id: 1,
@@ -250,14 +271,29 @@ describe('PostForm.vue', () => {
             props: {
                 isEdit: true,
                 post: post as any,
-                form: { ...mockForm, patch: patchMock } as any,
+                form: form as any,
             },
         });
 
         const submitActions = wrapper.findComponent({ name: 'FormSubmitActions' });
         await submitActions.vm.$emit('apply');
 
-        expect(patchMock).toHaveBeenCalledWith('/posts/5', { preserveScroll: true, preserveState: true });
+        expect(wrapper.emitted('apply')).toEqual([[form]]);
+        expect(patchMock).not.toHaveBeenCalled();
+    });
+
+    it('passes processing state and edit mode to the shared submit actions', () => {
+        const wrapper = mount(PostForm, {
+            props: {
+                isEdit: true,
+                form: { ...mockForm, processing: true } as any,
+            },
+        });
+
+        const submitActions = wrapper.findComponent({ name: 'FormSubmitActions' });
+
+        expect(submitActions.props('isEdit')).toBe(true);
+        expect(submitActions.props('isProcessing')).toBe(true);
     });
 
     it('renders with isEdit prop set to true', () => {

@@ -12,7 +12,6 @@ import { usePostFormLogic } from '@/composables/usePostFormLogic';
 import { useSeoLengthClasses } from '@/composables/useSeoLengthClasses';
 import { useBloggerFormTranslations } from '@/composables/useBloggerFormTranslations';
 import type { AdminPostItem as PostItem, PostFormData, PostVisibility } from '@/types/blog.types';
-import { update as updatePostRoute } from '@/routes/posts';
 import type { InertiaForm } from '@inertiajs/vue3';
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -31,6 +30,7 @@ interface Props {
 
 interface Emits {
     (e: 'submit', form: InertiaForm<PostFormData>): void;
+    (e: 'apply', form: InertiaForm<PostFormData>): void;
     (e: 'cancel'): void;
 }
 
@@ -183,12 +183,7 @@ watch(isExtension, (newValue) => {
 
 // Event handlers
 const handleSubmit = () => emit('submit', form);
-const handleApply = () => {
-    form.patch(updatePostRoute.patch(props.post?.id ?? 0).url, {
-        preserveScroll: true,
-        preserveState: true,
-    });
-};
+const handleApply = () => emit('apply', form);
 const handleCancel = () => emit('cancel');
 
 const handleToggleContentPreview = () => contentPreview.togglePreview(form.content);
