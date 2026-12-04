@@ -2,6 +2,10 @@
 COMPOSE_FILES = -f docker/docker-compose.yml -f docker/docker-compose.dev.yml
 # Derive Docker Compose project name from current directory to keep it consistent
 PROJECT_NAME = $(notdir $(CURDIR))-v2
+# Legacy PostgreSQL container name from the previous development setup.
+LEGACY_POSTGRES_CONTAINER = $(notdir $(CURDIR))-postgres
+# Legacy Redis container name from the previous development setup.
+LEGACY_REDIS_CONTAINER = $(notdir $(CURDIR))-redis
 # Always pass a fixed project name so we don't end up with multiple sets (e.g. running inside ./docker)
 DOCKER_COMPOSE = docker compose --env-file .env -p $(PROJECT_NAME) $(COMPOSE_FILES)
 
@@ -28,7 +32,7 @@ init: migrate ## ✨ First-time project setup (builds, installs, migrates)
 	@echo "➡️ Run 'make dev' to start the Vite HMR server or 'make fish' to get a shell."
 
 # Phony targets are not files.
-.PHONY: init dev build up down restart logs migrate db-seed db-reset key-gen npm-install composer-install fish setup-env help cache-clear
+.PHONY: init dev build up down dev-cleanup-orphan-containers restart logs migrate db-seed db-reset key-gen npm-install composer-install fish setup-env help cache-clear
 
 # ====================================================================================
 # Main Commands
@@ -62,6 +66,59 @@ up: $(BUILD_DEPENDENCY) ## ⬆️  Start development containers if they are not 
 down: ## ⬇️  Stop the development containers
 	@echo "Stopping development environment..."
 	$(DOCKER_COMPOSE) down
+
+dev-cleanup-orphan-containers: ## 🧹 Remove orphaned development containers (CONFIRM=1 required)
+	@set -eu; \
+	if [ "$(CONFIRM)" != '1' ]; then \
+		echo "❌ This force-removes orphaned containers for project '$(PROJECT_NAME)' without deleting volumes. Re-run with CONFIRM=1." >&2; exit 1; \
+	fi; \
+	current_ids=''; \
+	for service in $$($(DOCKER_COMPOSE) config --services); do \
+		service_ids=$$($(DOCKER_COMPOSE) ps -a -q "$$service"); \
+		current_ids="$$current_ids $$service_ids"; \
+	done; \
+	if [ -z "$$current_ids" ]; then \
+		echo "❌ No containers from the current development Compose configuration were found; refusing broad cleanup." >&2; exit 1; \
+	fi; \
+	project_ids=$$(docker ps -aq --filter "label=com.docker.compose.project=$(PROJECT_NAME)"); \
+	legacy_postgres_ids=$$(docker ps -aq --filter 'label=com.docker.compose.service=postgres' --filter 'name=^/$(LEGACY_POSTGRES_CONTAINER)$$'); \
+	legacy_redis_ids=$$(docker ps -aq --filter 'label=com.docker.compose.service=redis' --filter 'name=^/$(LEGACY_REDIS_CONTAINER)$$'); \
+	project_ids="$$project_ids $$legacy_postgres_ids $$legacy_redis_ids"; \
+	removed=0; \
+	for container_id in $$project_ids; do \
+		case " $$current_ids " in \
+			*" $$container_id "*) ;; \
+			*) \
+				is_legacy_redis=0; \
+				case " $$legacy_redis_ids " in *" $$container_id "*) is_legacy_redis=1 ;; esac; \
+				container_status=$$(docker inspect -f '{{.State.Status}}' "$$container_id"); \
+				case "$$container_status" in \
+					running|paused) \
+						if [ "$$is_legacy_redis" -eq 1 ]; then \
+							container_info=$$(docker inspect -f '{{.Name}} | {{.State.Status}} | {{.Config.Image}}' "$$container_id"); \
+							echo "Removing explicitly matched legacy Redis container: $$container_info"; \
+							docker rm -f "$$container_id"; \
+							removed=$$((removed + 1)); \
+						else \
+							echo "Keeping active orphaned development container $$container_id (status: $$container_status)."; \
+						fi; \
+						;; \
+					removing) echo "Skipping development container $$container_id that is already being removed." ;; \
+					*) \
+						container_info=$$(docker inspect -f '{{.Name}} | {{.State.Status}} | {{.Config.Image}}' "$$container_id"); \
+						echo "Removing orphaned development container: $$container_info"; \
+						docker rm -f "$$container_id"; \
+						removed=$$((removed + 1)); \
+						;; \
+				esac; \
+				;; \
+		esac; \
+	done; \
+	if [ "$$removed" -eq 0 ]; then \
+		echo "✅ No orphaned development containers found for project '$(PROJECT_NAME)'."; \
+	else \
+		echo "✅ Removed $$removed orphaned development container(s); volumes were left untouched."; \
+	fi
 
 restart: down up ## 🔄 Restart the development containers
 
