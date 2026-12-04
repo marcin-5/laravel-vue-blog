@@ -15,6 +15,7 @@ interface Props<T extends string | number> {
     modelValue: T;
     options: readonly SelectOption<T>[];
     error?: string;
+    fontPreview?: boolean;
 }
 
 interface Emits<T extends string | number> {
@@ -43,10 +44,17 @@ function handleUpdate(value: AcceptableValue): void {
         <label :for="props.id" class="text-xs font-medium opacity-70">{{ props.label }}</label>
         <Select :model-value="props.modelValue.toString()" @update:model-value="handleUpdate">
             <SelectTrigger :id="props.id" class="h-8 w-full">
-                <SelectValue :placeholder="t('blogger.form.select_option_placeholder')" />
+                <SelectValue :placeholder="t('blogger.form.select_option_placeholder')" :style="props.fontPreview ? { fontFamily: props.modelValue.toString() } : undefined" />
             </SelectTrigger>
             <SelectContent>
-                <SelectItem v-for="option in props.options" :key="option.value" :value="option.value.toString()"> {{ option.label }} </SelectItem>
+                <SelectItem
+                    v-for="option in props.options"
+                    :key="option.value"
+                    :style="props.fontPreview ? { fontFamily: option.value.toString() } : undefined"
+                    :value="option.value.toString()"
+                >
+                    {{ option.label }}
+                </SelectItem>
             </SelectContent>
         </Select>
         <InputError :message="props.error" />

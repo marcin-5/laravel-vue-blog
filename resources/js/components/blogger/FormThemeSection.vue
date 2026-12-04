@@ -250,6 +250,7 @@ async function handleImport(event: Event): Promise<void> {
                         :label="props.translations[field.labelKey] || field.defaultLabel"
                         :model-value="props.colors?.[field.key] || DEFAULT_FONT_VALUE"
                         :options="FONT_OPTIONS"
+                        :font-preview="true"
                         class="grow"
                         @update:model-value="updateValue(field.key, $event.toString())"
                     />
@@ -296,6 +297,7 @@ async function handleImport(event: Event): Promise<void> {
                     :label="field.label"
                     :model-value="props.colors?.[field.key] || NO_ALTERNATIVE_FONT"
                     :options="alternativeFontOptions"
+                    :font-preview="true"
                     class="grow"
                     @update:model-value="updateValue(field.key, $event.toString())"
                 />
