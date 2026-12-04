@@ -140,8 +140,5 @@
         "resources/js/**/*.tsx",
         "resources/js/**/*.vue",
         "vite.config.ts"
-    ],
-    "exclude": [
-        "resources/js/**/__tests__/**"
     ]
 }
