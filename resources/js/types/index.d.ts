@@ -18,6 +18,15 @@ export interface NavItem {
     method?: 'get' | 'post' | 'put' | 'patch' | 'delete';
     // When true, the item should appear inactive/disabled and not trigger navigation/action.
     disabled?: boolean;
+    variants?: NavItemVariant[];
+    defaultVariant?: string;
+}
+
+export interface NavItemVariant {
+    value: string;
+    title: string;
+    href: string;
+    roles?: string[];
 }
 
 export type UserGroup = App.DataTransferObjects.SharedUserGroupData;

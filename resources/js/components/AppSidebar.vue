@@ -57,7 +57,21 @@ const mainNavItems = computed<NavItem[]>(() => [
         title: t('common.nav.statistics'),
         href: getStatsHref(adminStatsIndex.url(), 'admin.stats.index'),
         icon: BarChart3,
-        roles: ['view_admin_stats'],
+        defaultVariant: 'admin',
+        variants: [
+            {
+                value: 'admin',
+                title: t('admin.users.roles.admin'),
+                href: getStatsHref(adminStatsIndex.url(), 'admin.stats.index'),
+                roles: ['view_admin_stats'],
+            },
+            {
+                value: 'blogger',
+                title: t('admin.users.roles.blogger'),
+                href: getStatsHref(bloggerStatsIndex.url(), 'blogger.stats.index'),
+                roles: ['view_blogger_stats'],
+            },
+        ],
     },
     {
         title: t('common.nav.logs'),
@@ -76,12 +90,6 @@ const mainNavItems = computed<NavItem[]>(() => [
         href: bloggerBlogsThemeIndex.url(),
         icon: Palette,
         roles: ['view_blogs'],
-    },
-    {
-        title: t('common.nav.statistics'),
-        href: getStatsHref(bloggerStatsIndex.url(), 'blogger.stats.index'),
-        icon: BarChart3,
-        roles: ['view_blogger_stats'],
     },
     {
         title: t('common.nav.messages'),
