@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import FormThemeSection from '@/components/blogger/FormThemeSection.vue';
+import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { type ThemeTranslations } from '@/composables/useThemeSection';
 import type { BlogTheme } from '@/types/blog.types';
@@ -67,9 +68,9 @@ const themeDarkErrors = computed(() => filterErrorsByPrefix(props.errors, 'theme
             <TooltipProvider>
                 <Tooltip :delay-duration="0">
                     <TooltipTrigger as-child>
-                        <button class="flex items-center justify-center text-muted-foreground hover:text-foreground" type="button">
+                        <Button class="flex items-center justify-center text-muted-foreground hover:text-foreground" type="button" variant="ghost">
                             <Info class="h-4 w-4" />
-                        </button>
+                        </Button>
                     </TooltipTrigger>
                     <TooltipContent class="max-w-xs" side="top">
                         <p class="text-sm">{{ translations.description }}</p>

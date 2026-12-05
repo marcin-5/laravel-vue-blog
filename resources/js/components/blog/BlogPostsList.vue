@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import BlogPostListItem from '@/components/blog/BlogPostListItem.vue';
 import BlogPostsPagination from '@/components/blog/BlogPostsPagination.vue';
+import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { useBlogExcerpts } from '@/composables/useBlogExcerpts';
 import { type ActiveTag, type TagOperator, useBlogPostsListLinks } from '@/composables/useBlogPostsListLinks';
@@ -133,16 +134,17 @@ function isTagActive(tag: Tag): boolean {
                     class="ml-auto flex shrink-0 flex-nowrap items-center gap-2"
                     role="group"
                 >
-                    <button
+                    <Button
                         v-for="tagOperator in TAG_OPERATORS"
                         :key="tagOperator"
                         :aria-pressed="activeOperator === tagOperator"
                         :class="getTagChipClasses(activeOperator === tagOperator, 'xs')"
                         type="button"
+                        variant="ghost"
                         @click="setTagOperator(tagOperator)"
                     >
                         {{ t(`blog.posts_list.operator_${tagOperator.toLowerCase()}`) }}
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Info } from '@lucide/vue';
 
@@ -15,9 +16,9 @@ defineProps<Props>();
     <TooltipProvider>
         <Tooltip :delay-duration="0">
             <TooltipTrigger as-child>
-                <button class="ml-2 flex items-center justify-center text-muted-foreground hover:text-foreground">
+                <Button class="ml-2 flex items-center justify-center text-muted-foreground hover:text-foreground" type="button" variant="ghost">
                     <Info class="h-4 w-4" />
-                </button>
+                </Button>
             </TooltipTrigger>
             <TooltipContent class="max-w-xs" side="top">
                 <div class="space-y-2">

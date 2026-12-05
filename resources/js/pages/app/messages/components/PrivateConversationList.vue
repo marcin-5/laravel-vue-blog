@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { PrivateConversation } from '@/types/private-messaging.types';
 import { formatDate } from '@/utils/dateUtils';
@@ -13,10 +14,11 @@ const { t } = useI18n();
     <div class="divide-y rounded-lg border">
         <Tooltip v-for="conversation in conversations" :key="conversation.id">
             <TooltipTrigger as-child>
-                <button
-                    class="block w-full px-4 py-3 text-left transition-colors hover:bg-muted/50"
+                <Button
+                    class="block h-auto w-full px-4 py-3 text-left transition-colors hover:bg-muted/50"
                     :class="conversation.id === selectedId ? 'bg-muted' : ''"
                     type="button"
+                    variant="ghost"
                     @click="emit('select', conversation)"
                 >
                     <span class="flex items-start justify-between gap-3">
@@ -26,7 +28,7 @@ const { t } = useI18n();
                         <span>{{ conversation.initiator?.name }} · {{ conversation.messages_count ?? 0 }}</span>
                         <span class="shrink-0">{{ formatDate(conversation.updated_at) }}</span>
                     </span>
-                </button>
+                </Button>
             </TooltipTrigger>
             <TooltipContent v-if="conversation.source">
                 <a :href="conversation.source.url" class="underline" target="_blank" rel="noreferrer">

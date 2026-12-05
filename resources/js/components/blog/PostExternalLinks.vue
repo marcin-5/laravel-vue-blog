@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Info } from '@lucide/vue';
 
@@ -29,13 +30,14 @@ defineProps<{
 
                     <Popover v-if="link.description">
                         <PopoverTrigger as-child>
-                            <button
+                            <Button
                                 :aria-label="$t('actions.info') || 'Info'"
                                 class="inline-flex text-muted-foreground/60 transition-colors hover:text-primary focus:outline-none"
                                 type="button"
+                                variant="ghost"
                             >
                                 <Info class="size-3.5" />
-                            </button>
+                            </Button>
                         </PopoverTrigger>
                         <PopoverContent class="text-sm">
                             {{ link.description }}

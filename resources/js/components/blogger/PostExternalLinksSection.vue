@@ -150,13 +150,14 @@ const cancelEdit = () => {
                     {{ el.reason }}
                     <Popover v-if="el.description">
                         <PopoverTrigger as-child>
-                            <button
+                            <Button
                                 class="inline-flex items-center justify-center rounded-full hover:text-foreground focus:outline-none"
                                 type="button"
+                                variant="ghost"
                             >
                                 <Info class="h-3.5 w-3.5" />
                                 <span class="sr-only">Opis</span>
-                            </button>
+                            </Button>
                         </PopoverTrigger>
                         <PopoverContent class="w-80" side="right">
                             <div class="space-y-2">

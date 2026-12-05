@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { post as publicPost } from '@/routes/blog/public';
 import { Link } from '@inertiajs/vue3';
@@ -51,13 +52,14 @@ const visibleItems = computed(() => (props.items ?? []).filter((i) => i.related_
 
                     <Popover v-if="item.excerpt">
                         <PopoverTrigger as-child>
-                            <button
+                            <Button
                                 :aria-label="$t('actions.info') || 'Info'"
                                 class="inline-flex text-muted-foreground/60 transition-colors hover:text-primary focus:outline-none"
                                 type="button"
+                                variant="ghost"
                             >
                                 <Info class="size-3.5" />
-                            </button>
+                            </Button>
                         </PopoverTrigger>
                         <PopoverContent class="text-sm">
                             {{ item.excerpt }}

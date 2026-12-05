@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { PostItem, Tag } from '@/types/blog.types';
 import { formatDate } from '@/utils/dateUtils';
@@ -53,9 +54,9 @@ function getPostTagLinkClasses(tag: Tag) {
             <TooltipProvider v-if="post.excerpt">
                 <Tooltip>
                     <TooltipTrigger as-child>
-                        <button :aria-label="t('blog.posts_list.view_excerpt')" class="text-muted-foreground transition-colors hover:text-primary">
+                        <Button :aria-label="t('blog.posts_list.view_excerpt')" class="text-muted-foreground transition-colors hover:text-primary" type="button" variant="ghost">
                             <Info class="size-4" />
-                        </button>
+                        </Button>
                     </TooltipTrigger>
 
                     <TooltipContent class="max-w-md bg-secondary p-3">

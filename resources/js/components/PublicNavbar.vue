@@ -4,6 +4,7 @@ import FontSizeAdjuster from '@/components/FontSizeAdjuster.vue';
 import FontSetToggle from '@/components/FontSetToggle.vue';
 import HomeButton from '@/components/HomeButton.vue';
 import ThemeToggle from '@/components/ThemeToggle.vue';
+import { Button } from '@/components/ui/button';
 import { about, contact, dashboard, home, login, logout, register } from '@/routes';
 import type { Blog } from '@/types/blog.types';
 import type { AppPageProps } from '@/types';
@@ -121,17 +122,18 @@ watch(
                     <ThemeToggle />
                 </div>
                 <!-- Hamburger (mobile only), placed next to ThemeToggle) -->
-                <button
+                <Button
                     :aria-expanded="mobileOpen"
                     aria-controls="mobile-menu"
                     aria-label="Toggle menu"
                     class="inline-flex items-center justify-center rounded-sm border border-transparent p-2 text-primary hover:border-border md:hidden"
                     type="button"
+                    variant="ghost"
                     @click="mobileOpen = !mobileOpen"
                 >
                     <Menu v-if="!mobileOpen" class="h-6 w-6" />
                     <X v-else class="h-6 w-6" />
-                </button>
+                </Button>
             </div>
         </nav>
         <!-- Mobile menu panel -->

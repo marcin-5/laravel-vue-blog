@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import FilterSelect from '@/components/stats/FilterSelect.vue';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { getFontSizeCorrection, getFontWeightCorrection } from '@/constants/fonts';
@@ -80,16 +81,18 @@ function getFontStyle(fontValue: string): Record<string, string> {
     <Card>
         <CardHeader :class="isCollapsed ? 'grid-rows-1 items-center' : 'sm:flex-row sm:items-center sm:justify-between'">
             <div class="flex items-center gap-4">
-                <button
+                <Button
                     :aria-expanded="!isCollapsed"
                     :aria-label="isCollapsed ? 'Expand font usage stats' : 'Collapse font usage stats'"
                     class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted"
+                    size="icon"
                     type="button"
+                    variant="ghost"
                     @click="isCollapsed = !isCollapsed"
                 >
                     <ChevronDown v-if="isCollapsed" class="size-4" />
                     <ChevronUp v-else class="size-4" />
-                </button>
+                </Button>
                 <CardTitle>{{ t('admin.stats.font_usage.title') }}</CardTitle>
             </div>
             <div v-if="!isCollapsed" class="flex flex-col gap-4 sm:flex-row sm:items-end">
@@ -121,13 +124,15 @@ function getFontStyle(fontValue: string): Record<string, string> {
                             </span>
                             <Tooltip>
                                 <TooltipTrigger as-child>
-                                    <button
+                                    <Button
                                         :aria-label="t('admin.stats.font_usage.blog_list')"
                                         class="ml-2 inline-flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+                                        size="icon"
                                         type="button"
+                                        variant="ghost"
                                     >
                                         <Info class="size-4" />
-                                    </button>
+                                    </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
                                     <ul v-if="font.blogs.length" class="max-w-xs space-y-1">

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { Button } from '@/components/ui/button';
 import { computed, onMounted, ref, watch } from 'vue';
 import { options as tagOptionsRoute } from '@/routes/blogger/tags';
 
@@ -52,16 +53,16 @@ onMounted(loadTags);
     <div class="space-y-4 rounded-lg border p-4">
         <label :for="fieldId" class="mb-2 block text-sm font-medium">{{ $t('blogger.post_form.tags_label') }}</label>
         <div :id="fieldId" class="flex flex-wrap gap-2">
-            <button
+            <Button
                 v-for="tag in available"
                 :key="tag.id"
-                :class="selected.includes(tag.slug) ? 'bg-constructive text-constructive-foreground' : 'bg-muted text-muted-foreground'"
-                class="rounded px-2 py-1 text-sm"
+                class="h-auto rounded px-2 py-1 text-sm"
                 type="button"
+                :variant="selected.includes(tag.slug) ? 'constructive' : 'muted'"
                 @click="toggle(tag.slug)"
             >
                 {{ tag.name }}
-            </button>
+            </Button>
         </div>
         <div v-if="available" class="mt-1 text-sm text-muted-foreground">{{ $t('blogger.post_form.tags_hint') }}</div>
     </div>
