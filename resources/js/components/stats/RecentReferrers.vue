@@ -18,7 +18,7 @@ const visibleReferrers = computed(() => props.data.slice(0, rowCount.value));
     <StatsSection :title="t('stats.sections.recent_referrers')">
         <div class="rounded-xl border border-sidebar-border/70 p-4">
             <div class="mb-4 flex flex-wrap items-end justify-end gap-3">
-                <FilterSelect v-model="rowCount" :options="rowCountOptions" :label="t('stats.filters.size')" />
+                <FilterSelect v-model="rowCount" :label="t('stats.filters.size')" :options="rowCountOptions" />
             </div>
 
             <div class="overflow-x-auto">
@@ -31,7 +31,7 @@ const visibleReferrers = computed(() => props.data.slice(0, rowCount.value));
                     <thead class="border-b border-sidebar-border/70 text-xs text-muted-foreground uppercase">
                         <tr>
                             <th class="py-2 pr-4" scope="col">{{ t('stats.columns.referrer') }}</th>
-                            <th class="py-2 pr-4" scope="col">{{ t('stats.columns.visited_at') }}</th>
+                            <th class="w-[1%] py-2 pr-4 whitespace-nowrap" scope="col">{{ t('stats.columns.visited_at') }}</th>
                         </tr>
                     </thead>
                     <tbody>
