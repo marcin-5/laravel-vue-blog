@@ -48,6 +48,7 @@ const BlogStatsStub = createSectionStub('blog-stats');
 const PostStatsStub = createSectionStub('post-stats');
 const AudienceStatsStub = createSectionStub('audience-stats');
 const SpecialAudienceStatsStub = createSectionStub('special-audience-stats');
+const RecentReferrersStub = createSectionStub('recent-referrers');
 
 const SelectStub = defineComponent({
     props: ['modelValue', 'disabled'],
@@ -129,6 +130,7 @@ function mountStatsPage(props: StatsPageProps = pageProps): VueWrapper {
                 PostStats: PostStatsStub,
                 AudienceStats: AudienceStatsStub,
                 SpecialAudienceStats: SpecialAudienceStatsStub,
+                RecentReferrers: RecentReferrersStub,
                 Select: SelectStub,
             },
         },
@@ -227,6 +229,30 @@ describe('StatsPage', () => {
         await loadScreenProps(wrapper, 'audience');
 
         expect(wrapper.find('[data-test="audience-stats"]').exists()).toBe(true);
+    });
+
+    it('passes recent referrers to the audience screen only when enabled by page configuration', () => {
+        const recentReferrers = [{ origin: 'https://source.example', visited_at: '2025-01-02T03:04:05.000000Z' }];
+        const wrapper = mountStatsPage({
+            ...pageProps,
+            config: { ...pageProps.config, showRecentReferrers: true },
+            initialScreen: 'audience',
+            loadedScreens: { 'blog-posts': false, audience: true },
+            data: { ...pageProps.data, recentReferrers },
+        });
+
+        expect(wrapper.find('[data-test="recent-referrers"]').exists()).toBe(true);
+        expect(wrapper.findComponent(RecentReferrersStub).props('data')).toEqual(recentReferrers);
+
+        const bloggerWrapper = mountStatsPage({
+            ...pageProps,
+            config: { ...pageProps.config, showRecentReferrers: false },
+            initialScreen: 'audience',
+            loadedScreens: { 'blog-posts': false, audience: true },
+            data: { ...pageProps.data, recentReferrers },
+        });
+
+        expect(bloggerWrapper.find('[data-test="recent-referrers"]').exists()).toBe(false);
     });
 
     it('cleans the one-time screen query and renders the screen supplied by the initial response', () => {

@@ -50,6 +50,7 @@ class StatsController extends AuthenticatedController
                 ...$this->getAudienceStatsData($request),
                 'bloggers' => $this->getBloggers(),
                 'visitorBlogOptions' => $this->getBlogOptions(),
+                'recentReferrers' => $this->stats->recentReferrers(),
             ];
         };
 

@@ -7,6 +7,7 @@ namespace App\Services;
 use App\DataTransferObjects\Stats\StatsCriteria;
 use App\Queries\Stats\BlogViewsQuery;
 use App\Queries\Stats\PostViewsQuery;
+use App\Queries\Stats\RecentReferrersQuery;
 use App\Queries\Stats\VisitorViewsQuery;
 use Illuminate\Support\Collection;
 
@@ -16,6 +17,7 @@ readonly class StatsService
         private BlogViewsQuery $blogViewsQuery,
         private PostViewsQuery $postViewsQuery,
         private VisitorViewsQuery $visitorViewsQuery,
+        private RecentReferrersQuery $recentReferrersQuery,
     ) {}
 
     /**
@@ -70,5 +72,13 @@ readonly class StatsService
     public function visitorViews(StatsCriteria $criteria): Collection
     {
         return $this->visitorViewsQuery->handle($criteria);
+    }
+
+    /**
+     * @return Collection<int, array{origin: ?string, visited_at: string}>
+     */
+    public function recentReferrers(): Collection
+    {
+        return $this->recentReferrersQuery->handle();
     }
 }

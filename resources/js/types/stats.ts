@@ -30,6 +30,11 @@ export type PostRow = App.DataTransferObjects.Stats.PostStatsRow;
 
 export type VisitorRow = App.DataTransferObjects.Stats.VisitorStatsRow;
 
+export interface RecentReferrerRow {
+    origin: string | null;
+    visited_at: string;
+}
+
 export type UserOption = App.DataTransferObjects.Stats.StatsOptionData;
 export type BlogOption = App.DataTransferObjects.Stats.StatsOptionData;
 
@@ -98,6 +103,7 @@ export interface StatsPageData {
     posts: PostRow[];
     visitorsFromPage?: VisitorRow[];
     visitorsFromSpecial?: VisitorRow[];
+    recentReferrers?: RecentReferrerRow[];
 }
 
 export interface StatsPageOptions {
@@ -112,6 +118,7 @@ export interface StatsPageConfig {
     storageKeyPrefix: string;
     showBloggerFilter?: boolean;
     showBloggerColumn?: boolean;
+    showRecentReferrers?: boolean;
     blogFilterLabel?: string;
 }
 
@@ -139,6 +146,7 @@ export interface AudienceStatsInertiaProps {
     specialVisitorFilters: BackendStatsFilter;
     visitorsFromPage: VisitorRow[];
     visitorsFromSpecial: VisitorRow[];
+    recentReferrers?: RecentReferrerRow[];
     bloggers?: UserOption[] | null;
     visitorBlogOptions?: BlogOption[];
 }
@@ -174,6 +182,7 @@ export function mapStatsPageProps(props: StatsPageInertiaProps, config: StatsPag
             posts: blogPostStats?.posts ?? [],
             visitorsFromPage: audienceStats?.visitorsFromPage,
             visitorsFromSpecial: audienceStats?.visitorsFromSpecial,
+            recentReferrers: audienceStats?.recentReferrers,
         },
         filters: {
             blog: blogPostStats?.blogFilters ?? emptyStatsFilter,

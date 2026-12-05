@@ -1,16 +1,19 @@
 <script lang="ts" setup>
-import type { FilterState, StatsFilterConfig, VisitorRow } from '@/types/stats';
+import type { FilterState, RecentReferrerRow, StatsFilterConfig, VisitorRow } from '@/types/stats';
 import AudienceStats from './AudienceStats.vue';
+import RecentReferrers from './RecentReferrers.vue';
 import SpecialAudienceStats from './SpecialAudienceStats.vue';
 
 interface Props {
     visitorsFromPage: VisitorRow[];
     visitorsFromSpecial: VisitorRow[];
+    recentReferrers: RecentReferrerRow[];
+    showRecentReferrers?: boolean;
     visitorFilterConfig: StatsFilterConfig;
     specialVisitorFilterConfig: StatsFilterConfig;
 }
 
-defineProps<Props>();
+const props = defineProps<Props>();
 
 const visitorState = defineModel<FilterState>('visitor', { required: true });
 const specialVisitorState = defineModel<FilterState>('specialVisitor', { required: true });
@@ -20,5 +23,6 @@ const specialVisitorState = defineModel<FilterState>('specialVisitor', { require
     <div class="flex flex-col gap-6">
         <AudienceStats v-model="visitorState" :data="visitorsFromPage" :filter-config="visitorFilterConfig" />
         <SpecialAudienceStats v-model="specialVisitorState" :data="visitorsFromSpecial" :filter-config="specialVisitorFilterConfig" />
+        <RecentReferrers v-if="props.showRecentReferrers" :data="props.recentReferrers" />
     </div>
 </template>

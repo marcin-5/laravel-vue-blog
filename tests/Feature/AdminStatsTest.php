@@ -7,6 +7,7 @@ use App\Models\Blog;
 use App\Models\MarkdownView;
 use App\Models\PageView;
 use App\Models\Post;
+use App\Models\RecentReferrer;
 use App\Models\User;
 use App\Queries\Stats\BlogViewsQuery;
 use App\Queries\Stats\PostViewsQuery;
@@ -139,6 +140,10 @@ class AdminStatsTest extends TestCase
     public function test_admin_full_request_with_audience_screen_returns_only_audience_stats(): void
     {
         $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+        RecentReferrer::factory()->create([
+            'origin' => 'https://search.example',
+            'visited_at' => '2025-01-02 03:04:05',
+        ]);
         $blogViewsQuery = \Mockery::mock(BlogViewsQuery::class);
         $blogViewsQuery->shouldNotReceive('handle');
         $postViewsQuery = \Mockery::mock(PostViewsQuery::class);
@@ -156,6 +161,8 @@ class AdminStatsTest extends TestCase
                 ->component('app/admin/Stats')
                 ->has('audienceStats.visitorsFromPage')
                 ->has('audienceStats.visitorsFromSpecial')
+                ->where('audienceStats.recentReferrers.0.origin', 'https://search.example')
+                ->where('audienceStats.recentReferrers.0.visited_at', '2025-01-02T02:04:05.000000Z')
                 ->missing('blogPostStats'),
             );
     }
@@ -163,6 +170,10 @@ class AdminStatsTest extends TestCase
     public function test_admin_partial_audience_reload_does_not_calculate_blog_or_post_stats(): void
     {
         $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+        RecentReferrer::factory()->create([
+            'origin' => null,
+            'visited_at' => '2025-01-02 03:04:05',
+        ]);
         $blogViewsQuery = \Mockery::mock(BlogViewsQuery::class);
         $blogViewsQuery->shouldNotReceive('handle');
         $postViewsQuery = \Mockery::mock(PostViewsQuery::class);
@@ -183,7 +194,15 @@ class AdminStatsTest extends TestCase
             ])
             ->get(route('admin.stats.index'))
             ->assertOk()
+            ->assertJsonStructure([
+                'props' => [
+                    'audienceStats' => [
+                        'recentReferrers' => ['*' => ['origin', 'visited_at']],
+                    ],
+                ],
+            ])
             ->assertJsonPath('props.audienceStats.visitorFilters.range', 'week')
+            ->assertJsonPath('props.audienceStats.recentReferrers.0.origin', null)
             ->assertJsonMissingPath('props.blogPostStats');
     }
 }

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Blogger;
 
 use App\Enums\UserRole;
+use App\Models\RecentReferrer;
 use App\Models\User;
 use App\Queries\Stats\BlogViewsQuery;
 use App\Queries\Stats\PostViewsQuery;
@@ -43,6 +44,10 @@ class StatsControllerTest extends TestCase
     public function test_blogger_partial_audience_reload_does_not_calculate_blog_or_post_stats(): void
     {
         $blogger = User::factory()->create(['role' => UserRole::Blogger->value]);
+        RecentReferrer::factory()->create([
+            'origin' => 'https://private.example',
+            'visited_at' => '2025-01-02 03:04:05',
+        ]);
         $blogViewsQuery = \Mockery::mock(BlogViewsQuery::class);
         $blogViewsQuery->shouldNotReceive('handle');
         $postViewsQuery = \Mockery::mock(PostViewsQuery::class);
@@ -64,6 +69,7 @@ class StatsControllerTest extends TestCase
             ->get(route('blogger.stats.index'))
             ->assertOk()
             ->assertJsonPath('props.audienceStats.visitorFilters.range', 'week')
+            ->assertJsonMissingPath('props.audienceStats.recentReferrers')
             ->assertJsonMissingPath('props.blogPostStats');
     }
 }

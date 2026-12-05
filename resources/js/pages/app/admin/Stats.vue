@@ -18,6 +18,7 @@ const statsPageConfig: StatsPageConfig = {
     storageKeyPrefix: 'admin.stats.index',
     showBloggerFilter: true,
     showBloggerColumn: true,
+    showRecentReferrers: true,
 };
 
 const statsPageProps = computed(() => mapStatsPageProps(props, statsPageConfig));

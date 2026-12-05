@@ -30,9 +30,14 @@ vi.mock('@inertiajs/vue3', () => ({
     })),
 }));
 
-vi.mock('@vueuse/core', () => ({
-    useDebounceFn: vi.fn((fn) => fn),
-}));
+vi.mock('@vueuse/core', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('@vueuse/core')>();
+
+    return {
+        ...actual,
+        useDebounceFn: vi.fn((fn) => fn),
+    };
+});
 
 vi.mock('@/composables/useMarkdownPreviewSection', () => ({
     useMarkdownPreviewSection: vi.fn(() => ({

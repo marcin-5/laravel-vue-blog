@@ -736,7 +736,8 @@
             "blog_views": "Wyświetlenia blogów",
             "post_views": "Wyświetlenia wpisów",
             "consent_views": "Wyświetlenia za zgodą",
-            "special_views": "Wyświetlenia anonimowe, botów i markdown"
+            "special_views": "Wyświetlenia anonimowe, botów i markdown",
+            "recent_referrers": "Ostatnie źródła odwiedzin"
         },
         "columns": {
             "blog": "Blog",
@@ -752,7 +753,9 @@
             "fingerprint": "Odcisk palca",
             "lifetime_visits": "Wizyty ogółem",
             "user_agent": "User agent",
-            "last_seen": "Ostatnio widziany"
+            "last_seen": "Ostatnio widziany",
+            "referrer": "Źródło",
+            "visited_at": "Czas wizyty"
         },
         "filters": {
             "range": "Zakres czasu",
@@ -797,6 +800,7 @@
             "last_viewed_desc": "Ostatnio wyświetlone ↓",
             "last_viewed_asc": "Ostatnio wyświetlone ↑"
         },
-        "no_data": "Brak danych"
+        "no_data": "Brak danych",
+        "no_referrer": "Brak źródła"
     }
 }

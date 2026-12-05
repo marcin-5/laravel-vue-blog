@@ -66,6 +66,8 @@ function updateScreen(value: AcceptableValue | undefined): void {
                 v-model:special-visitor="specialVisitorState"
                 :visitors-from-page="props.data.visitorsFromPage ?? []"
                 :visitors-from-special="props.data.visitorsFromSpecial ?? []"
+                :recent-referrers="props.data.recentReferrers ?? []"
+                :show-recent-referrers="props.config.showRecentReferrers"
                 :visitor-filter-config="visitorFilterConfig"
                 :special-visitor-filter-config="specialVisitorFilterConfig"
             />

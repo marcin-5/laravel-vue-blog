@@ -1,8 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Jobs;
 
 use App\Models\AnonymousView;
+use App\Models\RecentReferrer;
 use App\Models\UserAgent;
 use App\Services\UserAgentNormalizer;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -49,5 +52,9 @@ class StoreAnonymousView implements ShouldQueue
             'last_seen_at',
             'updated_at',
         ]);
+
+        if (isset($this->data['visited_at'])) {
+            RecentReferrer::storeWithinLimit($this->data['referrer_origin'] ?? null, $this->data['visited_at']);
+        }
     }
 }

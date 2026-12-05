@@ -1,8 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Jobs;
 
 use App\Models\PageView;
+use App\Models\RecentReferrer;
 use App\Models\UserAgent;
 use App\Models\VisitorLink;
 use Illuminate\Bus\Queueable;
@@ -64,6 +67,10 @@ class StorePageView implements ShouldQueue
         }
 
         $pageView = PageView::create($data);
+
+        if (isset($data['visited_at'])) {
+            RecentReferrer::storeWithinLimit($data['referrer_origin'] ?? null, $data['visited_at']);
+        }
 
         if (!class_exists(Redis::class)) {
             return;
