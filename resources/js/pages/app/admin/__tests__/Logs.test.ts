@@ -35,6 +35,7 @@ vi.mock('@/components/ui/select', async () => {
 
     return {
         Select: defineComponent({
+            // eslint-disable-next-line vue/no-reserved-component-names
             name: 'Select',
             props: ['modelValue', 'disabled'],
             emits: ['update:modelValue'],
