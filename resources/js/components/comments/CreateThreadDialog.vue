@@ -1,15 +1,9 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import type { Thread } from '@/types/blog.types';
 import { computed, ref, watch } from 'vue';
@@ -81,19 +75,28 @@ function submit(): void {
                 <div class="space-y-4">
                     <div class="grid gap-2">
                         <Label for="thread-title">{{ t('comments.create_thread.subject', 'Topic') }}</Label>
-                        <Input id="thread-title" v-model="title" required :placeholder="t('comments.create_thread.subject_placeholder', 'Discussion topic')" />
+                        <Input
+                            id="thread-title"
+                            v-model="title"
+                            required
+                            :placeholder="t('comments.create_thread.subject_placeholder', 'Discussion topic')"
+                        />
                     </div>
 
                     <div v-if="!isGroup" class="grid gap-2">
                         <Label for="thread-visibility">{{ t('comments.create_thread.visibility', 'Visibility') }}</Label>
-                        <select
-                            id="thread-visibility"
-                            v-model="visibility"
-                            class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
-                        >
-                            <option value="public">{{ t('comments.visibility.public', 'Public') }}</option>
-                            <option value="registered">{{ t('comments.visibility.registered', 'Registered users') }}</option>
-                        </select>
+                        <Select v-model="visibility">
+                            <SelectTrigger
+                                id="thread-visibility"
+                                class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+                            >
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="public">{{ t('comments.visibility.public', 'Public') }}</SelectItem>
+                                <SelectItem value="registered">{{ t('comments.visibility.registered', 'Registered users') }}</SelectItem>
+                            </SelectContent>
+                        </Select>
                     </div>
 
                     <div class="grid gap-2">

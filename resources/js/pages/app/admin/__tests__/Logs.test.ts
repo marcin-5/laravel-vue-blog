@@ -1,6 +1,7 @@
+import { Select } from '@/components/ui/select';
+import { clear as clearLogs } from '@/routes/admin/logs';
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { clear as clearLogs } from '@/routes/admin/logs';
 import Logs from '../Logs.vue';
 
 const mocks = vi.hoisted(() => ({
@@ -29,6 +30,28 @@ vi.mock('@inertiajs/vue3', async () => {
 vi.mock('@/layouts/AppLayout.vue', () => ({ default: { template: '<main><slot /></main>' } }));
 vi.mock('@/components/admin/IndexNowFailures.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('@/components/ui/button', () => ({ Button: { template: '<button><slot /></button>' } }));
+vi.mock('@/components/ui/select', async () => {
+    const { defineComponent } = await import('vue');
+
+    return {
+        Select: defineComponent({
+            name: 'Select',
+            props: ['modelValue', 'disabled'],
+            emits: ['update:modelValue'],
+            template: '<div><slot /></div>',
+        }),
+        SelectContent: defineComponent({ template: '<div><slot /></div>' }),
+        SelectItem: defineComponent({
+            props: ['value'],
+            template: '<div><slot /></div>',
+        }),
+        SelectTrigger: defineComponent({
+            inheritAttrs: false,
+            template: '<button v-bind="$attrs"><slot /></button>',
+        }),
+        SelectValue: defineComponent({ template: '<span><slot /></span>' }),
+    };
+});
 vi.mock('@lucide/vue', () => ({ LoaderCircle: { template: '<span />' } }));
 vi.mock('vue-i18n', () => ({
     useI18n: () => ({
@@ -50,7 +73,10 @@ function mountLogsPage() {
             type: 'indexnow',
             perPage: 25,
             perPageOptions: [10, 25],
-            logTypes: [{ value: 'indexnow', label: 'IndexNow' }],
+            logTypes: [
+                { value: 'indexnow', label: 'IndexNow' },
+                { value: 'activity', label: 'Activity' },
+            ],
             indexNowFailureCount: 0,
         },
     });
@@ -71,7 +97,7 @@ describe('Logs.vue', () => {
         mocks.post.mockResolvedValue({ cleared: 2 });
 
         const wrapper = mountLogsPage();
-        await wrapper.get('[data-testid="logs-retention-period"]').setValue('week');
+        wrapper.findAllComponents(Select)[2].vm.$emit('update:modelValue', 'week');
         await wrapper.get('[data-testid="logs-clear-submissions"]').trigger('click');
         await flushPromises();
 
@@ -80,6 +106,27 @@ describe('Logs.vue', () => {
         expect(mocks.post).toHaveBeenCalledWith(clearLogs.url());
         expect(mocks.reload).toHaveBeenCalledWith();
         expect(wrapper.get('[role="status"]').text()).toContain('admin.logs.clear_success:2');
+    });
+
+    it('updates filters from select values and keeps page size numeric', () => {
+        const wrapper = mountLogsPage();
+        const selects = wrapper.findAllComponents(Select);
+
+        selects[0].vm.$emit('update:modelValue', 'activity');
+        selects[1].vm.$emit('update:modelValue', '10');
+
+        expect(mocks.get).toHaveBeenNthCalledWith(
+            1,
+            expect.any(String),
+            { type: 'activity', per_page: 25 },
+            expect.objectContaining({ preserveState: true, preserveScroll: true, replace: true }),
+        );
+        expect(mocks.get).toHaveBeenNthCalledWith(
+            2,
+            expect.any(String),
+            { type: 'indexnow', per_page: 10 },
+            expect.objectContaining({ preserveState: true, preserveScroll: true, replace: true }),
+        );
     });
 
     it('does not send a clear request when confirmation is cancelled', async () => {

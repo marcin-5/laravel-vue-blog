@@ -1,3 +1,4 @@
+import { Select } from '@/components/ui/select';
 import { router } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,18 +8,25 @@ import RecommendedLinkSections from '../RecommendedLinkSections.vue';
 const mocks = vi.hoisted(() => ({
     put: vi.fn(),
     toast: vi.fn(),
+    form: {} as Record<string, unknown>,
 }));
 
 vi.mock('@inertiajs/vue3', () => ({
     router: { put: mocks.put, delete: vi.fn() },
-    useForm: (data: Record<string, unknown>) => ({
-        ...data,
-        errors: {},
-        processing: false,
-        clearErrors: vi.fn(),
-        patch: vi.fn(),
-        reset: vi.fn(),
-    }),
+    useForm: (data: Record<string, unknown>) => {
+        const form = {
+            ...data,
+            errors: {},
+            processing: false,
+            clearErrors: vi.fn(),
+            patch: vi.fn(),
+            reset: vi.fn(),
+        };
+
+        mocks.form = form;
+
+        return form;
+    },
 }));
 
 vi.mock('@/composables/useToast', () => ({
@@ -62,5 +70,24 @@ describe('RecommendedLinkSections.vue', () => {
             title: 'blogger.recommended_links.reorder_failed',
             variant: 'destructive',
         });
+    });
+
+    it('maps selected categories to numeric IDs and uncategorized to null', async () => {
+        const wrapper = mount(RecommendedLinkSections, {
+            props: {
+                blogId: 7,
+                categories: [{ id: 9, name: 'Resources', display_order: 0 }],
+                recommendedLinks: initialLinks,
+            },
+        });
+
+        await wrapper.find('button[aria-label="blogger.recommended_links.edit"]').trigger('click');
+        const categorySelect = wrapper.findComponent(Select);
+
+        categorySelect.vm.$emit('update:modelValue', '9');
+        expect(mocks.form.category_id).toBe(9);
+
+        categorySelect.vm.$emit('update:modelValue', 'uncategorized');
+        expect(mocks.form.category_id).toBeNull();
     });
 });

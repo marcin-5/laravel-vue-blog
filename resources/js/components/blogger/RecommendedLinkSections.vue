@@ -1,10 +1,16 @@
 <script lang="ts" setup>
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/composables/useToast';
-import { destroy as destroyRecommendedLink, reorder as reorderRecommendedLinks, update as updateRecommendedLink } from '@/routes/blogger/recommended-links';
+import {
+    destroy as destroyRecommendedLink,
+    reorder as reorderRecommendedLinks,
+    update as updateRecommendedLink,
+} from '@/routes/blogger/recommended-links';
 import { router, useForm } from '@inertiajs/vue3';
 import { ArrowDown, ArrowUp, Pencil, Trash2 } from '@lucide/vue';
+import type { AcceptableValue } from 'reka-ui';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -85,6 +91,21 @@ function cancelEdit() {
     editForm.clearErrors();
 }
 
+function updateCategory(value: AcceptableValue): void {
+    if (value === 'uncategorized') {
+        editForm.category_id = null;
+        return;
+    }
+
+    if (typeof value === 'string') {
+        const category = props.categories.find((item) => item.id.toString() === value);
+
+        if (category) {
+            editForm.category_id = category.id;
+        }
+    }
+}
+
 function submitEdit(linkId: number) {
     editForm.patch(updateRecommendedLink.url([props.blogId, linkId]), {
         preserveScroll: true,
@@ -113,9 +134,7 @@ function moveLink(section: LinkSection, index: number, direction: -1 | 1) {
     const reorderedIds = orderedSectionLinks.map((item) => item.id);
     const reorderedOrder = new Map(reorderedIds.map((id, displayOrder) => [id, displayOrder]));
 
-    links.value = links.value.map((item) =>
-        reorderedOrder.has(item.id) ? { ...item, display_order: reorderedOrder.get(item.id)! } : item,
-    );
+    links.value = links.value.map((item) => (reorderedOrder.has(item.id) ? { ...item, display_order: reorderedOrder.get(item.id)! } : item));
     isReordering.value = true;
 
     router.put(
@@ -148,14 +167,16 @@ function moveLink(section: LinkSection, index: number, direction: -1 | 1) {
         >
             <header class="flex items-center justify-between gap-4 border-b border-sidebar-border/70 px-4 py-3 sm:px-5">
                 <h2 class="font-semibold">{{ section.name }}</h2>
-                <span class="rounded-full bg-muted px-2.5 py-1 text-xs tabular-nums text-muted-foreground">{{ section.links.length }}</span>
+                <span class="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground tabular-nums">{{ section.links.length }}</span>
             </header>
 
             <ol v-if="section.links.length" class="divide-y divide-sidebar-border/60">
                 <li v-for="(link, index) in section.links" :key="link.id" class="px-4 py-4 sm:px-5">
                     <form v-if="editingId === link.id" class="space-y-4" @submit.prevent="submitEdit(link.id)">
                         <div>
-                            <label :for="`edit-url-${link.id}`" class="mb-1 block text-sm font-medium">{{ t('blogger.recommended_links.url') }}</label>
+                            <label :for="`edit-url-${link.id}`" class="mb-1 block text-sm font-medium">{{
+                                t('blogger.recommended_links.url')
+                            }}</label>
                             <input
                                 :id="`edit-url-${link.id}`"
                                 v-model="editForm.url"
@@ -166,7 +187,9 @@ function moveLink(section: LinkSection, index: number, direction: -1 | 1) {
                             <InputError :message="editForm.errors.url" />
                         </div>
                         <div>
-                            <label :for="`edit-name-${link.id}`" class="mb-1 block text-sm font-medium">{{ t('blogger.recommended_links.name') }}</label>
+                            <label :for="`edit-name-${link.id}`" class="mb-1 block text-sm font-medium">{{
+                                t('blogger.recommended_links.name')
+                            }}</label>
                             <input
                                 :id="`edit-name-${link.id}`"
                                 v-model="editForm.name"
@@ -176,7 +199,9 @@ function moveLink(section: LinkSection, index: number, direction: -1 | 1) {
                             <InputError :message="editForm.errors.name" />
                         </div>
                         <div>
-                            <label :for="`edit-description-${link.id}`" class="mb-1 block text-sm font-medium">{{ t('blogger.recommended_links.description') }}</label>
+                            <label :for="`edit-description-${link.id}`" class="mb-1 block text-sm font-medium">{{
+                                t('blogger.recommended_links.description')
+                            }}</label>
                             <textarea
                                 :id="`edit-description-${link.id}`"
                                 v-model="editForm.description"
@@ -186,15 +211,23 @@ function moveLink(section: LinkSection, index: number, direction: -1 | 1) {
                             <InputError :message="editForm.errors.description" />
                         </div>
                         <div>
-                            <label :for="`edit-category-${link.id}`" class="mb-1 block text-sm font-medium">{{ t('blogger.recommended_links.category') }}</label>
-                            <select
-                                :id="`edit-category-${link.id}`"
-                                v-model="editForm.category_id"
-                                class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                            >
-                                <option :value="null">{{ t('blogger.recommended_links.uncategorized') }}</option>
-                                <option v-for="category in props.categories" :key="category.id" :value="category.id">{{ category.name }}</option>
-                            </select>
+                            <label :for="`edit-category-${link.id}`" class="mb-1 block text-sm font-medium">{{
+                                t('blogger.recommended_links.category')
+                            }}</label>
+                            <Select :model-value="editForm.category_id?.toString() ?? 'uncategorized'" @update:model-value="updateCategory">
+                                <SelectTrigger
+                                    :id="`edit-category-${link.id}`"
+                                    class="h-auto w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                >
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="uncategorized">{{ t('blogger.recommended_links.uncategorized') }}</SelectItem>
+                                    <SelectItem v-for="category in props.categories" :key="category.id" :value="category.id.toString()">
+                                        {{ category.name }}
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
                             <InputError :message="editForm.errors.category_id" />
                         </div>
                         <div class="flex gap-2">

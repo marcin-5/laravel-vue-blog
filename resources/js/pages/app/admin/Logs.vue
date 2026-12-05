@@ -3,9 +3,11 @@ import { clear, index as logsIndex } from '@/routes/admin/logs';
 import AppLayout from '@/layouts/AppLayout.vue';
 import IndexNowFailures from '@/components/admin/IndexNowFailures.vue';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { BreadcrumbItem } from '@/types';
 import { Head, Link, router, useHttp } from '@inertiajs/vue3';
 import { LoaderCircle } from '@lucide/vue';
+import type { AcceptableValue } from 'reka-ui';
 import { useI18n } from 'vue-i18n';
 import { computed, shallowRef } from 'vue';
 
@@ -64,6 +66,18 @@ function updateFilters(filters: Record<string, string | number>): void {
     router.get(logsIndex.url(), filters, { preserveState: true, preserveScroll: true, replace: true });
 }
 
+function updateTypeFilter(value: AcceptableValue): void {
+    if (typeof value === 'string') {
+        updateFilters({ type: value, per_page: props.perPage });
+    }
+}
+
+function updatePerPageFilter(value: AcceptableValue): void {
+    if (typeof value === 'string') {
+        updateFilters({ type: props.type, per_page: Number(value) });
+    }
+}
+
 async function clearOldSubmissions(): Promise<void> {
     if (isClearing.value || !window.confirm(t('admin.logs.clear_confirm', { period: periodLabel.value }))) {
         return;
@@ -92,25 +106,29 @@ async function clearOldSubmissions(): Promise<void> {
             <div class="flex flex-wrap items-end gap-4">
                 <label class="flex flex-col gap-2 text-sm font-medium">
                     {{ t('admin.logs.type') }}
-                    <select
-                        :value="props.type"
-                        class="rounded-md border bg-background px-3 py-2"
-                        @change="updateFilters({ type: ($event.target as HTMLSelectElement).value, per_page: props.perPage })"
-                    >
-                        <option v-for="logType in props.logTypes" :key="logType.value" :value="logType.value">
-                            {{ t(`admin.logs.${logType.value}`) }}
-                        </option>
-                    </select>
+                    <Select :model-value="props.type" @update:model-value="updateTypeFilter">
+                        <SelectTrigger class="h-auto rounded-md border bg-background px-3 py-2">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem v-for="logType in props.logTypes" :key="logType.value" :value="logType.value">
+                                {{ t(`admin.logs.${logType.value}`) }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
                 </label>
                 <label class="flex flex-col gap-2 text-sm font-medium">
                     {{ t('list.per_page') }}
-                    <select
-                        :value="props.perPage"
-                        class="rounded-md border bg-background px-3 py-2"
-                        @change="updateFilters({ type: props.type, per_page: Number(($event.target as HTMLSelectElement).value) })"
-                    >
-                        <option v-for="pageSize in props.perPageOptions" :key="pageSize" :value="pageSize">{{ pageSize }}</option>
-                    </select>
+                    <Select :model-value="props.perPage.toString()" @update:model-value="updatePerPageFilter">
+                        <SelectTrigger class="h-auto rounded-md border bg-background px-3 py-2">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem v-for="pageSize in props.perPageOptions" :key="pageSize" :value="pageSize.toString()">
+                                {{ pageSize }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
                 </label>
             </div>
 
@@ -121,16 +139,16 @@ async function clearOldSubmissions(): Promise<void> {
                 </div>
                 <label class="flex flex-col gap-2 text-sm font-medium">
                     {{ t('admin.logs.retention_period') }}
-                    <select
-                        v-model="http.period"
-                        :disabled="isClearing"
-                        class="rounded-md border bg-background px-3 py-2"
-                        data-testid="logs-retention-period"
-                    >
-                        <option v-for="period in retentionPeriods" :key="period" :value="period">
-                            {{ t(`admin.logs.retention_periods.${period}`) }}
-                        </option>
-                    </select>
+                    <Select v-model="http.period" :disabled="isClearing">
+                        <SelectTrigger class="h-auto rounded-md border bg-background px-3 py-2" data-testid="logs-retention-period">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem v-for="period in retentionPeriods" :key="period" :value="period">
+                                {{ t(`admin.logs.retention_periods.${period}`) }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
                 </label>
                 <Button :disabled="isClearing" data-testid="logs-clear-submissions" type="button" variant="destructive" @click="clearOldSubmissions">
                     <LoaderCircle v-if="isClearing" aria-hidden="true" class="size-4 animate-spin" />

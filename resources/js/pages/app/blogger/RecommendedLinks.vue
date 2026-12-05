@@ -2,6 +2,7 @@
 import InputError from '@/components/InputError.vue';
 import RecommendedLinkSections from '@/components/blogger/RecommendedLinkSections.vue';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { index, store } from '@/routes/blogger/recommended-links';
@@ -10,6 +11,7 @@ import { dashboard } from '@/routes';
 import { index as blogsIndex } from '@/routes/blogs';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ArrowLeft } from '@lucide/vue';
+import type { AcceptableValue } from 'reka-ui';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -49,6 +51,21 @@ function submitCreate() {
         preserveScroll: true,
         onSuccess: () => createForm.reset(),
     });
+}
+
+function updateCategory(value: AcceptableValue): void {
+    if (value === 'uncategorized') {
+        createForm.category_id = null;
+        return;
+    }
+
+    if (typeof value === 'string') {
+        const category = props.categories.find((item) => item.id.toString() === value);
+
+        if (category) {
+            createForm.category_id = category.id;
+        }
+    }
 }
 </script>
 
@@ -99,14 +116,20 @@ function submitCreate() {
                 </div>
                 <div class="order-first flex-1 space-y-1.5 sm:order-0">
                     <label class="text-sm font-medium" for="recommended-link-category">{{ t('blogger.recommended_links.category') }}</label>
-                    <select
-                        id="recommended-link-category"
-                        v-model="createForm.category_id"
-                        class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                    >
-                        <option :value="null">{{ t('blogger.recommended_links.uncategorized') }}</option>
-                        <option v-for="category in props.categories" :key="category.id" :value="category.id">{{ category.name }}</option>
-                    </select>
+                    <Select :model-value="createForm.category_id?.toString() ?? 'uncategorized'" @update:model-value="updateCategory">
+                        <SelectTrigger
+                            id="recommended-link-category"
+                            class="h-auto w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        >
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="uncategorized">{{ t('blogger.recommended_links.uncategorized') }}</SelectItem>
+                            <SelectItem v-for="category in props.categories" :key="category.id" :value="category.id.toString()">
+                                {{ category.name }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
                     <InputError :message="createForm.errors.category_id" />
                 </div>
                 <Button :disabled="createForm.processing" type="submit" variant="constructive">
