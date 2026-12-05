@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useUserPermissions } from '@/composables/useUserPermissions';
 import { useForm } from '@inertiajs/vue3';
@@ -58,7 +59,7 @@ function submitCreate() {
         <div class="mb-2 text-sm font-medium">{{ $t('admin.users.create.title') }}</div>
         <form class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-6" @submit.prevent="submitCreate">
             <div>
-                <input
+                <Input
                     id="new-name"
                     v-model="createForm.name"
                     :placeholder="$t('admin.users.create.name')"
@@ -69,7 +70,7 @@ function submitCreate() {
                 <InputError :message="createForm.errors.name" />
             </div>
             <div>
-                <input
+                <Input
                     id="new-email"
                     v-model="createForm.email"
                     :placeholder="$t('admin.users.create.email')"
@@ -80,7 +81,7 @@ function submitCreate() {
                 <InputError :message="createForm.errors.email" />
             </div>
             <div>
-                <input
+                <Input
                     id="new-password"
                     v-model="createForm.password"
                     :placeholder="$t('admin.users.create.password')"
@@ -102,14 +103,15 @@ function submitCreate() {
                 <InputError :message="createForm.errors.role" />
             </div>
             <div>
-                <input
+                <Input
                     id="new-blog-quota"
-                    v-model.number="createForm.blog_quota"
+                    :model-value="createForm.blog_quota ?? ''"
                     :disabled="!canEditNewQuota"
                     :placeholder="$t('admin.users.create.blog_quota')"
                     class="w-full rounded-md border bg-background px-2 py-1 text-foreground"
                     min="0"
                     type="number"
+                    @update:model-value="createForm.blog_quota = $event === '' ? null : Number($event)"
                 />
                 <InputError :message="createForm.errors.blog_quota" />
             </div>

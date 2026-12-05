@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import PostFormField from '@/components/blogger/PostFormField.vue';
+import { Input } from '@/components/ui/input';
 
 interface Props {
     id: string;
@@ -32,10 +33,10 @@ function handleInput(event: Event) {
                 class="h-6 w-9 shrink-0 rounded border border-border"
                 data-testid="color-preview"
             ></span>
-            <input
+            <Input
                 :id="props.id"
                 :placeholder="props.placeholder"
-                :value="props.modelValue ?? ''"
+                :model-value="props.modelValue ?? ''"
                 class="w-full rounded border border-border bg-background p-2 text-foreground"
                 type="text"
                 @input="handleInput"

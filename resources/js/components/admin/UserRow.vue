@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useUserPermissions } from '@/composables/useUserPermissions';
 import type { Role, UserRow as UserRowType, UserWithQuota } from '@/types/admin.types';
@@ -54,6 +55,13 @@ function cloneUser(user: UserRowType): UserRowType {
 
 function getQuotaOrDefault(quota: number | null): number {
     return quota ?? 0;
+}
+
+function updateBlogQuota(value: string | number): void {
+    editableUser.value = {
+        ...editableUser.value,
+        blog_quota: value === '' ? null : Number(value),
+    };
 }
 
 function resetOriginal(user: UserRowType): void {
@@ -113,12 +121,13 @@ watch(
             </Select>
         </td>
         <td class="py-2 pr-4">
-            <input
-                v-model.number="editableUser.blog_quota"
+            <Input
+                :model-value="editableUser.blog_quota ?? ''"
                 :disabled="!canEditUserQuota"
                 class="w-24 rounded-md border bg-background px-2 py-1 text-foreground"
                 min="0"
                 type="number"
+                @update:model-value="updateBlogQuota"
             />
         </td>
         <td class="py-2 pr-4">

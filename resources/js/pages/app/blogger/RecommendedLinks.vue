@@ -2,6 +2,7 @@
 import InputError from '@/components/InputError.vue';
 import RecommendedLinkSections from '@/components/blogger/RecommendedLinkSections.vue';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
@@ -94,12 +95,12 @@ function updateCategory(value: AcceptableValue): void {
             <form class="space-y-4 rounded-xl border border-sidebar-border/70 bg-card p-5 shadow-sm" @submit.prevent="submitCreate">
                 <div>
                     <label class="mb-1 block text-sm font-medium" for="recommended-link-url">{{ t('blogger.recommended_links.url') }}</label>
-                    <input id="recommended-link-url" v-model="createForm.url" class="w-full rounded-md border px-3 py-2" required type="url" />
+                    <Input id="recommended-link-url" v-model="createForm.url" class="w-full rounded-md border px-3 py-2" required type="url" />
                     <InputError :message="createForm.errors.url" />
                 </div>
                 <div>
                     <label class="mb-1 block text-sm font-medium" for="recommended-link-name">{{ t('blogger.recommended_links.name') }}</label>
-                    <input id="recommended-link-name" v-model="createForm.name" class="w-full rounded-md border px-3 py-2" type="text" />
+                    <Input id="recommended-link-name" v-model="createForm.name" class="w-full rounded-md border px-3 py-2" type="text" />
                     <InputError :message="createForm.errors.name" />
                 </div>
                 <div>

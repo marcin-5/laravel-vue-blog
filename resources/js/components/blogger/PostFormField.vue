@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import InputError from '@/components/InputError.vue';
+import { Input } from '@/components/ui/input';
 import { InfoIcon } from '@lucide/vue';
 
 interface Props {
@@ -44,13 +45,13 @@ function handleInput(event: Event) {
             </label>
             <slot name="header-actions" />
         </div>
-        <input
+        <Input
             v-if="props.type === 'input'"
             :id="props.id"
             :class="['block w-full rounded-md border px-3 py-2', props.inputClass]"
             :placeholder="props.placeholder"
             :required="props.required"
-            :value="modelValue ?? ''"
+            :model-value="modelValue ?? ''"
             type="text"
             @input="handleInput"
         />

@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import type { BlogVerificationRow } from '@/types/admin.types';
 import { useForm } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -30,7 +31,7 @@ function saveToken(): void {
         <td class="py-2 pr-4">{{ props.blog.owner_name }}</td>
         <td class="min-w-72 py-2 pr-4">
             <label class="sr-only" :for="`bing-token-${props.blog.id}`">{{ t('blogger.verification.token') }}</label>
-            <input
+            <Input
                 :id="`bing-token-${props.blog.id}`"
                 v-model="form.bing_site_verification_token"
                 class="w-full rounded-md border px-2 py-1"

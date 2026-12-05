@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { NewsletterSubscription, NewsletterTranslate } from '@/types/newsletter.types';
 
@@ -33,8 +34,8 @@ const onChangeSendDay = (value: unknown) => {
         <template v-if="props.modelValue.frequency === 'daily'">
             <div class="flex items-center gap-2">
                 <span class="w-24 text-xs text-secondary-foreground">{{ props.t('form.weekday') }}:</span>
-                <input
-                    :value="props.modelValue.send_time ?? ''"
+                <Input
+                    :model-value="props.modelValue.send_time ?? ''"
                     class="w-20 rounded-md border border-input bg-background px-2 py-1 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                     type="time"
                     @input="onChangeSendTime(($event.target as HTMLInputElement).value)"
@@ -42,8 +43,8 @@ const onChangeSendDay = (value: unknown) => {
             </div>
             <div class="flex items-center gap-2">
                 <span class="w-24 text-xs text-secondary-foreground">{{ props.t('form.weekend') }}:</span>
-                <input
-                    :value="props.modelValue.send_time_weekend ?? ''"
+                <Input
+                    :model-value="props.modelValue.send_time_weekend ?? ''"
                     class="w-20 rounded-md border border-input bg-background px-2 py-1 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                     type="time"
                     @input="onChangeSendTimeWeekend(($event.target as HTMLInputElement).value)"
@@ -53,8 +54,8 @@ const onChangeSendDay = (value: unknown) => {
 
         <!-- Weekly schedule -->
         <div v-else-if="props.modelValue.frequency === 'weekly'" class="flex items-center gap-2">
-            <input
-                :value="props.modelValue.send_time ?? ''"
+            <Input
+                :model-value="props.modelValue.send_time ?? ''"
                 class="w-20 rounded-md border border-input bg-background px-2 py-1 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                 type="time"
                 @input="onChangeSendTime(($event.target as HTMLInputElement).value)"

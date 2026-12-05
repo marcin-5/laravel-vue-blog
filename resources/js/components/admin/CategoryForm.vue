@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { i18n } from '@/i18n';
 import { useForm } from '@inertiajs/vue3';
@@ -51,7 +52,7 @@ function submitCreate() {
             </div>
             <div class="min-w-64">
                 <label class="mb-1 block text-sm font-medium" for="new-name">{{ t('admin.categories.name_label') }}</label>
-                <input id="new-name" v-model="createForm.name" class="block w-full rounded-md border px-3 py-2" required type="text" />
+                <Input id="new-name" v-model="createForm.name" class="block w-full rounded-md border px-3 py-2" required type="text" />
                 <InputError :message="createForm.errors.name" />
             </div>
             <div>

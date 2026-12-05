@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { store as storeRecommendedLinkCategory, update as updateRecommendedLinkCategory } from '@/routes/blogger/recommended-link-categories';
 import { useForm } from '@inertiajs/vue3';
 import { watch } from 'vue';
@@ -70,7 +71,7 @@ function cancel() {
         <form class="flex flex-col gap-3 sm:flex-row sm:items-end" @submit.prevent="submit">
             <div class="min-w-0 flex-1 space-y-1.5">
                 <label class="text-sm font-medium" for="recommended-link-category-name">{{ t('blogger.recommended_link_categories.name') }}</label>
-                <input
+                <Input
                     id="recommended-link-category-name"
                     v-model="form.name"
                     autocomplete="off"

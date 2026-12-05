@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import InputError from '@/components/InputError.vue';
+import { Input } from '@/components/ui/input';
 
 interface Props {
     id: string;
@@ -34,12 +35,12 @@ function handleInput(event: Event) {
 <template>
     <div>
         <label :for="props.id" class="mb-1 block text-sm font-medium">{{ props.label }}</label>
-        <input
+        <Input
             :id="props.id"
             :max="props.max"
             :min="props.min"
             :step="props.step"
-            :value="props.modelValue"
+            :model-value="props.modelValue"
             class="block w-full rounded-md border px-3 py-2"
             type="number"
             @input="handleInput"

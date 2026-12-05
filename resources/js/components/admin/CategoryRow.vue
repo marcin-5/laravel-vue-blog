@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { i18n } from '@/i18n';
 import type { CategoryRow } from '@/types/admin.types';
@@ -123,7 +124,7 @@ watch(
                 </div>
                 <div class="flex-1">
                     <label :for="`edit-name-${category.id}`" class="sr-only">{{ t('admin.categories.name_label') }}</label>
-                    <input :id="`edit-name-${category.id}`" v-model="editForm.name" class="w-full rounded-md border px-2 py-1" required type="text" />
+                    <Input :id="`edit-name-${category.id}`" v-model="editForm.name" class="w-full rounded-md border px-2 py-1" required type="text" />
                     <InputError :message="editForm.errors.name" />
                 </div>
             </div>

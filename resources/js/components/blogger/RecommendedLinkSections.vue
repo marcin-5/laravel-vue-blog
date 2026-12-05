@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/composables/useToast';
 import {
@@ -177,7 +178,7 @@ function moveLink(section: LinkSection, index: number, direction: -1 | 1) {
                             <label :for="`edit-url-${link.id}`" class="mb-1 block text-sm font-medium">{{
                                 t('blogger.recommended_links.url')
                             }}</label>
-                            <input
+                            <Input
                                 :id="`edit-url-${link.id}`"
                                 v-model="editForm.url"
                                 class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
@@ -190,7 +191,7 @@ function moveLink(section: LinkSection, index: number, direction: -1 | 1) {
                             <label :for="`edit-name-${link.id}`" class="mb-1 block text-sm font-medium">{{
                                 t('blogger.recommended_links.name')
                             }}</label>
-                            <input
+                            <Input
                                 :id="`edit-name-${link.id}`"
                                 v-model="editForm.name"
                                 class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
