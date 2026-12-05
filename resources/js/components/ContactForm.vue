@@ -3,6 +3,7 @@ import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/composables/useToast';
 import { useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from '@lucide/vue';
@@ -94,12 +95,11 @@ function submit() {
                 </div>
                 <div class="grid gap-2">
                     <Label for="contact-message">{{ t('contact.form.message', 'Message') }}</Label>
-                    <textarea
+                    <Textarea
                         id="contact-message"
                         name="message"
                         v-model="form.message"
                         :placeholder="t('contact.form.placeholders.message', 'Write your message...')"
-                        autocomplete="off"
                         class="flex min-h-30 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                         required
                         rows="6"

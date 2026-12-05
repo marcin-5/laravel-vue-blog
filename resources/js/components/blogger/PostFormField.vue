@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import InputError from '@/components/InputError.vue';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { InfoIcon } from '@lucide/vue';
 
 interface Props {
@@ -55,7 +56,7 @@ function handleInput(event: Event) {
             type="text"
             @input="handleInput"
         />
-        <textarea
+        <Textarea
             v-else-if="props.type === 'textarea'"
             :id="props.id"
             :class="['block w-full rounded-md border px-3 py-2', props.inputClass]"

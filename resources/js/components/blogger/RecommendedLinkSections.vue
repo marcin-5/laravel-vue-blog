@@ -3,6 +3,7 @@ import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/composables/useToast';
 import {
     destroy as destroyRecommendedLink,
@@ -203,7 +204,7 @@ function moveLink(section: LinkSection, index: number, direction: -1 | 1) {
                             <label :for="`edit-description-${link.id}`" class="mb-1 block text-sm font-medium">{{
                                 t('blogger.recommended_links.description')
                             }}</label>
-                            <textarea
+                            <Textarea
                                 :id="`edit-description-${link.id}`"
                                 v-model="editForm.description"
                                 class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"

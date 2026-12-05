@@ -4,6 +4,7 @@ import RecommendedLinkSections from '@/components/blogger/RecommendedLinkSection
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { index, store } from '@/routes/blogger/recommended-links';
@@ -107,7 +108,7 @@ function updateCategory(value: AcceptableValue): void {
                     <label class="mb-1 block text-sm font-medium" for="recommended-link-description">{{
                         t('blogger.recommended_links.description')
                     }}</label>
-                    <textarea
+                    <Textarea
                         id="recommended-link-description"
                         v-model="createForm.description"
                         class="w-full rounded-md border px-3 py-2"
