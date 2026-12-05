@@ -6,6 +6,7 @@ export interface UseStatsFiltersOptions {
     route: StatsPageRoute;
     storageKeyPrefix: string;
     showBloggerFilter?: boolean;
+    skipInitialApply?: boolean;
 }
 
 export interface StatsFiltersState {
@@ -212,7 +213,7 @@ export function useStatsFilters(
         const visitorChanged = JSON.stringify(visitorState.value) !== JSON.stringify(serverFilters.visitor);
         const specialVisitorChanged = JSON.stringify(specialVisitorState.value) !== JSON.stringify(serverFilters.specialVisitor);
 
-        if (blogChanged || postChanged || visitorChanged || specialVisitorChanged) {
+        if (!options.skipInitialApply && (blogChanged || postChanged || visitorChanged || specialVisitorChanged)) {
             applyFilters();
         }
     });

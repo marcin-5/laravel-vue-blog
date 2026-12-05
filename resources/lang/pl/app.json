@@ -726,6 +726,12 @@
         }
     },
     "stats": {
+        "screens": {
+            "label": "Ekran statystyk",
+            "blog_posts": "Blogi i wpisy",
+            "audience": "Odbiorcy",
+            "loading": "Ładowanie statystyk"
+        },
         "sections": {
             "blog_views": "Wyświetlenia blogów",
             "post_views": "Wyświetlenia wpisów",

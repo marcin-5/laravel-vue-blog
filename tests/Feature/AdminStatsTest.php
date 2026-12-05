@@ -8,6 +8,9 @@ use App\Models\MarkdownView;
 use App\Models\PageView;
 use App\Models\Post;
 use App\Models\User;
+use App\Queries\Stats\BlogViewsQuery;
+use App\Queries\Stats\PostViewsQuery;
+use App\Queries\Stats\VisitorViewsQuery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -47,10 +50,11 @@ class AdminStatsTest extends TestCase
             ->assertOk()
             ->assertInertia(fn(Assert $page) => $page
                 ->component('app/admin/Stats')
-                ->has('posts', 1)
-                ->where('posts.0.title', 'Top Post')
-                ->where('posts.0.views', 1)
-                ->where('posts.0.markdown_views', 5)
+                ->has('blogPostStats.posts', 1)
+                ->where('blogPostStats.posts.0.title', 'Top Post')
+                ->where('blogPostStats.posts.0.views', 1)
+                ->where('blogPostStats.posts.0.markdown_views', 5)
+                ->missing('audienceStats')
                 ->has('translations')
                 ->where('translations.messages.blogger.stats.timeline_title', 'Posts Timeline'),
             );
@@ -80,7 +84,7 @@ class AdminStatsTest extends TestCase
             ->assertOk()
             ->assertInertia(fn(Assert $page) => $page
                 ->component('app/admin/Stats')
-                ->has('posts', 0),
+                ->has('blogPostStats.posts', 0),
             );
 
         // Request with posts_range=month -> should see the post
@@ -90,10 +94,10 @@ class AdminStatsTest extends TestCase
             ->assertOk()
             ->assertInertia(fn(Assert $page) => $page
                 ->component('app/admin/Stats')
-                ->has('posts', 1)
-                ->where('posts.0.title', 'Filtered Post')
-                ->where('blogFilters.range', 'week')
-                ->where('postFilters.range', 'month'),
+                ->has('blogPostStats.posts', 1)
+                ->where('blogPostStats.posts.0.title', 'Filtered Post')
+                ->where('blogPostStats.blogFilters.range', 'week')
+                ->where('blogPostStats.postFilters.range', 'month'),
             );
     }
 
@@ -107,8 +111,8 @@ class AdminStatsTest extends TestCase
             ->assertOk()
             ->assertInertia(fn(Assert $page) => $page
                 ->component('app/admin/Stats')
-                ->where('blogFilters.size', 5)
-                ->where('postFilters.size', 5),
+                ->where('blogPostStats.blogFilters.size', 5)
+                ->where('blogPostStats.postFilters.size', 5),
             );
     }
 
@@ -127,8 +131,59 @@ class AdminStatsTest extends TestCase
             ->assertOk()
             ->assertInertia(fn(Assert $page) => $page
                 ->component('app/admin/Stats')
-                ->where('blogFilters.size', 0)
-                ->where('postFilters.size', 0),
+                ->where('blogPostStats.blogFilters.size', 0)
+                ->where('blogPostStats.postFilters.size', 0),
             );
+    }
+
+    public function test_admin_full_request_with_audience_screen_returns_only_audience_stats(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+        $blogViewsQuery = \Mockery::mock(BlogViewsQuery::class);
+        $blogViewsQuery->shouldNotReceive('handle');
+        $postViewsQuery = \Mockery::mock(PostViewsQuery::class);
+        $postViewsQuery->shouldNotReceive('handle');
+        $visitorViewsQuery = \Mockery::mock(VisitorViewsQuery::class);
+        $visitorViewsQuery->shouldReceive('handle')->twice()->andReturn(collect());
+        $this->app->instance(BlogViewsQuery::class, $blogViewsQuery);
+        $this->app->instance(PostViewsQuery::class, $postViewsQuery);
+        $this->app->instance(VisitorViewsQuery::class, $visitorViewsQuery);
+
+        $this->actingAs($admin)
+            ->get(route('admin.stats.index', ['screen' => 'audience']))
+            ->assertOk()
+            ->assertInertia(fn(Assert $page) => $page
+                ->component('app/admin/Stats')
+                ->has('audienceStats.visitorsFromPage')
+                ->has('audienceStats.visitorsFromSpecial')
+                ->missing('blogPostStats'),
+            );
+    }
+
+    public function test_admin_partial_audience_reload_does_not_calculate_blog_or_post_stats(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+        $blogViewsQuery = \Mockery::mock(BlogViewsQuery::class);
+        $blogViewsQuery->shouldNotReceive('handle');
+        $postViewsQuery = \Mockery::mock(PostViewsQuery::class);
+        $postViewsQuery->shouldNotReceive('handle');
+        $visitorViewsQuery = \Mockery::mock(VisitorViewsQuery::class);
+        $visitorViewsQuery->shouldReceive('handle')->twice()->andReturn(collect());
+        $this->app->instance(BlogViewsQuery::class, $blogViewsQuery);
+        $this->app->instance(PostViewsQuery::class, $postViewsQuery);
+        $this->app->instance(VisitorViewsQuery::class, $visitorViewsQuery);
+        config(['app.asset_url' => 'https://assets.test']);
+
+        $this->actingAs($admin)
+            ->withHeaders([
+                'X-Inertia' => 'true',
+                'X-Inertia-Partial-Component' => 'app/admin/Stats',
+                'X-Inertia-Partial-Data' => 'audienceStats',
+                'X-Inertia-Version' => hash('xxh128', config('app.asset_url')),
+            ])
+            ->get(route('admin.stats.index'))
+            ->assertOk()
+            ->assertJsonPath('props.audienceStats.visitorFilters.range', 'week')
+            ->assertJsonMissingPath('props.blogPostStats');
     }
 }

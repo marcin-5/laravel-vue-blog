@@ -5,6 +5,7 @@ export type StatsRange = App.Enums.StatsRange;
 export type StatsSort = App.Enums.StatsSort;
 export type StatsGroupBy = App.DataTransferObjects.Stats.StatsFilterData['group_by'];
 export type StatsVisitorType = App.DataTransferObjects.Stats.StatsFilterData['visitor_type'];
+export type StatsScreen = 'blog-posts' | 'audience';
 
 export type StatsPageRoute = typeof adminStatsIndex | typeof bloggerStatsIndex;
 
@@ -119,43 +120,72 @@ export interface StatsPageProps {
     data: StatsPageData;
     options: StatsPageOptions;
     config: StatsPageConfig;
+    initialScreen: StatsScreen;
+    loadedScreens: Record<StatsScreen, boolean>;
 }
 
-export interface StatsPageInertiaProps {
+export interface BlogPostStatsInertiaProps {
     blogFilters: BackendStatsFilter;
     postFilters: BackendStatsFilter;
-    visitorFilters: BackendStatsFilter;
-    specialVisitorFilters: BackendStatsFilter;
     blogs: BlogRow[];
     posts: PostRow[];
-    visitorsFromPage: VisitorRow[];
-    visitorsFromSpecial: VisitorRow[];
     bloggers?: UserOption[] | null;
     blogOptions: BlogOption[];
     postBlogOptions?: BlogOption[];
+}
+
+export interface AudienceStatsInertiaProps {
+    visitorFilters: BackendStatsFilter;
+    specialVisitorFilters: BackendStatsFilter;
+    visitorsFromPage: VisitorRow[];
+    visitorsFromSpecial: VisitorRow[];
+    bloggers?: UserOption[] | null;
     visitorBlogOptions?: BlogOption[];
 }
 
+export interface StatsPageInertiaProps {
+    blogPostStats?: BlogPostStatsInertiaProps;
+    audienceStats?: AudienceStatsInertiaProps;
+}
+
+const emptyStatsFilter: BackendStatsFilter = {
+    range: 'week',
+    sort: 'views_desc',
+    size: 5,
+    blogger_id: null,
+    blog_id: null,
+    group_by: 'visitor_id',
+    visitor_type: 'all',
+};
+
 export function mapStatsPageProps(props: StatsPageInertiaProps, config: StatsPageConfig): StatsPageProps {
+    const blogPostStats = props.blogPostStats;
+    const audienceStats = props.audienceStats;
+
     return {
         config,
+        initialScreen: audienceStats ? 'audience' : 'blog-posts',
+        loadedScreens: {
+            'blog-posts': blogPostStats !== undefined,
+            audience: audienceStats !== undefined,
+        },
         data: {
-            blogs: props.blogs,
-            posts: props.posts,
-            visitorsFromPage: props.visitorsFromPage,
-            visitorsFromSpecial: props.visitorsFromSpecial,
+            blogs: blogPostStats?.blogs ?? [],
+            posts: blogPostStats?.posts ?? [],
+            visitorsFromPage: audienceStats?.visitorsFromPage,
+            visitorsFromSpecial: audienceStats?.visitorsFromSpecial,
         },
         filters: {
-            blog: props.blogFilters,
-            post: props.postFilters,
-            visitor: props.visitorFilters,
-            specialVisitor: props.specialVisitorFilters,
+            blog: blogPostStats?.blogFilters ?? emptyStatsFilter,
+            post: blogPostStats?.postFilters ?? emptyStatsFilter,
+            visitor: audienceStats?.visitorFilters ?? emptyStatsFilter,
+            specialVisitor: audienceStats?.specialVisitorFilters ?? emptyStatsFilter,
         },
         options: {
-            bloggers: props.bloggers ?? undefined,
-            blogOptions: props.blogOptions,
-            postBlogOptions: props.postBlogOptions,
-            visitorBlogOptions: props.visitorBlogOptions,
+            bloggers: blogPostStats?.bloggers ?? audienceStats?.bloggers ?? undefined,
+            blogOptions: blogPostStats?.blogOptions ?? [],
+            postBlogOptions: blogPostStats?.postBlogOptions,
+            visitorBlogOptions: audienceStats?.visitorBlogOptions,
         },
     };
 }

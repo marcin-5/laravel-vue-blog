@@ -18,12 +18,22 @@ import { index as bloggerGroupsContentIndex } from '@/routes/blogger/groups/cont
 import { index as bloggerGroupsMembersIndex } from '@/routes/blogger/groups/members';
 import { index as blogPrivateConversationsIndex } from '@/routes/blog-private-conversations';
 import { index as groupPrivateConversationsIndex } from '@/routes/group-private-conversations';
+import { getStatsScreenEntryHref } from '@/composables/useStatsPage';
 import { Link } from '@inertiajs/vue3';
 import { BarChart3, BookOpen, Folder, LayoutGrid, Logs, Mail, Palette, Users } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, onMounted, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
+const hasMounted = shallowRef(false);
+
+onMounted(() => {
+    hasMounted.value = true;
+});
+
+function getStatsHref(href: string, storageKeyPrefix: string): string {
+    return hasMounted.value ? getStatsScreenEntryHref(href, storageKeyPrefix) : href;
+}
 
 const mainNavItems = computed<NavItem[]>(() => [
     {
@@ -45,7 +55,7 @@ const mainNavItems = computed<NavItem[]>(() => [
     },
     {
         title: t('common.nav.statistics'),
-        href: adminStatsIndex.url(),
+        href: getStatsHref(adminStatsIndex.url(), 'admin.stats.index'),
         icon: BarChart3,
         roles: ['view_admin_stats'],
     },
@@ -69,7 +79,7 @@ const mainNavItems = computed<NavItem[]>(() => [
     },
     {
         title: t('common.nav.statistics'),
-        href: bloggerStatsIndex.url(),
+        href: getStatsHref(bloggerStatsIndex.url(), 'blogger.stats.index'),
         icon: BarChart3,
         roles: ['view_blogger_stats'],
     },

@@ -11,6 +11,7 @@ use App\Services\StatsService;
 use App\Services\TranslationService;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -31,24 +32,51 @@ class StatsController extends AuthenticatedController
      */
     public function index(Request $request): Response
     {
-        $statsData = $this->getStatsData($request);
+        $requestedStatsGroup = $this->getRequestedStatsGroup($request);
 
-        $bloggers = User::query()
-            ->whereIn('role', [UserRole::Admin->value, UserRole::Blogger->value])
-            ->select(['id', 'name'])
-            ->orderBy('name')
-            ->get();
+        $blogPostStats = function () use ($request): array {
+            $statsData = $this->getBlogPostStatsData($request);
 
-        return Inertia::render('app/admin/Stats', array_merge($statsData, [
-            'bloggers' => $bloggers,
-            'blogOptions' => $this->getBlogOptions($statsData['blogFilters']['blogger_id']),
-            'postBlogOptions' => $this->getBlogOptions($statsData['postFilters']['blogger_id']),
-            'visitorBlogOptions' => $this->getBlogOptions(),
+            return [
+                ...$statsData,
+                'bloggers' => $this->getBloggers(),
+                'blogOptions' => $this->getBlogOptions($statsData['blogFilters']['blogger_id']),
+                'postBlogOptions' => $this->getBlogOptions($statsData['postFilters']['blogger_id']),
+            ];
+        };
+
+        $audienceStats = function () use ($request): array {
+            return [
+                ...$this->getAudienceStatsData($request),
+                'bloggers' => $this->getBloggers(),
+                'visitorBlogOptions' => $this->getBlogOptions(),
+            ];
+        };
+
+        return Inertia::render('app/admin/Stats', [
+            'blogPostStats' => $requestedStatsGroup === 'blogPostStats'
+                ? $blogPostStats
+                : Inertia::optional($blogPostStats),
+            'audienceStats' => $requestedStatsGroup === 'audienceStats'
+                ? $audienceStats
+                : Inertia::optional($audienceStats),
             'translations' => [
                 'locale' => app()->getLocale(),
                 'messages' => $this->translations->getPageTranslations('stats'),
             ],
             'seo' => $this->seoBuilder->build('Statistics')->toArray(),
-        ]));
+        ]);
+    }
+
+    /**
+     * @return Collection<int, User>
+     */
+    private function getBloggers(): Collection
+    {
+        return User::query()
+            ->whereIn('role', [UserRole::Admin->value, UserRole::Blogger->value])
+            ->select(['id', 'name'])
+            ->orderBy('name')
+            ->get();
     }
 }

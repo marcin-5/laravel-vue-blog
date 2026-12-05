@@ -56,13 +56,13 @@ test('visitor stats displays user name if available, newsletter email otherwise,
         'created_at' => $now->copy()->subDays(3),
     ]);
 
-    $response = $this->get(route('admin.stats.index') . '?visitors_limit=100&visitors_group_by=visitor_id');
+    $response = $this->get(route('admin.stats.index') . '?screen=audience&visitors_size=100&visitors_group_by=visitor_id');
 
     $response->assertInertia(
         fn($page) => $page
             ->component('app/admin/Stats')
             ->where(
-                'visitorsFromPage',
+                'audienceStats.visitorsFromPage',
                 fn($visitors) => collect($visitors)->count() === 3 && collect($visitors)->pluck(
                     'visitor_label',
                 )->contains('Logged User') && collect($visitors)->pluck('visitor_label')->contains(
@@ -97,15 +97,16 @@ it('sorts page visitor statistics by the most recent visit', function (string $s
     ]);
 
     $response = $this->actingAs($admin)->get(route('admin.stats.index', [
+        'screen' => 'audience',
         'visitors_range' => 'lifetime',
         'visitors_sort' => $sort,
         'visitors_size' => 0,
     ]));
 
     $response->assertOk()->assertInertia(fn(Assert $page) => $page
-        ->where('visitorsFromPage.0.visitor_label', $expectedLabels[0])
-        ->where('visitorsFromPage.1.visitor_label', $expectedLabels[1])
-        ->where('visitorsFromPage.0.last_seen_at', fn($lastSeenAt) => is_string($lastSeenAt)),
+        ->where('audienceStats.visitorsFromPage.0.visitor_label', $expectedLabels[0])
+        ->where('audienceStats.visitorsFromPage.1.visitor_label', $expectedLabels[1])
+        ->where('audienceStats.visitorsFromPage.0.last_seen_at', fn($lastSeenAt) => is_string($lastSeenAt)),
     );
 })->with([
     'newest visits first' => ['last_seen_desc', ['recent-visitor', 'older-visitor']],

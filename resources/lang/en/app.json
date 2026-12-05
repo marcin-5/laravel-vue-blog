@@ -725,6 +725,12 @@
         }
     },
     "stats": {
+        "screens": {
+            "label": "Statistics screen",
+            "blog_posts": "Blogs and posts",
+            "audience": "Audience",
+            "loading": "Loading statistics"
+        },
         "sections": {
             "blog_views": "Blog Views",
             "post_views": "Post Views",

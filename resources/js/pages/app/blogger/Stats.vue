@@ -28,6 +28,13 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: t('blogger.stats_title'), href: 
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
-        <StatsPage :config="statsPageProps.config" :data="statsPageProps.data" :filters="statsPageProps.filters" :options="statsPageProps.options" />
+        <StatsPage
+            :config="statsPageProps.config"
+            :data="statsPageProps.data"
+            :filters="statsPageProps.filters"
+            :initial-screen="statsPageProps.initialScreen"
+            :loaded-screens="statsPageProps.loadedScreens"
+            :options="statsPageProps.options"
+        />
     </AppLayout>
 </template>

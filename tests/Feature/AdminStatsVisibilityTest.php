@@ -16,7 +16,7 @@ class AdminStatsVisibilityTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_sees_all_stats_by_default_even_without_own_blogs()
+    public function test_admin_sees_all_blogs_and_posts_on_blogger_stats_page_without_own_blogs()
     {
         // 1. Create an admin who has NO blogs
         $admin = User::factory()->create(['role' => UserRole::Admin->value]);
@@ -77,11 +77,11 @@ class AdminStatsVisibilityTest extends TestCase
         $response->assertOk();
         $response->assertInertia(fn(Assert $page) => $page
             ->component('app/blogger/Stats')
-            ->has('blogs', 1)
-            ->where('blogs.0.name', 'Other Blogger Blog')
-            ->has('posts', 1)
-            ->where('posts.0.title', 'Other Blogger Post')
-            ->has('visitorsFromPage', 1),
+            ->has('blogPostStats.blogs', 1)
+            ->where('blogPostStats.blogs.0.name', 'Other Blogger Blog')
+            ->has('blogPostStats.posts', 1)
+            ->where('blogPostStats.posts.0.title', 'Other Blogger Post')
+            ->missing('audienceStats'),
         );
     }
 }

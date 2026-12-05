@@ -23,43 +23,67 @@ trait HandlesStatsFilters
             ->get();
     }
 
+    protected function getRequestedStatsGroup(Request $request): string
+    {
+        $partialData = explode(',', (string) $request->header('X-Inertia-Partial-Data'));
+
+        if (in_array('audienceStats', $partialData, true)) {
+            return 'audienceStats';
+        }
+
+        if (in_array('blogPostStats', $partialData, true)) {
+            return 'blogPostStats';
+        }
+
+        return $request->query('screen') === 'audience' ? 'audienceStats' : 'blogPostStats';
+    }
+
     /**
      * @return array{
      *     blogFilters: array{range: string, sort: string, size: int, blogger_id: ?int, blog_id: ?int, group_by: string, visitor_type: string},
      *     postFilters: array{range: string, sort: string, size: int, blogger_id: ?int, blog_id: ?int, group_by: string, visitor_type: string},
+     *     blogs: Collection<int, array{blog_id: int, name: string, owner_id: int, owner_name: string, views: int, unique_views: int, post_views: int, unique_post_views: int, markdown_views: int}>,
+     *     posts: Collection<int, array{post_id: int, title: string, views: int, unique_views: int, bot_views: int, anonymous_views: int, markdown_views: int}>
+     * }
+     */
+    protected function getBlogPostStatsData(Request $request, ?int $forceBloggerId = null): array
+    {
+        $blogFilters = $this->parseStatsFilters($request);
+        $postFilters = $this->parseStatsFilters($request, 'posts_');
+
+        return [
+            'blogFilters' => $this->formatFiltersForResponse($blogFilters, $blogFilters['limit']),
+            'postFilters' => $this->formatFiltersForResponse($postFilters, $postFilters['limit']),
+            'blogs' => $this->stats->blogViews($this->createCriteria($blogFilters, $forceBloggerId)),
+            'posts' => $this->stats->postViews($this->createCriteria($postFilters, $forceBloggerId)),
+        ];
+    }
+
+    /**
+     * @return array{
      *     visitorFilters: array{range: string, sort: string, size: int, blogger_id: ?int, blog_id: ?int, group_by: string, visitor_type: string},
      *     specialVisitorFilters: array{range: string, sort: string, size: int, blogger_id: ?int, blog_id: ?int, group_by: string, visitor_type: string},
-     *     blogs: Collection<int, array{blog_id: int, name: string, owner_id: int, owner_name: string, views: int, unique_views: int, post_views: int, unique_post_views: int, markdown_views: int}>,
-     *     posts: Collection<int, array{post_id: int, title: string, views: int, unique_views: int, bot_views: int, anonymous_views: int, markdown_views: int}>,
      *     visitorsFromPage: Collection<int, array{visitor_label: string, blog_views: int, post_views: int, views: int, lifetime_views: int, user_agent: ?string, last_seen_at: ?string, row_id: ?string}>,
      *     visitorsFromSpecial: Collection<int, array{visitor_label: string, blog_views: int, post_views: int, views: int, lifetime_views: int, user_agent: ?string, last_seen_at: ?string, row_id: ?string}>
      * }
      */
-    protected function getStatsData(Request $request, ?int $forceBloggerId = null): array
+    protected function getAudienceStatsData(Request $request, ?int $forceBloggerId = null): array
     {
-        $blogFilters = $this->parseStatsFilters($request);
-        $postFilters = $this->parseStatsFilters($request, 'posts_');
         $visitorFilters = $this->parseStatsFilters($request, 'visitors_');
         $specialVisitorFilters = $this->parseStatsFilters($request, 'special_visitors_');
 
         // Force lifetime range for Anonymous and Bot Views regardless of incoming query, as the range selector is hidden in UI
         $specialVisitorFilters['range'] = 'lifetime';
 
-        $blogCriteria = $this->createCriteria($blogFilters, $forceBloggerId);
-        $postCriteria = $this->createCriteria($postFilters, $forceBloggerId);
         $visitorCriteria = $this->createCriteria($visitorFilters, $forceBloggerId);
         $specialVisitorCriteria = $this->createCriteria($specialVisitorFilters, $forceBloggerId);
 
         return [
-            'blogFilters' => $this->formatFiltersForResponse($blogFilters, $blogFilters['limit']),
-            'postFilters' => $this->formatFiltersForResponse($postFilters, $postFilters['limit']),
             'visitorFilters' => $this->formatFiltersForResponse($visitorFilters, $visitorFilters['limit']),
             'specialVisitorFilters' => $this->formatFiltersForResponse(
                 $specialVisitorFilters,
                 $specialVisitorFilters['limit'],
             ),
-            'blogs' => $this->stats->blogViews($blogCriteria),
-            'posts' => $this->stats->postViews($postCriteria),
             // First subsection: strictly from page_views table, ignore selected visitor_type
             'visitorsFromPage' => $this->stats->visitorViews(
                 new StatsCriteria(

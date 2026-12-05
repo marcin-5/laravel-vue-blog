@@ -26,9 +26,9 @@ class AdminStatsFilterVisibilityTest extends TestCase
             ->assertOk()
             ->assertInertia(fn(Assert $page) => $page
                 ->component('app/admin/Stats')
-                ->has('bloggers', 2)
-                ->where('bloggers.0.name', 'Admin User')
-                ->where('bloggers.1.name', 'Test Blogger'),
+                ->has('blogPostStats.bloggers', 2)
+                ->where('blogPostStats.bloggers.0.name', 'Admin User')
+                ->where('blogPostStats.bloggers.1.name', 'Test Blogger'),
             );
     }
 }

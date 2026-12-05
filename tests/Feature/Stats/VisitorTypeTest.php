@@ -40,13 +40,13 @@ class VisitorTypeTest extends TestCase
         ]);
 
         $this->actingAs($this->admin)
-            ->get(route('admin.stats.index', ['special_visitors_type' => 'bots']))
+            ->get(route('admin.stats.index', ['screen' => 'audience', 'special_visitors_type' => 'bots']))
             ->assertOk()
             ->assertInertia(fn(Assert $page) => $page
                 ->component('app/admin/Stats')
-                ->has('visitorsFromSpecial', 1)
-                ->where('visitorsFromSpecial.0.visitor_label', 'Googlebot')
-                ->where('visitorsFromSpecial.0.blog_views', 10),
+                ->has('audienceStats.visitorsFromSpecial', 1)
+                ->where('audienceStats.visitorsFromSpecial.0.visitor_label', 'Googlebot')
+                ->where('audienceStats.visitorsFromSpecial.0.blog_views', 10),
             );
     }
 
@@ -65,12 +65,12 @@ class VisitorTypeTest extends TestCase
         ]);
 
         $this->actingAs($this->admin)
-            ->get(route('admin.stats.index', ['special_visitors_type' => 'anonymous']))
+            ->get(route('admin.stats.index', ['screen' => 'audience', 'special_visitors_type' => 'anonymous']))
             ->assertOk()
             ->assertInertia(fn(Assert $page) => $page
                 ->component('app/admin/Stats')
-                ->has('visitorsFromSpecial', 1)
-                ->where('visitorsFromSpecial.0.visitor_label', 'Mozilla/Anonymous'),
+                ->has('audienceStats.visitorsFromSpecial', 1)
+                ->where('audienceStats.visitorsFromSpecial.0.visitor_label', 'Mozilla/Anonymous'),
             );
     }
 
@@ -97,15 +97,15 @@ class VisitorTypeTest extends TestCase
         ]);
 
         $this->actingAs($this->admin)
-            ->get(route('admin.stats.index', ['special_visitors_type' => 'all']))
+            ->get(route('admin.stats.index', ['screen' => 'audience', 'special_visitors_type' => 'all']))
             ->assertOk()
             ->assertInertia(fn(Assert $page) => $page
                 ->component('app/admin/Stats')
-                ->has('visitorsFromSpecial', 2)
-                ->where('visitorsFromSpecial.0.visitor_label', 'Googlebot')
-                ->where('visitorsFromSpecial.0.views', 10)
-                ->where('visitorsFromSpecial.1.visitor_label', 'Mozilla/Anonymous')
-                ->where('visitorsFromSpecial.1.views', 5),
+                ->has('audienceStats.visitorsFromSpecial', 2)
+                ->where('audienceStats.visitorsFromSpecial.0.visitor_label', 'Googlebot')
+                ->where('audienceStats.visitorsFromSpecial.0.views', 10)
+                ->where('audienceStats.visitorsFromSpecial.1.visitor_label', 'Mozilla/Anonymous')
+                ->where('audienceStats.visitorsFromSpecial.1.views', 5),
             );
     }
 
@@ -130,13 +130,13 @@ class VisitorTypeTest extends TestCase
         ]);
 
         $this->actingAs($this->admin)
-            ->get(route('admin.stats.index', ['special_visitors_type' => 'all']))
+            ->get(route('admin.stats.index', ['screen' => 'audience', 'special_visitors_type' => 'all']))
             ->assertOk()
             ->assertInertia(fn(Assert $page) => $page
                 ->component('app/admin/Stats')
-                ->has('visitorsFromSpecial', 1)
-                ->where('visitorsFromSpecial.0.visitor_label', 'Shared UA')
-                ->where('visitorsFromSpecial.0.views', 15),
+                ->has('audienceStats.visitorsFromSpecial', 1)
+                ->where('audienceStats.visitorsFromSpecial.0.visitor_label', 'Shared UA')
+                ->where('audienceStats.visitorsFromSpecial.0.views', 15),
             );
     }
 

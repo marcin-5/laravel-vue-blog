@@ -1,6 +1,6 @@
-import type { StatsPageProps } from '@/types/stats';
 import { index as adminStatsIndex } from '@/routes/admin/stats';
 import { index as bloggerStatsIndex } from '@/routes/blogger/stats';
+import type { StatsPageProps } from '@/types/stats';
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
@@ -60,6 +60,11 @@ const createPageProps = (showBloggerFilter: boolean): StatsPageProps => ({
         route: showBloggerFilter ? adminStatsIndex : bloggerStatsIndex,
         storageKeyPrefix: showBloggerFilter ? 'admin.stats.index' : 'blogger.stats.index',
         showBloggerFilter,
+    },
+    initialScreen: 'blog-posts',
+    loadedScreens: {
+        'blog-posts': true,
+        audience: false,
     },
     filters: {
         blog: createFilterState(),
