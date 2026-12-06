@@ -134,11 +134,7 @@ const linkedPostNavItems = computed<LinkedPostNavItem[]>(() => postNavItems.valu
             <Link v-if="navigation.recommendedLinksUrl" :class="landingRecommendedLinkClasses" :href="navigation.recommendedLinksUrl">
                 {{ t('blog.recommended_links.heading') }}
             </Link>
-            <component
-                :is="latestPostNavItem.tag"
-                :class="[latestPostNavItem.linkClasses, 'ml-auto']"
-                :href="latestPostNavItem.href"
-            >
+            <component :is="latestPostNavItem.tag" :class="[latestPostNavItem.linkClasses, 'ml-auto']" :href="latestPostNavItem.href">
                 <div v-if="latestPostNavItem.post" class="flex min-w-0 flex-col items-end">
                     <span :class="latestPostNavItem.labelClass">{{ latestPostNavItem.label }}</span>
                     <span :title="latestPostNavItem.post.title" class="block w-full truncate font-medium">{{ latestPostNavItem.post.title }}</span>

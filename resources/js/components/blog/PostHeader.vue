@@ -31,6 +31,7 @@ const publishedTime = computed(() => props.seo?.publishedTime ?? null);
 const modifiedTime = computed(() => props.seo?.modifiedTime ?? null);
 
 const showUpdated = computed(() => shouldShowUpdatedDate(publishedTime.value, modifiedTime.value));
+const formattedPublishedDate = computed(() => formatDate(props.post.published_at));
 const formattedUpdatedDate = computed(() => formatDate(modifiedTime.value, props.locale));
 const canStartPrivateMessage = computed(() => Boolean(page.props.auth.user && props.post.private_message_url));
 </script>
@@ -48,7 +49,7 @@ const canStartPrivateMessage = computed(() => Boolean(page.props.auth.user && pr
             :markdown="viewStats?.markdown"
         />
         <div class="my-2 inline-flex items-center gap-x-5 text-sm font-medium text-muted-foreground">
-            <p v-if="post.published_at" class="italic">{{ publishedLabel }} {{ formatDate(post.published_at) }}</p>
+            <p v-if="post.published_at" class="italic">{{ publishedLabel }} {{ formattedPublishedDate }}</p>
         </div>
         <p v-if="showUpdated" class="-mt-1 mb-2 text-xs text-muted-foreground italic">{{ updatedLabel }} {{ formattedUpdatedDate }}</p>
         <p

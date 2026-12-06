@@ -1,3 +1,11 @@
+<script lang="ts">
+const excerptStyle = {
+    fontFamily: 'var(--blog-excerpt-font)',
+    fontSize: 'calc(1rem * var(--blog-excerpt-scale))',
+    fontWeight: 'var(--blog-excerpt-weight, 400)',
+};
+</script>
+
 <script lang="ts" setup>
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -5,6 +13,7 @@ import type { PostItem, Tag } from '@/types/blog.types';
 import { formatDate } from '@/utils/dateUtils';
 import { Link } from '@inertiajs/vue3';
 import { Info } from '@lucide/vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
@@ -17,15 +26,20 @@ const props = defineProps<{
 
 const { t } = useI18n();
 
-const excerptStyle = {
-    fontFamily: 'var(--blog-excerpt-font)',
-    fontSize: 'calc(1rem * var(--blog-excerpt-scale))',
-    fontWeight: 'var(--blog-excerpt-weight, 400)',
-};
+const formattedPublishedDate = computed(() => formatDate(props.post.published_at));
 
-function getPostTagLinkClasses(tag: Tag) {
-    return ['text-xs font-medium transition-colors hover:text-link', props.isTagActive(tag) ? 'text-link-hover' : 'text-muted-foreground'];
-}
+const renderedTags = computed(() =>
+    (props.post.tags ?? []).map((tag) => {
+        const isActive = props.isTagActive(tag);
+
+        return {
+            id: tag.id,
+            name: tag.name,
+            href: props.getTagHref(tag),
+            classes: ['text-xs font-medium transition-colors hover:text-link', isActive ? 'text-link-hover' : 'text-muted-foreground'],
+        };
+    }),
+);
 </script>
 
 <template>
@@ -36,25 +50,28 @@ function getPostTagLinkClasses(tag: Tag) {
             </Link>
 
             <small v-if="showExcerpts && post.published_at" class="text-muted-foreground">
-                <span class="font-black"> · </span>{{ formatDate(post.published_at) }}
+                <span class="font-black"> · </span>{{ formattedPublishedDate }}
             </small>
         </div>
 
-        <div v-if="post.tags && post.tags.length > 0" class="mb-1 flex flex-wrap gap-x-2 gap-y-1">
-            <Link v-for="tag in post.tags" :key="tag.id" :class="getPostTagLinkClasses(tag)" :href="getTagHref(tag)" preserve-scroll>
-                #{{ tag.name }}
-            </Link>
+        <div v-if="renderedTags.length > 0" class="mb-1 flex flex-wrap gap-x-2 gap-y-1">
+            <Link v-for="tag in renderedTags" :key="tag.id" :class="tag.classes" :href="tag.href" preserve-scroll> #{{ tag.name }} </Link>
         </div>
 
         <div v-if="!showExcerpts" class="flex items-center gap-2">
             <small v-if="post.published_at" class="text-muted-foreground">
-                {{ formatDate(post.published_at) }}
+                {{ formattedPublishedDate }}
             </small>
 
             <TooltipProvider v-if="post.excerpt">
                 <Tooltip>
                     <TooltipTrigger as-child>
-                        <Button :aria-label="t('blog.posts_list.view_excerpt')" class="text-muted-foreground transition-colors hover:text-primary" type="button" variant="ghost">
+                        <Button
+                            :aria-label="t('blog.posts_list.view_excerpt')"
+                            class="text-muted-foreground transition-colors hover:text-primary"
+                            type="button"
+                            variant="ghost"
+                        >
                             <Info class="size-4" />
                         </Button>
                     </TooltipTrigger>

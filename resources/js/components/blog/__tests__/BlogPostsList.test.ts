@@ -28,7 +28,11 @@ vi.mock('vue-i18n', () => ({
             })[key] ?? key,
     }),
 }));
-vi.mock('@/composables/useBlogExcerpts', () => ({ useBlogExcerpts: () => ({ showExcerpts: { value: false } }) }));
+vi.mock('@/composables/useBlogExcerpts', async () => {
+    const { ref } = await import('vue');
+
+    return { useBlogExcerpts: () => ({ showExcerpts: ref(false) }) };
+});
 vi.mock('@/components/ui/switch', () => ({ Switch: { template: '<input type="checkbox" />' } }));
 vi.mock('@/components/ui/tooltip', () => ({
     Tooltip: { template: '<div><slot /></div>' },
@@ -165,6 +169,25 @@ describe('BlogPostsList multi-tag filters', () => {
         });
 
         expect(wrapper.find('nav[aria-label="blog.pagination.aria"]').exists()).toBe(false);
+    });
+
+    it('shows the empty state instead of the post list when there are no posts', () => {
+        const wrapper = mountList({ posts: [] });
+
+        expect(wrapper.find('ul').exists()).toBe(false);
+        expect(wrapper.text()).toContain('blog.posts_list.empty');
+    });
+
+    it('renders one list item per post', () => {
+        const wrapper = mountList({
+            posts: [
+                { id: 1, title: 'First', slug: 'first' },
+                { id: 2, title: 'Second', slug: 'second' },
+            ],
+        });
+
+        expect(wrapper.findAll('ul > li')).toHaveLength(2);
+        expect(wrapper.text()).not.toContain('blog.posts_list.empty');
     });
 
     it('shows pagination when a previous or next page is available', () => {

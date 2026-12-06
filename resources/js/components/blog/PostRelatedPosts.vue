@@ -23,7 +23,18 @@ const props = defineProps<{
     items?: RelatedPostMinimal[] | null;
 }>();
 
-const visibleItems = computed(() => (props.items ?? []).filter((i) => i.related_post && i.blog_slug));
+const visibleItems = computed(() =>
+    (props.items ?? [])
+        .filter((i) => i.related_post && i.blog_slug)
+        .map((item) => ({
+            ...item,
+            href: publicPost({
+                blog: item.blog_slug!,
+                mainDomain: item.blog_main_domain ?? '',
+                postSlug: item.related_post!.slug,
+            }).url,
+        })),
+);
 </script>
 
 <template>
@@ -35,16 +46,7 @@ const visibleItems = computed(() => (props.items ?? []).filter((i) => i.related_
                 :key="`${item.blog_slug}-${item?.related_post?.slug}`"
                 class="rounded-md border border-border bg-card p-2"
             >
-                <Link
-                    :href="
-                        publicPost({
-                            blog: item.blog_slug!,
-                            mainDomain: item.blog_main_domain ?? '',
-                            postSlug: item.related_post!.slug,
-                        }).url
-                    "
-                    class="font-medium text-primary hover:text-primary-foreground"
-                >
+                <Link :href="item.href" class="font-medium text-primary hover:text-primary-foreground">
                     {{ item?.related_post?.title }}
                 </Link>
                 <div v-if="item.reason" class="mt-1 flex items-center gap-1.5">

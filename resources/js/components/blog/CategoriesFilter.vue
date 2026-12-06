@@ -23,17 +23,19 @@ const emit = defineEmits<Emits>();
 const { t } = useI18n();
 
 const selected = computed<readonly number[]>(() => props.selectedIds ?? []);
+
+const renderedCategories = computed(() =>
+    props.categories.map((cat) => ({
+        id: cat.id,
+        label: cat.name,
+        selected: selected.value.includes(cat.id),
+    })),
+);
 </script>
 
 <template>
     <div :class="['flex flex-wrap items-center gap-2 font-nav', props.class]">
-        <CategoryPill
-            v-for="cat in categories"
-            :key="cat.id"
-            :label="typeof cat.name === 'string' ? cat.name : ''"
-            :selected="selected.includes(cat.id)"
-            @click="emit('toggle', cat.id)"
-        />
+        <CategoryPill v-for="cat in renderedCategories" :key="cat.id" :label="cat.label" :selected="cat.selected" @click="emit('toggle', cat.id)" />
 
         <Button
             v-if="selected.length > 0"
