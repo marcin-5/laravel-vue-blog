@@ -7,7 +7,7 @@ import {
     createFormDataFromGroup,
     populateFormFromBlog,
     populateFormFromGroup,
-} from '../blogFormUtils';
+} from '@/utils/blogFormUtils';
 
 describe('blogFormUtils', () => {
     describe('createDefaultFormData', () => {

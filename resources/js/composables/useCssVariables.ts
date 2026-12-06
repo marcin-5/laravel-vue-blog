@@ -1,4 +1,4 @@
-import { onMounted, onUnmounted, ref, type Ref } from 'vue';
+import { onMounted, onScopeDispose, ref, type Ref } from 'vue';
 
 export function useCssVariables(variableNames: string[], targetElement?: Ref<HTMLElement | null>) {
     const variables = ref<Record<string, string>>({});
@@ -28,7 +28,7 @@ export function useCssVariables(variableNames: string[], targetElement?: Ref<HTM
         });
     });
 
-    onUnmounted(() => {
+    onScopeDispose(() => {
         observer?.disconnect();
     });
 

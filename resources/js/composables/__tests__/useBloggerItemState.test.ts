@@ -16,9 +16,12 @@ vi.mock('../useUIState', () => ({
 }));
 
 function createPostState() {
+    const creatingExtensionForId = ref<number | null>(null);
+    const editingExtensionId = ref<number | null>(null);
+
     return {
-        creatingExtensionForId: ref<number | null>(null),
-        editingExtensionId: ref<number | null>(null),
+        creatingExtensionForId,
+        editingExtensionId,
         extensionForm: { reset: vi.fn() },
         extensionEditForm: { reset: vi.fn() },
         startCreateExtension: vi.fn(),
@@ -27,6 +30,10 @@ function createPostState() {
         startEditExtension: vi.fn(),
         cancelEditExtension: vi.fn(),
         submitEditExtension: vi.fn(),
+        resetExtensionForms: vi.fn(() => {
+            creatingExtensionForId.value = null;
+            editingExtensionId.value = null;
+        }),
     };
 }
 

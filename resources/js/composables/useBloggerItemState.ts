@@ -29,15 +29,11 @@ export function useBloggerItemState<TEntity extends ManageableItem, TFormData ex
     const isPostsExpanded = computed(() => uiState.expandedPostsForId.value === getItem().id);
 
     function resetEntityEdit() {
-        if (entityState) {
-            entityState.editingId.value = null;
-            entityState.editForm.reset();
-        }
+        entityState?.cancelEdit();
     }
 
     function resetExtensionFormState() {
-        postState.creatingExtensionForId.value = null;
-        postState.editingExtensionId.value = null;
+        postState.resetExtensionForms();
     }
 
     function edit() {

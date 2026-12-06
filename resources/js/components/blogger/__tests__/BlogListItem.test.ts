@@ -75,6 +75,7 @@ function createPostState() {
         startEditExtension: vi.fn(),
         cancelEditExtension: vi.fn(),
         submitEditExtension: vi.fn(),
+        resetExtensionForms: vi.fn(),
     };
 }
 

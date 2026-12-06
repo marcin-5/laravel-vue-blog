@@ -1,5 +1,5 @@
 import type { UseBlogFormLogicOptions } from '@/types/blog.types';
-import { createFormDataFromBlog, populateFormFromBlog } from './blogFormUtils';
+import { createFormDataFromBlog, populateFormFromBlog } from '@/utils/blogFormUtils';
 import { useEntityFormLogic } from './useEntityFormLogic';
 
 export function useBlogFormLogic(options: UseBlogFormLogicOptions = {}) {

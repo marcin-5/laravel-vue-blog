@@ -12,7 +12,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { ArrowLeft } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { populateFormFromBlog } from '@/composables/blogFormUtils';
+import { populateFormFromBlog } from '@/utils/blogFormUtils';
 
 const props = defineProps<{
     blog: EditableBlog | null;

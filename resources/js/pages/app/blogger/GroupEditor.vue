@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import GroupForm from '@/components/blogger/GroupForm.vue';
 import { Button } from '@/components/ui/button';
-import { populateFormFromGroup } from '@/composables/blogFormUtils';
+import { populateFormFromGroup } from '@/utils/blogFormUtils';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';

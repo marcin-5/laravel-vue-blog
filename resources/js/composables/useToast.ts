@@ -71,6 +71,7 @@ const addToRemoveQueue = (toastId: string) => {
     toastTimeouts.set(toastId, timeout);
 };
 
+// Singleton state — shared across all component instances so a single toaster renders every toast
 const state = ref<State>({
     toasts: [],
 });

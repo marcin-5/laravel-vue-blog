@@ -2,7 +2,7 @@ import { store as storeExtension } from '@/actions/App/Http/Controllers/Blogger/
 import { update as updatePost } from '@/actions/App/Http/Controllers/Blogger/PostsController';
 import type { ExtensionFormData, PostExtension, AdminPostItem as PostItem } from '@/types/blog.types';
 import { useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { readonly, ref } from 'vue';
 
 export function usePostForm() {
     const creatingExtensionForId = ref<number | null>(null);
@@ -74,10 +74,15 @@ export function usePostForm() {
         });
     }
 
+    function resetExtensionForms() {
+        creatingExtensionForId.value = null;
+        editingExtensionId.value = null;
+    }
+
     return {
         // State
-        creatingExtensionForId,
-        editingExtensionId,
+        creatingExtensionForId: readonly(creatingExtensionForId),
+        editingExtensionId: readonly(editingExtensionId),
         extensionForm,
         extensionEditForm,
 
@@ -88,5 +93,6 @@ export function usePostForm() {
         startEditExtension,
         cancelEditExtension,
         submitEditExtension,
+        resetExtensionForms,
     };
 }

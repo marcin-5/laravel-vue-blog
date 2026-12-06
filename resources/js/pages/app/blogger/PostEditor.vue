@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import PostForm from '@/components/blogger/PostForm.vue';
 import { Button } from '@/components/ui/button';
-import { createFormDataFromPost, populateFormFromPost } from '@/composables/blogFormUtils';
+import { createFormDataFromPost, populateFormFromPost } from '@/utils/blogFormUtils';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { useToast } from '@/composables/useToast';
 import type { BreadcrumbItem } from '@/types';

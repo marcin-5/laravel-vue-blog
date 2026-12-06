@@ -2,7 +2,7 @@ import { buildStatsQuery, useStatsFilters } from '@/composables/useStatsFilters'
 import { BLOG_SORT_OPTIONS, POST_SORT_OPTIONS, SPECIAL_VISITOR_SORT_OPTIONS, VISITOR_SORT_OPTIONS } from '@/constants/stats';
 import type { StatsFilterConfig, StatsPageProps, StatsScreen } from '@/types/stats';
 import { router } from '@inertiajs/vue3';
-import { computed, onMounted, shallowRef } from 'vue';
+import { computed, onMounted, readonly, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 export function getStatsScreenStorageKey(storageKeyPrefix: string): string {
@@ -215,8 +215,8 @@ export function useStatsPage(props: Readonly<StatsPageProps>) {
 
     return {
         ...filterStates,
-        activeScreen,
-        isLoadingScreen,
+        activeScreen: readonly(activeScreen),
+        isLoadingScreen: readonly(isLoadingScreen),
         selectStatsScreen,
         blogOptions,
         postBlogOptions,

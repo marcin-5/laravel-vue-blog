@@ -1,7 +1,7 @@
 import type { InertiaForm } from '@/types/blog.types';
 import type { FormDataType } from '@inertiajs/core';
 import { useForm } from '@inertiajs/vue3';
-import { ref, shallowRef, type Ref } from 'vue';
+import { readonly, ref, shallowRef, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 export interface UseEntityFormOptions<TEntity extends { id: number }, TFormData extends FormDataType<TFormData>> {
@@ -66,8 +66,8 @@ export function useEntityForm<TEntity extends { id: number }, TFormData extends 
 
     return {
         // State
-        showCreate,
-        editingId,
+        showCreate: readonly(showCreate),
+        editingId: readonly(editingId),
         createForm,
         editForm,
 
