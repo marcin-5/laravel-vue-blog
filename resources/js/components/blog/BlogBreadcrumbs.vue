@@ -9,7 +9,7 @@ const props = defineProps<{
 }>();
 
 const BREADCRUMB_CLASSES = {
-    base: 'hover:brightness-123',
+    base: 'hover:brightness-50 dark:hover:brightness-123',
     active: 'font-semibold text-breadcrumb-link-active',
     inactive: 'text-breadcrumb-link',
 } as const;
