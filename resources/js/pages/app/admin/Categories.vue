@@ -1,3 +1,7 @@
+<script lang="ts">
+const supportedLocales = ['en', 'pl'] as const;
+</script>
+
 <script lang="ts" setup>
 import CategoryForm from '@/components/admin/CategoryForm.vue';
 import CategoryList from '@/components/admin/CategoryList.vue';
@@ -13,8 +17,6 @@ const { t } = useI18n();
 const props = defineProps<{ categories: CategoryRow[] }>();
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: t('admin.categories.breadcrumb'), href: categoriesIndex.url() }];
-
-const supportedLocales = ['en', 'pl'] as const;
 </script>
 
 <template>

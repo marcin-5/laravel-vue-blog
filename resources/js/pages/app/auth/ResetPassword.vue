@@ -1,22 +1,16 @@
 <script lang="ts" setup>
-import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { store as resetPassword } from '@/routes/password';
+import type { ResetPasswordProps } from '@/types/auth.types';
+import AuthFormField from './components/AuthFormField.vue';
 
 const { t } = useI18n();
 
-interface Props {
-    token: string;
-    email: string;
-}
-
-const props = defineProps<Props>();
+const props = defineProps<ResetPasswordProps>();
 
 const form = useForm({
     token: props.token,
@@ -40,40 +34,42 @@ const submit = () => {
 
         <form @submit.prevent="submit">
             <div class="grid gap-6">
-                <div class="grid gap-2">
-                    <Label for="email">{{ t('auth.reset_password.email') }}</Label>
-                    <Input id="email" v-model="form.email" autocomplete="email" class="mt-1 block w-full" name="email" readonly type="email" />
-                    <InputError :message="form.errors.email" class="mt-2" />
-                </div>
+                <AuthFormField
+                    id="email"
+                    v-model="form.email"
+                    :error="form.errors.email"
+                    :label="t('auth.reset_password.email')"
+                    autocomplete="email"
+                    class="mt-1 block w-full"
+                    name="email"
+                    readonly
+                    type="email"
+                />
 
-                <div class="grid gap-2">
-                    <Label for="password">{{ t('auth.reset_password.password') }}</Label>
-                    <Input
-                        id="password"
-                        v-model="form.password"
-                        :placeholder="t('auth.reset_password.password')"
-                        autocomplete="new-password"
-                        autofocus
-                        class="mt-1 block w-full"
-                        name="password"
-                        type="password"
-                    />
-                    <InputError :message="form.errors.password" />
-                </div>
+                <AuthFormField
+                    id="password"
+                    v-model="form.password"
+                    :error="form.errors.password"
+                    :label="t('auth.reset_password.password')"
+                    :placeholder="t('auth.reset_password.password')"
+                    autocomplete="new-password"
+                    autofocus
+                    class="mt-1 block w-full"
+                    name="password"
+                    type="password"
+                />
 
-                <div class="grid gap-2">
-                    <Label for="password_confirmation">{{ t('auth.reset_password.password_confirmation') }}</Label>
-                    <Input
-                        id="password_confirmation"
-                        v-model="form.password_confirmation"
-                        :placeholder="t('auth.reset_password.password_confirmation')"
-                        autocomplete="new-password"
-                        class="mt-1 block w-full"
-                        name="password_confirmation"
-                        type="password"
-                    />
-                    <InputError :message="form.errors.password_confirmation" />
-                </div>
+                <AuthFormField
+                    id="password_confirmation"
+                    v-model="form.password_confirmation"
+                    :error="form.errors.password_confirmation"
+                    :label="t('auth.reset_password.password_confirmation')"
+                    :placeholder="t('auth.reset_password.password_confirmation')"
+                    autocomplete="new-password"
+                    class="mt-1 block w-full"
+                    name="password_confirmation"
+                    type="password"
+                />
 
                 <Button :disabled="form.processing" class="mt-4 w-full" type="submit">
                     <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />

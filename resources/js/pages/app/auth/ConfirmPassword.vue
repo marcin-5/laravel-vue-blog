@@ -1,14 +1,12 @@
 <script lang="ts" setup>
-import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from '@lucide/vue';
 
 import { useI18n } from 'vue-i18n';
 import { confirm } from '@/routes/password';
+import AuthFormField from './components/AuthFormField.vue';
 
 const { t } = useI18n();
 
@@ -31,21 +29,18 @@ const submit = () => {
 
         <form @submit.prevent="submit">
             <div class="space-y-6">
-                <div class="grid gap-2">
-                    <Label for="password">{{ t('auth.confirm_password.password') }}</Label>
-                    <Input
-                        id="password"
-                        name="password"
-                        v-model="form.password"
-                        autocomplete="current-password"
-                        autofocus
-                        class="mt-1 block w-full"
-                        required
-                        type="password"
-                    />
-
-                    <InputError :message="form.errors.password" />
-                </div>
+                <AuthFormField
+                    id="password"
+                    v-model="form.password"
+                    :error="form.errors.password"
+                    :label="t('auth.confirm_password.password')"
+                    autocomplete="current-password"
+                    autofocus
+                    class="mt-1 block w-full"
+                    name="password"
+                    required
+                    type="password"
+                />
 
                 <div class="flex items-center">
                     <Button :disabled="form.processing" class="w-full">

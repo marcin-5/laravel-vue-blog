@@ -1,15 +1,13 @@
 <script lang="ts" setup>
-import InputError from '@/components/InputError.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { email as sendResetEmail } from '@/routes/password';
 import { login } from '@/routes';
+import AuthFormField from './components/AuthFormField.vue';
 
 const { t } = useI18n();
 
@@ -36,11 +34,17 @@ const submit = () => {
 
         <div class="space-y-6">
             <form @submit.prevent="submit">
-                <div class="grid gap-2">
-                    <Label for="email">{{ t('auth.forgot_password.email') }}</Label>
-                    <Input id="email" v-model="form.email" autocomplete="email" autofocus name="email" placeholder="email@example.com" type="email" />
-                    <InputError :message="form.errors.email" />
-                </div>
+                <AuthFormField
+                    id="email"
+                    v-model="form.email"
+                    :error="form.errors.email"
+                    :label="t('auth.forgot_password.email')"
+                    autocomplete="email"
+                    autofocus
+                    name="email"
+                    placeholder="email@example.com"
+                    type="email"
+                />
 
                 <div class="my-6 flex items-center justify-start">
                     <Button :disabled="form.processing" class="w-full">

@@ -1,3 +1,8 @@
+<script lang="ts">
+const retentionPeriods = ['day', 'week', 'month', 'three_months', 'year'] as const;
+type RetentionPeriod = (typeof retentionPeriods)[number];
+</script>
+
 <script lang="ts" setup>
 import { clear, index as logsIndex } from '@/routes/admin/logs';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -5,45 +10,12 @@ import IndexNowFailures from '@/components/admin/IndexNowFailures.vue';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { BreadcrumbItem } from '@/types';
+import type { ClearSubmissionsResponse, LogType, PaginatedSubmissions } from '@/types/admin.types';
 import { Head, Link, router, useHttp } from '@inertiajs/vue3';
 import { LoaderCircle } from '@lucide/vue';
 import type { AcceptableValue } from 'reka-ui';
 import { useI18n } from 'vue-i18n';
 import { computed, shallowRef } from 'vue';
-
-interface Submission {
-    id: number;
-    url: string;
-    blog_id: number | null;
-    post_id: number | null;
-    succeeded: boolean;
-    http_status: number | null;
-    error_message: string | null;
-    submitted_at: string;
-    blog: { id: number; name: string } | null;
-    post: { id: number; title: string } | null;
-}
-
-interface PaginatedSubmissions {
-    data: Submission[];
-    current_page: number;
-    last_page: number;
-    total: number;
-    prev_page_url: string | null;
-    next_page_url: string | null;
-}
-
-interface LogType {
-    value: string;
-    label: string;
-}
-
-interface ClearSubmissionsResponse {
-    cleared: number;
-}
-
-const retentionPeriods = ['day', 'week', 'month', 'three_months', 'year'] as const;
-type RetentionPeriod = (typeof retentionPeriods)[number];
 
 const props = defineProps<{
     logs: PaginatedSubmissions;

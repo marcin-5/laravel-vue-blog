@@ -1,22 +1,17 @@
 <script lang="ts" setup>
-import InputError from '@/components/InputError.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import AuthBase from '@/layouts/AuthLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { home, login, register } from '@/routes';
+import type { RegisterProps } from '@/types/auth.types';
+import AuthFormField from './components/AuthFormField.vue';
 
 const { t } = useI18n();
 
-const props = defineProps<{
-    registrationEnabled: boolean;
-    registrationAction?: string;
-    groupName?: string;
-}>();
+const props = defineProps<RegisterProps>();
 
 const form = useForm({
     name: '',
@@ -47,66 +42,58 @@ const submit = () => {
                         {{ t('auth.register.group_description', { group: props.groupName }) }}
                     </div>
 
-                    <div class="grid gap-2">
-                        <Label for="name">{{ t('auth.register.name') }}</Label>
-                        <Input
-                            id="name"
-                            name="name"
-                            v-model="form.name"
-                            :placeholder="t('auth.register.name_placeholder')"
-                            autocomplete="name"
-                            :tabindex="1"
-                            autofocus
-                            required
-                            type="text"
-                        />
-                        <InputError :message="form.errors.name" />
-                    </div>
+                    <AuthFormField
+                        id="name"
+                        v-model="form.name"
+                        :error="form.errors.name"
+                        :label="t('auth.register.name')"
+                        :placeholder="t('auth.register.name_placeholder')"
+                        autocomplete="name"
+                        :tabindex="1"
+                        autofocus
+                        name="name"
+                        required
+                        type="text"
+                    />
 
-                    <div class="grid gap-2">
-                        <Label for="email">{{ t('auth.register.email') }}</Label>
-                        <Input
-                            id="email"
-                            name="email"
-                            v-model="form.email"
-                            :placeholder="t('auth.register.email_placeholder')"
-                            autocomplete="email"
-                            :tabindex="2"
-                            required
-                            type="email"
-                        />
-                        <InputError :message="form.errors.email" />
-                    </div>
+                    <AuthFormField
+                        id="email"
+                        v-model="form.email"
+                        :error="form.errors.email"
+                        :label="t('auth.register.email')"
+                        :placeholder="t('auth.register.email_placeholder')"
+                        autocomplete="email"
+                        :tabindex="2"
+                        name="email"
+                        required
+                        type="email"
+                    />
 
-                    <div class="grid gap-2">
-                        <Label for="password">{{ t('auth.register.password') }}</Label>
-                        <Input
-                            id="password"
-                            name="password"
-                            v-model="form.password"
-                            :placeholder="t('auth.register.password_placeholder')"
-                            autocomplete="new-password"
-                            :tabindex="3"
-                            required
-                            type="password"
-                        />
-                        <InputError :message="form.errors.password" />
-                    </div>
+                    <AuthFormField
+                        id="password"
+                        v-model="form.password"
+                        :error="form.errors.password"
+                        :label="t('auth.register.password')"
+                        :placeholder="t('auth.register.password_placeholder')"
+                        autocomplete="new-password"
+                        :tabindex="3"
+                        name="password"
+                        required
+                        type="password"
+                    />
 
-                    <div class="grid gap-2">
-                        <Label for="password_confirmation">{{ t('auth.register.password_confirmation') }}</Label>
-                        <Input
-                            id="password_confirmation"
-                            name="password_confirmation"
-                            v-model="form.password_confirmation"
-                            :placeholder="t('auth.register.password_confirmation_placeholder')"
-                            autocomplete="new-password"
-                            :tabindex="4"
-                            required
-                            type="password"
-                        />
-                        <InputError :message="form.errors.password_confirmation" />
-                    </div>
+                    <AuthFormField
+                        id="password_confirmation"
+                        v-model="form.password_confirmation"
+                        :error="form.errors.password_confirmation"
+                        :label="t('auth.register.password_confirmation')"
+                        :placeholder="t('auth.register.password_confirmation_placeholder')"
+                        autocomplete="new-password"
+                        :tabindex="4"
+                        name="password_confirmation"
+                        required
+                        type="password"
+                    />
 
                     <Button :disabled="form.processing" class="mt-2 w-full" tabindex="5" type="submit">
                         <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
