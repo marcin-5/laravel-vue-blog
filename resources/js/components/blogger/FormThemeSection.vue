@@ -5,7 +5,8 @@ import ThemeFontScaleControl from '@/components/blogger/ThemeFontScaleControl.vu
 import ThemeTransferToolbar from '@/components/blogger/ThemeTransferToolbar.vue';
 import { useCssVariables } from '@/composables/useCssVariables';
 import { NO_ALTERNATIVE_FONT } from '@/constants/fonts';
-import { FONT_OPTIONS, type ThemeTranslations, useThemeSection } from '@/composables/useThemeSection';
+import { FONT_OPTIONS } from '@/constants/themeSection';
+import { type ThemeTranslations, useThemeSection } from '@/composables/useThemeSection';
 import { useThemeTransfer } from '@/composables/useThemeTransfer';
 import type { ThemeColors } from '@/types/blog.types';
 import { useTemplateRef } from 'vue';
@@ -47,7 +48,11 @@ const { variables } = useCssVariables(
     variantProbe,
 );
 
-const { updateValue, colorFields, fontFields, alternativeFontFields, alternativeFontOptions } = useThemeSection(props, emit);
+const { updateValue, colorFields, fontFields, alternativeFontFields, alternativeFontOptions } = useThemeSection({
+    colors: () => props.colors,
+    translations: () => props.translations,
+    onUpdateColors: (colors) => emit('update:colors', colors),
+});
 
 const { resolveThemeVariant, exportTheme, copyTheme, pasteTheme, handleImport } = useThemeTransfer(props, emit);
 </script>
