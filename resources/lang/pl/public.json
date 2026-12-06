@@ -75,6 +75,9 @@
             "back": "Powrót",
             "home_page": "Strona główna"
         },
+        "breadcrumb": {
+            "aria": "Nawigacja okruszków"
+        },
         "pagination": {
             "aria": "Stronicowanie",
             "previous": "Poprzednia",

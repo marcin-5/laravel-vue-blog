@@ -39,6 +39,18 @@ const newDescription = ref('');
 const newReason = ref('');
 const editingIndex = ref<number | null>(null);
 
+const itemKeys = computed(() => {
+    const occurrences = new Map<string, number>();
+
+    return props.items.map((item) => {
+        const base = item.id !== undefined ? `id-${item.id}` : `new-${item.title}-${item.url}`;
+        const occurrence = (occurrences.get(base) ?? 0) + 1;
+        occurrences.set(base, occurrence);
+
+        return `${base}-${occurrence}`;
+    });
+});
+
 const isSubmitDisabled = computed(() => {
     if (!newTitle.value || !newUrl.value) {
         return true;
@@ -141,7 +153,11 @@ const cancelEdit = () => {
             </p>
         </div>
 
-        <div v-for="(el, index) in items" :key="index" class="flex items-start justify-between border-t py-2 first:border-t-0 first:pt-0 last:pb-0">
+        <div
+            v-for="(el, index) in items"
+            :key="itemKeys[index]"
+            class="flex items-start justify-between border-t py-2 first:border-t-0 first:pt-0 last:pb-0"
+        >
             <div class="flex-1 space-y-1">
                 <div class="text-sm font-medium">
                     <Link :href="el.url" class="text-primary hover:text-primary-foreground" target="_blank">{{ el.title }}</Link>

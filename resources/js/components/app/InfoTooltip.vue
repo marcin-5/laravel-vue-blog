@@ -2,6 +2,7 @@
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Info } from '@lucide/vue';
+import { computed } from 'vue';
 
 interface Props {
     title: string;
@@ -9,7 +10,9 @@ interface Props {
     rows: Record<string, unknown>[];
 }
 
-defineProps<Props>();
+const props = defineProps<Props>();
+
+const rowCells = computed(() => props.rows.map((row) => Object.entries(row)));
 </script>
 
 <template>
@@ -27,9 +30,10 @@ defineProps<Props>();
                         <template v-for="column in columns" :key="column">
                             <div class="font-medium text-muted-foreground">{{ column }}</div>
                         </template>
-                        <template v-for="(row, index) in rows" :key="index">
-                            <template v-for="column in Object.keys(row)" :key="column">
-                                <div>{{ row[column] }}</div>
+                        <!-- Rows are read-only tooltip data without an id and never reorder, so the index is a stable key -->
+                        <template v-for="(cells, index) in rowCells" :key="index">
+                            <template v-for="[column, value] in cells" :key="column">
+                                <div>{{ value }}</div>
                             </template>
                         </template>
                     </div>

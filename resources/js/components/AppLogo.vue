@@ -13,7 +13,16 @@ withDefaults(
 
 const { t } = useI18n();
 const appName = computed(() => t('common.appName'));
-const words = computed(() => appName.value.split(' '));
+const words = computed(() => {
+    const occurrences = new Map<string, number>();
+
+    return appName.value.split(' ').map((text) => {
+        const occurrence = (occurrences.get(text) ?? 0) + 1;
+        occurrences.set(text, occurrence);
+
+        return { key: `${text}-${occurrence}`, text };
+    });
+});
 </script>
 
 <template>
@@ -25,9 +34,9 @@ const words = computed(() => appName.value.split(' '));
             size === 'lg' && 'text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl',
         ]"
     >
-        <template v-for="(word, index) in words" :key="index">
-            <span :class="['font-cinzel-decorative font-black', size !== 'lg' ? 'text-[1.0em]' : 'text-[1.1em]']">{{ word[0] }}</span
-            >{{ word.slice(1) }}
+        <template v-for="(word, index) in words" :key="word.key">
+            <span :class="['font-cinzel-decorative font-black', size !== 'lg' ? 'text-[1.0em]' : 'text-[1.1em]']">{{ word.text[0] }}</span
+            >{{ word.text.slice(1) }}
             <template v-if="index < words.length - 1">&nbsp;</template>
         </template>
     </h1>

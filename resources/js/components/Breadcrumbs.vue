@@ -1,23 +1,34 @@
 <script lang="ts" setup>
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
 import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
 interface BreadcrumbItemType {
     title: string;
     href?: string;
 }
 
-defineProps<{
+const props = defineProps<{
     breadcrumbs: BreadcrumbItemType[];
 }>();
+
+const renderedBreadcrumbs = computed(() => {
+    const lastIndex = props.breadcrumbs.length - 1;
+
+    return props.breadcrumbs.map((item, index) => ({
+        ...item,
+        key: JSON.stringify([item.href, item.title]),
+        isLast: index === lastIndex,
+    }));
+});
 </script>
 
 <template>
     <Breadcrumb>
         <BreadcrumbList class="font-nav">
-            <template v-for="(item, index) in breadcrumbs" :key="index">
+            <template v-for="item in renderedBreadcrumbs" :key="item.key">
                 <BreadcrumbItem>
-                    <template v-if="index === breadcrumbs.length - 1">
+                    <template v-if="item.isLast">
                         <BreadcrumbPage>{{ item.title }}</BreadcrumbPage>
                     </template>
                     <template v-else>
@@ -26,7 +37,7 @@ defineProps<{
                         </BreadcrumbLink>
                     </template>
                 </BreadcrumbItem>
-                <BreadcrumbSeparator v-if="index !== breadcrumbs.length - 1" />
+                <BreadcrumbSeparator v-if="!item.isLast" />
             </template>
         </BreadcrumbList>
     </Breadcrumb>

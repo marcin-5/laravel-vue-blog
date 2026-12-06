@@ -21,6 +21,9 @@ interface RenderedBreadcrumb {
 import type { BreadcrumbItem } from '@/types/blog.types';
 import clsx from 'clsx';
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = defineProps<{
     breadcrumbs: BreadcrumbItem[];
@@ -54,7 +57,7 @@ const renderedBreadcrumbs = computed<RenderedBreadcrumb[]>(() => {
 </script>
 
 <template>
-    <nav v-if="renderedBreadcrumbs.length" aria-label="Breadcrumb">
+    <nav v-if="renderedBreadcrumbs.length" :aria-label="t('public.blog.breadcrumb.aria')">
         <ol
             :style="{
                 fontFamily: 'var(--blog-footer-font)',

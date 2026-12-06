@@ -63,7 +63,10 @@ function updateSort(value: AcceptableValue | undefined): void {
 }
 
 const displayedFonts = computed(() =>
-    sortByUsage.value ? [...props.stats.fonts].sort((first, second) => second.count - first.count) : props.stats.fonts,
+    (sortByUsage.value ? [...props.stats.fonts].sort((first, second) => second.count - first.count) : props.stats.fonts).map((font) => ({
+        ...font,
+        style: getFontStyle(font.value),
+    })),
 );
 
 function getFontStyle(fontValue: string): Record<string, string> {
@@ -117,7 +120,7 @@ function getFontStyle(fontValue: string): Record<string, string> {
             <TooltipProvider>
                 <div class="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
                     <div v-for="font in displayedFonts" :key="font.value" class="flex items-center justify-between gap-2 border-b py-2">
-                        <span :style="getFontStyle(font.value)" class="min-w-0">{{ font.label }}</span>
+                        <span :style="font.style" class="min-w-0">{{ font.label }}</span>
                         <div class="flex shrink-0 items-center">
                             <span :class="font.count === 0 ? 'font-semibold text-warning' : 'font-medium'">
                                 {{ font.count }}
@@ -136,7 +139,7 @@ function getFontStyle(fontValue: string): Record<string, string> {
                                 </TooltipTrigger>
                                 <TooltipContent>
                                     <ul v-if="font.blogs.length" class="max-w-xs space-y-1">
-                                        <li v-for="(blogName, index) in font.blogs" :key="index">{{ blogName }}</li>
+                                        <li v-for="blogName in font.blogs" :key="blogName">{{ blogName }}</li>
                                     </ul>
                                     <p v-else>{{ t('admin.stats.font_usage.unused') }}</p>
                                 </TooltipContent>

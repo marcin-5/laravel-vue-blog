@@ -33,11 +33,10 @@ const props = withDefaults(defineProps<Props>(), {
 const page = usePage();
 const auth = computed(() => page.props.auth);
 
-const isCurrentRoute = computed(() => (url: string) => page.url === url);
+const isCurrentRoute = (url: string): boolean => page.url === url;
 
-const activeItemStyles = computed(
-    () => (url: string) => (isCurrentRoute.value(url) ? 'text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100' : ''),
-);
+const activeItemStyles = (url: string): string =>
+    isCurrentRoute(url) ? 'text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100' : '';
 
 const mainNavItems: NavItem[] = [
     {
@@ -46,6 +45,15 @@ const mainNavItems: NavItem[] = [
         icon: LayoutGrid,
     },
 ];
+
+const mainNavLinks = computed(() =>
+    mainNavItems.map((item) => ({
+        ...item,
+        isCurrent: isCurrentRoute(item.href),
+        activeClasses: activeItemStyles(item.href),
+        desktopClasses: [navigationMenuTriggerStyle(), activeItemStyles(item.href), 'h-9 cursor-pointer px-3'],
+    })),
+);
 
 const rightNavItems: NavItem[] = [
     {
@@ -81,9 +89,9 @@ const rightNavItems: NavItem[] = [
                             <div class="flex h-full flex-1 flex-col justify-between space-y-4 py-6">
                                 <nav class="-mx-3 space-y-1">
                                     <Link
-                                        v-for="item in mainNavItems"
-                                        :key="item.title"
-                                        :class="activeItemStyles(item.href)"
+                                        v-for="item in mainNavLinks"
+                                        :key="item.href"
+                                        :class="item.activeClasses"
                                         :href="item.href"
                                         class="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent"
                                     >
@@ -117,16 +125,16 @@ const rightNavItems: NavItem[] = [
                 <div class="hidden h-full lg:flex lg:flex-1">
                     <NavigationMenu class="ml-10 flex h-full items-stretch">
                         <NavigationMenuList class="flex h-full items-stretch space-x-2">
-                            <NavigationMenuItem v-for="(item, index) in mainNavItems" :key="index" class="relative flex h-full items-center">
+                            <NavigationMenuItem v-for="item in mainNavLinks" :key="item.href" class="relative flex h-full items-center">
                                 <Link
-                                    :class="[navigationMenuTriggerStyle(), activeItemStyles(item.href), 'h-9 cursor-pointer px-3']"
+                                    :class="item.desktopClasses"
                                     :href="item.href"
                                 >
                                     <component :is="item.icon" v-if="item.icon" class="mr-2 h-4 w-4" />
                                     {{ item.title }}
                                 </Link>
                                 <div
-                                    v-if="isCurrentRoute(item.href)"
+                                    v-if="item.isCurrent"
                                     class="absolute bottom-0 left-0 h-0.5 w-full translate-y-px bg-black dark:bg-white"
                                 ></div>
                             </NavigationMenuItem>

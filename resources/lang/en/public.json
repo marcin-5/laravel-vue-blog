@@ -75,6 +75,9 @@
             "back": "Back",
             "home_page": "Home page"
         },
+        "breadcrumb": {
+            "aria": "Breadcrumb"
+        },
         "pagination": {
             "aria": "Pagination",
             "previous": "Previous",

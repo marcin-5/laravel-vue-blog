@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { TooltipButton } from '@/components/ui/tooltip';
 import { Plus, X } from '@lucide/vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -13,8 +14,16 @@ interface Props {
     tooltipClose?: string;
 }
 
-defineProps<Props>();
+const props = defineProps<Props>();
 const showCreate = defineModel<boolean>('showCreate', { required: true });
+
+const toggleVariant = computed<'muted' | 'exit' | 'constructive'>(() => {
+    if (!props.canCreate) {
+        return 'muted';
+    }
+
+    return showCreate.value ? 'exit' : 'constructive';
+});
 </script>
 
 <template>
@@ -23,7 +32,7 @@ const showCreate = defineModel<boolean>('showCreate', { required: true });
             <h1 class="text-xl font-semibold">{{ title }}</h1>
             <TooltipButton
                 :disabled="!canCreate"
-                :variant="!canCreate ? 'muted' : showCreate ? 'exit' : 'constructive'"
+                :variant="toggleVariant"
                 size="icon"
                 tooltip-content=""
                 @click="showCreate = !showCreate"
