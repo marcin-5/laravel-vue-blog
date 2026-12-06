@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import InputError from '@/components/InputError.vue';
+import RecommendedLinkItem from '@/components/blogger/RecommendedLinkItem.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -11,7 +12,6 @@ import {
     update as updateRecommendedLink,
 } from '@/routes/blogger/recommended-links';
 import { router, useForm } from '@inertiajs/vue3';
-import { ArrowDown, ArrowUp, Pencil, Trash2 } from '@lucide/vue';
 import type { AcceptableValue } from 'reka-ui';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -238,59 +238,16 @@ function moveLink(section: LinkSection, index: number, direction: -1 | 1) {
                         </div>
                     </form>
 
-                    <div v-else class="flex flex-wrap items-start justify-between gap-4">
-                        <div class="min-w-0 flex-1">
-                            <a class="font-medium break-all underline" :href="link.url" rel="noopener noreferrer" target="_blank">
-                                {{ link.name || link.url }}
-                            </a>
-                            <p v-if="link.name" class="mt-1 text-sm break-all text-muted-foreground">{{ link.url }}</p>
-                            <p v-if="link.description" class="mt-2 text-sm whitespace-pre-wrap">{{ link.description }}</p>
-                        </div>
-                        <div class="flex items-center gap-1">
-                            <Button
-                                :aria-label="t('blogger.recommended_links.move_up')"
-                                :disabled="isReordering || index === 0"
-                                class="size-8"
-                                size="icon"
-                                type="button"
-                                variant="ghost"
-                                @click="moveLink(section, index, -1)"
-                            >
-                                <ArrowUp class="size-4" />
-                            </Button>
-                            <Button
-                                :aria-label="t('blogger.recommended_links.move_down')"
-                                :disabled="isReordering || index === section.links.length - 1"
-                                class="size-8"
-                                size="icon"
-                                type="button"
-                                variant="ghost"
-                                @click="moveLink(section, index, 1)"
-                            >
-                                <ArrowDown class="size-4" />
-                            </Button>
-                            <Button
-                                :aria-label="t('blogger.recommended_links.edit')"
-                                class="size-8"
-                                size="icon"
-                                type="button"
-                                variant="ghost"
-                                @click="startEdit(link)"
-                            >
-                                <Pencil class="size-4" />
-                            </Button>
-                            <Button
-                                :aria-label="t('blogger.recommended_links.delete')"
-                                class="size-8 text-destructive hover:bg-destructive/10"
-                                size="icon"
-                                type="button"
-                                variant="ghost"
-                                @click="deleteLink(link)"
-                            >
-                                <Trash2 class="size-4" />
-                            </Button>
-                        </div>
-                    </div>
+                    <RecommendedLinkItem
+                        v-else
+                        :link="link"
+                        :is-first="index === 0"
+                        :is-last="index === section.links.length - 1"
+                        :is-reordering="isReordering"
+                        @delete="deleteLink(link)"
+                        @edit="startEdit(link)"
+                        @move="(direction) => moveLink(section, index, direction)"
+                    />
                 </li>
             </ol>
             <p v-else class="px-5 py-6 text-sm text-muted-foreground">{{ t('blogger.recommended_links.empty_section') }}</p>
