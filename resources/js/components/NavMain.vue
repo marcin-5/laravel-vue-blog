@@ -18,11 +18,30 @@ function getAvailableVariants(item: NavItem) {
 
 function getVariantValue(item: NavItem): string {
     const availableVariants = getAvailableVariants(item);
+    const storedVariant = getStoredVariant(item, availableVariants);
     const activeVariant = availableVariants.find((variant) => getPathname(variant.href) === getPathname(page.url));
 
     return (
-        activeVariant?.value ?? availableVariants.find((variant) => variant.value === item.defaultVariant)?.value ?? availableVariants[0]?.value ?? ''
+        storedVariant ?? activeVariant?.value ?? availableVariants.find((variant) => variant.value === item.defaultVariant)?.value ?? availableVariants[0]?.value ?? ''
     );
+}
+
+function getStoredVariant(item: NavItem, availableVariants: NonNullable<NavItem['variants']>): string | undefined {
+    if (availableVariants.length < 2 || typeof window === 'undefined') {
+        return undefined;
+    }
+
+    try {
+        const storedValue = window.localStorage.getItem(getVariantStorageKey(item));
+
+        return availableVariants.find((variant) => variant.value === storedValue)?.value;
+    } catch {
+        return undefined;
+    }
+}
+
+function getVariantStorageKey(item: NavItem): string {
+    return `nav-variant:${getPathname(item.href)}`;
 }
 
 function getVariantHref(item: NavItem): string {
@@ -41,6 +60,14 @@ function navigateToVariant(item: NavItem, value: unknown): void {
     const variant = getAvailableVariants(item).find((availableVariant) => availableVariant.value === value);
 
     if (variant) {
+        const availableVariants = getAvailableVariants(item);
+
+        if (availableVariants.length > 1 && typeof window !== 'undefined') {
+            try {
+                window.localStorage.setItem(getVariantStorageKey(item), variant.value);
+            } catch {}
+        }
+
         router.visit(variant.href);
     }
 }
@@ -80,7 +107,11 @@ const visibleItems = computed(() => {
                         </Link>
                     </template>
                 </SidebarMenuButton>
-                <Select v-if="item.variants" :model-value="getVariantValue(item)" @update:model-value="navigateToVariant(item, $event)">
+                <Select
+                    v-if="item.variants && getAvailableVariants(item).length > 1"
+                    :model-value="getVariantValue(item)"
+                    @update:model-value="navigateToVariant(item, $event)"
+                >
                     <SelectTrigger :aria-label="item.title" class="h-8 w-24">
                         <SelectValue />
                     </SelectTrigger>

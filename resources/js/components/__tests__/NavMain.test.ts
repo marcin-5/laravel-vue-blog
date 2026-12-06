@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
         props: {
             auth: {
                 user: {
-                    can: { view_admin_stats: true, view_blogger_stats: true },
+                    can: { view_admin_stats: true, view_blogger_stats: true } as Record<string, boolean>,
                 },
             },
         },
@@ -70,6 +70,7 @@ describe('NavMain statistics variants', () => {
         mocks.page.url = '/admin/stats';
         mocks.page.props.auth.user.can = { view_admin_stats: true, view_blogger_stats: true };
         mocks.visit.mockReset();
+        localStorage.clear();
     });
 
     it('shows one statistics entry and defaults to admin when both permissions are available', () => {
@@ -80,21 +81,29 @@ describe('NavMain statistics variants', () => {
         expect(wrapper.findAll('[data-value]')).toHaveLength(2);
     });
 
-    it('shows only the admin option for an admin-only user', () => {
+    it('hides the selector for an admin-only user', () => {
         mocks.page.props.auth.user.can = { view_admin_stats: true };
 
         const wrapper = mountNavigation();
 
-        expect(wrapper.findAll('[data-value]')).toHaveLength(1);
-        expect(wrapper.findComponent(SelectStub).attributes('data-model-value')).toBe('admin');
+        expect(wrapper.findAll('[data-value]')).toHaveLength(0);
+        expect(wrapper.findComponent(SelectStub).exists()).toBe(false);
     });
 
-    it('defaults to the blogger option and link for a blogger-only user', () => {
+    it('hides the selector and defaults to the blogger link for a blogger-only user', () => {
         mocks.page.props.auth.user.can = { view_blogger_stats: true };
 
         const wrapper = mountNavigation();
 
-        expect(wrapper.findAll('[data-value]')).toHaveLength(1);
+        expect(wrapper.findComponent(SelectStub).exists()).toBe(false);
+        expect(wrapper.get('a').attributes('href')).toBe('/blogger/stats');
+    });
+
+    it('restores a previously selected variant from local storage', () => {
+        localStorage.setItem('nav-variant:/admin/stats', 'blogger');
+
+        const wrapper = mountNavigation();
+
         expect(wrapper.findComponent(SelectStub).attributes('data-model-value')).toBe('blogger');
         expect(wrapper.get('a').attributes('href')).toBe('/blogger/stats');
     });
@@ -106,6 +115,7 @@ describe('NavMain statistics variants', () => {
         await wrapper.vm.$nextTick();
 
         expect(mocks.visit).toHaveBeenCalledWith('/blogger/stats');
+        expect(localStorage.getItem('nav-variant:/admin/stats')).toBe('blogger');
     });
 
     it('selects the variant matching the current route', () => {
