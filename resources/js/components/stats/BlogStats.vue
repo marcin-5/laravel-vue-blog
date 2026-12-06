@@ -2,9 +2,7 @@
 import type { BlogRow, FilterState, StatsFilterConfig, StatsTableColumn } from '@/types/stats';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import StatsFilters from './StatsFilters.vue';
-import StatsSection from './StatsSection.vue';
-import StatsTable from './StatsTable.vue';
+import StatsDataSection from './StatsDataSection.vue';
 
 interface Props {
     data: BlogRow[];
@@ -29,10 +27,12 @@ const columns = computed<StatsTableColumn<BlogRow>[]>(() => [
 </script>
 
 <template>
-    <StatsSection :title="t('stats.sections.blog_views')">
-        <template #filters>
-            <StatsFilters v-model="model" :config="filterConfig" />
-        </template>
-        <StatsTable :columns="columns" :data="data" row-key="blog_id" />
-    </StatsSection>
+    <StatsDataSection
+        v-model="model"
+        :title="t('stats.sections.blog_views')"
+        :columns="columns"
+        :data="data"
+        :filter-config="filterConfig"
+        row-key="blog_id"
+    />
 </template>

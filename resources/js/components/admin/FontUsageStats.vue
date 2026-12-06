@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import FilterSelect from '@/components/stats/FilterSelect.vue';
+import FilterSelect from '@/components/shared/FilterSelect.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';

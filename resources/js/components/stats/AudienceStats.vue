@@ -2,9 +2,7 @@
 import type { FilterState, StatsFilterConfig, StatsTableColumn, VisitorRow } from '@/types/stats';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import StatsFilters from './StatsFilters.vue';
-import StatsSection from './StatsSection.vue';
-import StatsTable from './StatsTable.vue';
+import StatsDataSection from './StatsDataSection.vue';
 
 interface Props {
     data: VisitorRow[];
@@ -32,10 +30,13 @@ const visitorInfoKey = 'user_agent';
 </script>
 
 <template>
-    <StatsSection :title="t('stats.sections.consent_views')">
-        <template #filters>
-            <StatsFilters v-model="model" :config="filterConfig" />
-        </template>
-        <StatsTable :columns="columns" :data="data" :info-key="visitorInfoKey" row-key="row_id" />
-    </StatsSection>
+    <StatsDataSection
+        v-model="model"
+        :title="t('stats.sections.consent_views')"
+        :columns="columns"
+        :data="data"
+        :filter-config="filterConfig"
+        :info-key="visitorInfoKey"
+        row-key="row_id"
+    />
 </template>

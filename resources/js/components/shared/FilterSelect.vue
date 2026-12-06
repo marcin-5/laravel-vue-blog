@@ -9,7 +9,6 @@ interface Option {
 
 interface Props {
     label: string;
-    modelValue: string | number | null | undefined;
     options: Option[];
     placeholder?: string;
     minWidth?: string;
@@ -20,20 +19,18 @@ const props = withDefaults(defineProps<Props>(), {
     minWidth: 'auto',
 });
 
-const emit = defineEmits<{
-    'update:modelValue': [value: string | number | undefined];
-}>();
+const model = defineModel<string | number | null | undefined>();
 
 function updateModelValue(value: AcceptableValue | undefined): void {
     if (value == null || value === 'all') {
-        emit('update:modelValue', undefined);
+        model.value = undefined;
 
         return;
     }
 
     const option = props.options.find((item) => item.value.toString() === value.toString());
 
-    emit('update:modelValue', option?.value);
+    model.value = option?.value;
 }
 </script>
 
@@ -41,7 +38,7 @@ function updateModelValue(value: AcceptableValue | undefined): void {
     <div class="flex flex-col">
         <label class="mb-1 ml-1 text-xs text-muted-foreground">{{ label }}</label>
         <Select
-            :model-value="modelValue?.toString() ?? 'all'"
+            :model-value="model?.toString() ?? 'all'"
             @update:model-value="updateModelValue"
         >
             <SelectTrigger :class="minWidth !== 'auto' ? minWidth : ''" class="h-9">

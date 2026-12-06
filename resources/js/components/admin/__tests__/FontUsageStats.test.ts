@@ -16,7 +16,7 @@ vi.mock('@inertiajs/vue3', () => ({
     },
 }));
 
-vi.mock('@/components/stats/FilterSelect.vue', () => ({
+vi.mock('@/components/shared/FilterSelect.vue', () => ({
     default: {
         name: 'FilterSelect',
         props: ['modelValue', 'options'],
@@ -168,6 +168,6 @@ describe('FontUsageStats.vue', () => {
             .trigger('click');
 
         expect(wrapper.findAll('.grid > div > span').map((font) => font.text())).toEqual(['Inter', 'Afacad']);
-        expect(wrapper.props('stats').fonts.map((font) => font.label)).toEqual(['Afacad', 'Inter']);
+        expect((wrapper.props('stats') as typeof stats).fonts.map((font) => font.label)).toEqual(['Afacad', 'Inter']);
     });
 });

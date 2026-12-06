@@ -81,4 +81,63 @@ describe('StatsFilters', () => {
 
         expect(wrapper.findAllComponents(FilterSelectStub)).toHaveLength(2);
     });
+
+    it('emits a new filter object without mutating the model', () => {
+        const originalState = { ...filterState };
+        const wrapper = mount(StatsFilters, {
+            props: {
+                config,
+                modelValue: filterState,
+            },
+            global: {
+                stubs: {
+                    FilterSelect: FilterSelectStub,
+                },
+            },
+        });
+
+        wrapper.findAllComponents(FilterSelectStub)[0]?.vm.$emit('update:modelValue', 'week');
+
+        expect(wrapper.emitted('update:modelValue')).toEqual([[{ ...originalState, range: 'week' }]]);
+        expect(filterState).toEqual(originalState);
+    });
+
+    it('emits undefined for the blogger filter when the all option is selected', () => {
+        const wrapper = mount(StatsFilters, {
+            props: {
+                config,
+                modelValue: { ...filterState, blogger_id: 1 },
+            },
+            global: {
+                stubs: {
+                    FilterSelect: FilterSelectStub,
+                },
+            },
+        });
+
+        wrapper.findAllComponents(FilterSelectStub)[3]?.vm.$emit('update:modelValue', undefined);
+
+        expect(wrapper.emitted('update:modelValue')?.[0]?.[0]).toEqual({ ...filterState, blogger_id: undefined });
+    });
+
+    it('builds size options from the shared row count constants', () => {
+        const wrapper = mount(StatsFilters, {
+            props: {
+                config,
+                modelValue: filterState,
+            },
+            global: {
+                stubs: {
+                    FilterSelect: FilterSelectStub,
+                },
+            },
+        });
+
+        expect(wrapper.findAllComponents(FilterSelectStub)[2]?.props('options')).toEqual([
+            { value: 5, label: '5' },
+            { value: 10, label: '10' },
+            { value: 20, label: '20' },
+            { value: 0, label: 'stats.filter_options.size_all' },
+        ]);
+    });
 });

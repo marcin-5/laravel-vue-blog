@@ -22,6 +22,7 @@ export interface StatsTableColumn<TRow extends object> {
     visible?: boolean;
     hasInfo?: boolean;
     isDate?: boolean;
+    format?: (row: TRow) => string;
 }
 
 export type BlogRow = App.DataTransferObjects.Stats.BlogStatsRow;

@@ -1,38 +1,32 @@
 <script lang="ts" setup>
-import type { FilterState, StatsRange, StatsFilterConfig } from '@/types/stats';
+import type { FilterState, StatsFilterConfig } from '@/types/stats';
+import { STATS_GROUP_BY_OPTIONS, STATS_RANGE_OPTIONS, STATS_ROW_COUNT_OPTIONS } from '@/constants/stats';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import FilterSelect from './FilterSelect.vue';
+import FilterSelect from '@/components/shared/FilterSelect.vue';
 
-const props = defineProps<{ config: StatsFilterConfig }>();
+interface Props {
+    config: StatsFilterConfig;
+}
+
+const props = defineProps<Props>();
 
 const model = defineModel<FilterState>({ required: true });
 
 const { t } = useI18n();
 
-const ranges = computed(
-    () =>
-        [
-            { value: 'today', label: t('stats.filter_options.today') },
-            { value: 'week', label: t('stats.filter_options.week') },
-            { value: 'month', label: t('stats.filter_options.month') },
-            { value: 'half_year', label: t('stats.filter_options.half_year') },
-            { value: 'year', label: t('stats.filter_options.year') },
-            { value: 'lifetime', label: t('stats.filter_options.lifetime') },
-        ] as { value: StatsRange; label: string }[],
-);
+const updateFilter = <K extends keyof FilterState>(key: K, value: FilterState[K]) => {
+    model.value = { ...model.value, [key]: value };
+};
+
+const ranges = computed(() => STATS_RANGE_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) })));
 
 const sizes = computed(() => [
-    { value: 5, label: '5' },
-    { value: 10, label: '10' },
-    { value: 20, label: '20' },
+    ...STATS_ROW_COUNT_OPTIONS.map((size) => ({ value: size, label: String(size) })),
     { value: 0, label: t('stats.filter_options.size_all') },
 ]);
 
-const groupOptions = computed(() => [
-    { value: 'visitor_id', label: t('stats.filter_options.visitor_id') },
-    { value: 'fingerprint', label: t('stats.filter_options.fingerprint') },
-]);
+const groupOptions = computed(() => STATS_GROUP_BY_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) })));
 
 const visitorTypeOptions = computed(() => [
     { value: 'all', label: t('stats.visitor_types.all') },
@@ -58,16 +52,33 @@ const translatedBlogOptions = computed(() => [
 
 <template>
     <div class="flex flex-wrap items-end gap-3 rounded-xl border border-sidebar-border/70 p-4">
-        <FilterSelect v-if="config.showRangeFilter !== false" v-model="model.range" :options="ranges" :label="t('stats.filters.range')" />
+        <FilterSelect
+            v-if="config.showRangeFilter !== false"
+            :model-value="model.range"
+            :options="ranges"
+            :label="t('stats.filters.range')"
+            @update:model-value="updateFilter('range', $event as FilterState['range'])"
+        />
 
-        <FilterSelect v-model="model.sort" :options="translatedSortOptions" :label="t('stats.filters.sort')" />
+        <FilterSelect
+            :model-value="model.sort"
+            :options="translatedSortOptions"
+            :label="t('stats.filters.sort')"
+            @update:model-value="updateFilter('sort', $event as FilterState['sort'])"
+        />
 
-        <FilterSelect v-model="model.size" :options="sizes" :label="t('stats.filters.size')" />
+        <FilterSelect
+            :model-value="model.size"
+            :options="sizes"
+            :label="t('stats.filters.size')"
+            @update:model-value="updateFilter('size', $event as FilterState['size'])"
+        />
 
         <FilterSelect
             v-if="config.showBloggerFilter"
-            v-model="model.blogger_id"
+            :model-value="model.blogger_id"
             :options="translatedBloggers"
+            @update:model-value="updateFilter('blogger_id', $event as FilterState['blogger_id'])"
             :label="t('stats.filters.blogger')"
             min-width="min-w-48"
             :placeholder="t('stats.filters.all')"
@@ -75,8 +86,9 @@ const translatedBlogOptions = computed(() => [
 
         <FilterSelect
             v-if="config.showBlogFilter !== false"
-            v-model="model.blog_id"
+            :model-value="model.blog_id"
             :options="translatedBlogOptions"
+            @update:model-value="updateFilter('blog_id', $event as FilterState['blog_id'])"
             :placeholder="config.blogFilterLabel"
             :label="t('stats.filters.blog')"
             min-width="min-w-48"
@@ -84,11 +96,18 @@ const translatedBlogOptions = computed(() => [
 
         <FilterSelect
             v-if="config.showVisitorTypeFilter"
-            v-model="model.visitor_type"
+            :model-value="model.visitor_type"
             :options="visitorTypeOptions"
             :label="t('stats.filters.visitor_type')"
+            @update:model-value="updateFilter('visitor_type', $event as FilterState['visitor_type'])"
         />
 
-        <FilterSelect v-if="config.showGroupByFilter" v-model="model.group_by" :options="groupOptions" :label="t('stats.filters.identify_by')" />
+        <FilterSelect
+            v-if="config.showGroupByFilter"
+            :model-value="model.group_by"
+            :options="groupOptions"
+            :label="t('stats.filters.identify_by')"
+            @update:model-value="updateFilter('group_by', $event as FilterState['group_by'])"
+        />
     </div>
 </template>

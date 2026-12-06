@@ -1,3 +1,19 @@
+export const STATS_RANGE_OPTIONS = [
+    { value: 'today', labelKey: 'stats.filter_options.today' },
+    { value: 'week', labelKey: 'stats.filter_options.week' },
+    { value: 'month', labelKey: 'stats.filter_options.month' },
+    { value: 'half_year', labelKey: 'stats.filter_options.half_year' },
+    { value: 'year', labelKey: 'stats.filter_options.year' },
+    { value: 'lifetime', labelKey: 'stats.filter_options.lifetime' },
+] as const;
+
+export const STATS_ROW_COUNT_OPTIONS = [5, 10, 20] as const;
+
+export const STATS_GROUP_BY_OPTIONS = [
+    { value: 'visitor_id', labelKey: 'stats.filter_options.visitor_id' },
+    { value: 'fingerprint', labelKey: 'stats.filter_options.fingerprint' },
+] as const;
+
 export const BLOG_SORT_OPTIONS = [
     { value: 'views_desc', label: 'Views ↓' },
     { value: 'views_asc', label: 'Views ↑' },

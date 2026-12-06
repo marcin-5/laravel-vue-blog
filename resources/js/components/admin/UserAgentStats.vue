@@ -5,7 +5,7 @@ import type { UserAgentEntry, UserAgentStats } from '@/types/stats';
 import { Info } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import StatsSwitcher from '../stats/StatsSwitcher.vue';
+import StatsSwitcher from '@/components/shared/StatsSwitcher.vue';
 
 const { t } = useI18n();
 

@@ -3,12 +3,9 @@ import { Button } from '@/components/ui/button';
 
 defineProps<{
     options: { value: string; label: string }[];
-    modelValue: string;
 }>();
 
-defineEmits<{
-    (e: 'update:modelValue', value: string): void;
-}>();
+const model = defineModel<string>({ required: true });
 </script>
 
 <template>
@@ -16,10 +13,10 @@ defineEmits<{
         <Button
             v-for="option in options"
             :key="option.value"
-            :class="['h-7 w-auto px-2 text-xs', { 'bg-accent': modelValue === option.value }]"
-            size="icon"
+            :class="['h-7 w-auto px-2 text-xs', { 'bg-accent': model === option.value }]"
+            size="sm"
             variant="ghost"
-            @click="$emit('update:modelValue', option.value)"
+            @click="model = option.value"
         >
             {{ option.label }}
         </Button>
