@@ -1,24 +1,21 @@
 <script lang="ts" setup>
 import StatsPage from '@/components/stats/StatsPage.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import type { AppPageProps, BreadcrumbItem } from '@/types';
+import type { BreadcrumbItem } from '@/types';
 import { mapStatsPageProps, type StatsPageConfig, type StatsPageInertiaProps } from '@/types/stats';
-import { usePage } from '@inertiajs/vue3';
 
 import { computed } from 'vue';
 import { index as bloggerStatsIndex } from '@/routes/blogger/stats';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
-const page = usePage<AppPageProps>();
-const isAdmin = page.props.auth.user?.role === 'admin';
 
 const props = defineProps<StatsPageInertiaProps>();
 
 const statsPageConfig: StatsPageConfig = {
     route: bloggerStatsIndex,
     storageKeyPrefix: 'blogger.stats.index',
-    showBloggerFilter: isAdmin,
+    showBloggerFilter: false,
 };
 
 const statsPageProps = computed(() => mapStatsPageProps(props, statsPageConfig));

@@ -3,12 +3,14 @@
 namespace Tests\Feature\Blogger;
 
 use App\Enums\UserRole;
+use App\Models\Blog;
 use App\Models\RecentReferrer;
 use App\Models\User;
 use App\Queries\Stats\BlogViewsQuery;
 use App\Queries\Stats\PostViewsQuery;
 use App\Queries\Stats\VisitorViewsQuery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -71,5 +73,65 @@ class StatsControllerTest extends TestCase
             ->assertJsonPath('props.audienceStats.visitorFilters.range', 'week')
             ->assertJsonMissingPath('props.audienceStats.recentReferrers')
             ->assertJsonMissingPath('props.blogPostStats');
+    }
+
+    public function test_admin_on_blogger_stats_route_is_limited_to_the_signed_in_users_blogs(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+        $otherBlogger = User::factory()->create(['role' => UserRole::Blogger->value]);
+        $ownedBlog = Blog::factory()->create(['user_id' => $admin->id, 'name' => 'Owned blog']);
+        Blog::factory()->create(['user_id' => $otherBlogger->id, 'name' => 'Other blog']);
+
+        $blogViewsQuery = \Mockery::mock(BlogViewsQuery::class);
+        $blogViewsQuery->shouldReceive('handle')->once()->with(\Mockery::on(
+            fn($criteria) => $criteria->bloggerId === $admin->id,
+        ))->andReturn(collect());
+        $postViewsQuery = \Mockery::mock(PostViewsQuery::class);
+        $postViewsQuery->shouldReceive('handle')->once()->with(\Mockery::on(
+            fn($criteria) => $criteria->bloggerId === $admin->id,
+        ))->andReturn(collect());
+        $this->app->instance(BlogViewsQuery::class, $blogViewsQuery);
+        $this->app->instance(PostViewsQuery::class, $postViewsQuery);
+
+        $this->actingAs($admin)
+            ->get(route('blogger.stats.index', ['blogger_id' => $otherBlogger->id, 'posts_blogger_id' => $otherBlogger->id]))
+            ->assertOk()
+            ->assertInertia(fn(Assert $page) => $page
+                ->where('blogPostStats.blogOptions', fn(Collection $options) => $options->count() === 1
+                    && $options->first()['id'] === $ownedBlog->id
+                    && $options->first()['name'] === 'Owned blog')
+                ->where('blogPostStats.postBlogOptions', fn(Collection $options) => $options->count() === 1
+                    && $options->first()['id'] === $ownedBlog->id
+                    && $options->first()['name'] === 'Owned blog')
+                ->missing('blogPostStats.bloggers'),
+            );
+    }
+
+    public function test_admin_on_blogger_audience_stats_can_only_select_their_own_blogs(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+        $otherBlogger = User::factory()->create(['role' => UserRole::Blogger->value]);
+        $ownedBlog = Blog::factory()->create(['user_id' => $admin->id, 'name' => 'Owned blog']);
+        Blog::factory()->create(['user_id' => $otherBlogger->id, 'name' => 'Other blog']);
+
+        $visitorViewsQuery = \Mockery::mock(VisitorViewsQuery::class);
+        $visitorViewsQuery->shouldReceive('handle')->twice()->with(\Mockery::on(
+            fn($criteria) => $criteria->bloggerId === $admin->id,
+        ))->andReturn(collect());
+        $this->app->instance(VisitorViewsQuery::class, $visitorViewsQuery);
+
+        $this->actingAs($admin)
+            ->get(route('blogger.stats.index', [
+                'screen' => 'audience',
+                'visitors_blogger_id' => $otherBlogger->id,
+                'special_visitors_blogger_id' => $otherBlogger->id,
+            ]))
+            ->assertOk()
+            ->assertInertia(fn(Assert $page) => $page
+                ->where('audienceStats.visitorBlogOptions', fn(Collection $options) => $options->count() === 1
+                    && $options->first()['id'] === $ownedBlog->id
+                    && $options->first()['name'] === 'Owned blog')
+                ->missing('audienceStats.bloggers'),
+            );
     }
 }

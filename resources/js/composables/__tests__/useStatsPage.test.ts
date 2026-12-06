@@ -107,6 +107,7 @@ describe('useStatsPage', () => {
             showBlogFilter: false,
             sortOptions: expect.arrayContaining([expect.objectContaining({ value: 'views_desc' })]),
         });
+        expect(postFilterConfig.value.showBloggerFilter).toBe(true);
         expect(postFilterConfig.value.sortOptions).toEqual(
             expect.arrayContaining([expect.objectContaining({ value: 'last_viewed_desc' }), expect.objectContaining({ value: 'last_viewed_asc' })]),
         );
@@ -127,5 +128,14 @@ describe('useStatsPage', () => {
 
         expect(adminPage.blogFilterLabel.value).toBe('stats.filters.all_blogs');
         expect(bloggerPage.blogFilterLabel.value).toBe('stats.filters.all_my_blogs');
+    });
+
+    it('does not expose blogger filters on the blogger stats page while keeping consent blog options', () => {
+        const { blogFilterConfig, postFilterConfig, visitorFilterConfig, visitorBlogOptions } = mountStatsPage(createPageProps(false));
+
+        expect(blogFilterConfig.value.showBloggerFilter).toBe(false);
+        expect(postFilterConfig.value.showBloggerFilter).toBe(false);
+        expect(visitorFilterConfig.value.showBlogFilter).toBe(true);
+        expect(visitorBlogOptions.value).toEqual([{ id: 2, name: 'Visitor blog' }]);
     });
 });

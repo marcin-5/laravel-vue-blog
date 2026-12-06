@@ -12,7 +12,7 @@ const userPermissions = computed(() => page.props.auth.user?.can ?? {});
 
 function getAvailableVariants(item: NavItem) {
     return (item.variants ?? []).filter((variant) => {
-        return !variant.roles || variant.roles.length === 0 || variant.roles.some((permission) => userPermissions.value[permission] === true);
+        return !variant.roles || variant.roles.length === 0 || variant.roles.some((permission) => userPermissions.value[permission]);
     });
 }
 
@@ -20,7 +20,9 @@ function getVariantValue(item: NavItem): string {
     const availableVariants = getAvailableVariants(item);
     const activeVariant = availableVariants.find((variant) => getPathname(variant.href) === getPathname(page.url));
 
-    return activeVariant?.value ?? availableVariants.find((variant) => variant.value === item.defaultVariant)?.value ?? availableVariants[0]?.value ?? '';
+    return (
+        activeVariant?.value ?? availableVariants.find((variant) => variant.value === item.defaultVariant)?.value ?? availableVariants[0]?.value ?? ''
+    );
 }
 
 function getVariantHref(item: NavItem): string {
@@ -49,7 +51,7 @@ const visibleItems = computed(() => {
             return getAvailableVariants(item).length > 0;
         }
         if (!item.roles || item.roles.length === 0) return true;
-        return item.roles.some((permission) => userPermissions.value[permission] === true);
+        return item.roles.some((permission) => userPermissions.value[permission]);
     });
 });
 </script>
@@ -78,11 +80,7 @@ const visibleItems = computed(() => {
                         </Link>
                     </template>
                 </SidebarMenuButton>
-                <Select
-                    v-if="item.variants"
-                    :model-value="getVariantValue(item)"
-                    @update:model-value="navigateToVariant(item, $event)"
-                >
+                <Select v-if="item.variants" :model-value="getVariantValue(item)" @update:model-value="navigateToVariant(item, $event)">
                     <SelectTrigger :aria-label="item.title" class="h-8 w-24">
                         <SelectValue />
                     </SelectTrigger>
