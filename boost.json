@@ -42,6 +42,7 @@
         "project-testing",
         "technical-debt-manager-php-laravel",
         "vite",
-        "vue-best-practices"
+        "vue-best-practices",
+        "vue-composables"
     ]
 }
