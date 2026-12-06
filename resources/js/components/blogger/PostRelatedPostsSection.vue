@@ -184,7 +184,7 @@ const getPostUrl = (rp: RelatedPostItem) => {
             </div>
         </div>
 
-        <div v-for="(rp, index) in items" :key="index" class="flex items-start justify-between border-t py-2 first:border-t-0 first:pt-0 last:pb-0">
+        <div v-for="(rp, index) in items" :key="`${rp.blog_id}-${rp.related_post_id}`" class="flex items-start justify-between border-t py-2 first:border-t-0 first:pt-0 last:pb-0">
             <div class="flex-1 space-y-1">
                 <Link :href="getPostUrl(rp)" class="text-sm font-medium hover:text-primary-foreground">
                     {{ getBlogName(rp.blog_id) }} - {{ getPostTitle(rp) }}
