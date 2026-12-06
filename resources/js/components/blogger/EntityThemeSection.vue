@@ -16,34 +16,31 @@ interface EntityThemeTranslations extends ThemeTranslations {
 }
 
 interface Props {
-    modelValue: BlogTheme | null | undefined;
     errors: Record<string, string>;
     idPrefix: string;
     translations: EntityThemeTranslations;
 }
 
 const props = defineProps<Props>();
-const emit = defineEmits<{
-    (e: 'update:modelValue', value: BlogTheme): void;
-}>();
+const modelValue = defineModel<BlogTheme | null | undefined>();
 
 const themeLight = computed({
-    get: () => props.modelValue?.light ?? {},
+    get: () => modelValue.value?.light ?? {},
     set: (value) => {
-        emit('update:modelValue', {
-            ...(props.modelValue ?? {}),
+        modelValue.value = {
+            ...(modelValue.value ?? {}),
             light: value,
-        });
+        } as BlogTheme;
     },
 });
 
 const themeDark = computed({
-    get: () => props.modelValue?.dark ?? {},
+    get: () => modelValue.value?.dark ?? {},
     set: (value) => {
-        emit('update:modelValue', {
-            ...(props.modelValue ?? {}),
+        modelValue.value = {
+            ...(modelValue.value ?? {}),
             dark: value,
-        });
+        } as BlogTheme;
     },
 });
 

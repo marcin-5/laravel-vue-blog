@@ -5,23 +5,22 @@ import FormSelectField from '@/components/blogger/FormSelectField.vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+interface PublishingSettings {
+    is_published: boolean;
+    allow_multiple_tag_filtering?: boolean;
+    locale: string;
+    sidebar: number;
+    page_size: number;
+}
+
 interface Props {
-    modelValue: {
-        is_published: boolean;
-        allow_multiple_tag_filtering?: boolean;
-        locale: string;
-        sidebar: number;
-        page_size: number;
-    };
     errors: Record<string, string>;
     idPrefix: string;
     additionalInfo?: string;
 }
 
-const props = defineProps<Props>();
-const emit = defineEmits<{
-    (e: 'update:modelValue', value: Props['modelValue']): void;
-}>();
+defineProps<Props>();
+const modelValue = defineModel<PublishingSettings>({ required: true });
 
 const { t } = useI18n();
 
@@ -39,10 +38,6 @@ const localeOptions = [
     { value: 'pl', label: 'PL' },
 ];
 
-const model = computed({
-    get: () => props.modelValue,
-    set: (val) => emit('update:modelValue', val),
-});
 </script>
 
 <template>
@@ -50,22 +45,22 @@ const model = computed({
         <div class="flex flex-wrap items-center gap-3">
             <FormCheckboxField
                 :id="`${idPrefix}-published`"
-                v-model="model.is_published"
+                v-model="modelValue.is_published"
                 :additional-info="additionalInfo"
                 :error="errors.is_published"
                 :label="translations.published"
             />
             <FormCheckboxField
-                v-if="model.allow_multiple_tag_filtering !== undefined"
+                v-if="modelValue.allow_multiple_tag_filtering !== undefined"
                 :id="`${idPrefix}-allow-multiple-tag-filtering`"
-                v-model="model.allow_multiple_tag_filtering"
+                v-model="modelValue.allow_multiple_tag_filtering"
                 :error="errors.allow_multiple_tag_filtering"
                 :label="translations.allowMultipleTagFiltering"
             />
             <div class="ml-auto">
                 <FormSelectField
                     :id="`${idPrefix}-locale`"
-                    v-model="model.locale"
+                    v-model="modelValue.locale"
                     :error="errors.locale"
                     :label="translations.locale"
                     :options="localeOptions"
@@ -76,7 +71,7 @@ const model = computed({
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormNumberField
                 :id="`${idPrefix}-sidebar`"
-                v-model="model.sidebar"
+                v-model="modelValue.sidebar"
                 :error="errors.sidebar"
                 :hint="translations.sidebarHint"
                 :label="translations.sidebar"
@@ -85,7 +80,7 @@ const model = computed({
             />
             <FormNumberField
                 :id="`${idPrefix}-page_size`"
-                v-model="model.page_size"
+                v-model="modelValue.page_size"
                 :error="errors.page_size"
                 :label="translations.pageSize"
                 :max="100"

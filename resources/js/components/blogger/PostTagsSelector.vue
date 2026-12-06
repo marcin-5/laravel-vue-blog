@@ -6,21 +6,19 @@ import { options as tagOptionsRoute } from '@/routes/blogger/tags';
 interface Props {
     blogId: number;
     idPrefix?: string;
-    modelValue?: string[]; // selected tag slugs
 }
 
 const props = withDefaults(defineProps<Props>(), {
     idPrefix: 'post-tags',
-    modelValue: () => [],
 });
 
-const emit = defineEmits<{ (e: 'update:modelValue', v: string[]): void }>();
+const modelValue = defineModel<string[]>({ default: () => [] });
 
 const available = ref<Array<{ id: number; name: string; slug: string }>>([]);
 const selected = ref<string[]>([]);
 
 watch(
-    () => props.modelValue,
+    modelValue,
     (v) => {
         selected.value = [...(v || [])];
     },
@@ -34,7 +32,7 @@ function toggle(slug: string) {
     } else {
         selected.value.splice(idx, 1);
     }
-    emit('update:modelValue', [...selected.value]);
+    modelValue.value = [...selected.value];
 }
 
 const fieldId = computed(() => `${props.idPrefix}-selector`);

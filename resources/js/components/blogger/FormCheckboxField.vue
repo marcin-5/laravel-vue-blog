@@ -6,15 +6,12 @@ import { Label } from '@/components/ui/label';
 interface Props {
     id: string;
     label: string;
-    modelValue: boolean;
     error?: string;
     additionalInfo?: string;
 }
 
 const props = defineProps<Props>();
-const emit = defineEmits<{
-    (e: 'update:modelValue', value: boolean): void;
-}>();
+const modelValue = defineModel<boolean>({ required: true });
 </script>
 
 <template>
@@ -22,8 +19,8 @@ const emit = defineEmits<{
         <div class="flex items-center gap-2">
             <Checkbox
                 :id="props.id"
-                :model-value="props.modelValue"
-                @update:model-value="(val: boolean | 'indeterminate') => emit('update:modelValue', val === true)"
+                :model-value="modelValue"
+                @update:model-value="(val: boolean | 'indeterminate') => (modelValue = val === true)"
             />
             <Label :for="props.id" class="cursor-pointer">
                 {{ props.label }}

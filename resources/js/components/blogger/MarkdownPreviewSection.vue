@@ -10,7 +10,6 @@ interface Props {
     id: string;
     storageKey: string;
     label: string;
-    modelValue: string | null;
     error?: string;
     placeholder?: string;
     isPreviewMode: boolean;
@@ -26,7 +25,6 @@ interface Props {
 }
 
 interface Emits {
-    (e: 'update:modelValue', value: string): void;
     (e: 'input', value: string): void;
     (e: 'cancel'): void;
     (e: 'submit'): void;
@@ -43,6 +41,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits<Emits>();
+const modelValue = defineModel<string | null>({ required: true });
 const editorElement = ref<HTMLElement | null>(null);
 const editorHeight = ref(0);
 const previewHeightOffset = ref(0);
@@ -116,7 +115,7 @@ function handleLayoutToggle() {
         <FullScreenPreview
             v-if="props.isFullPreview"
             :cancel-button-label="props.translations.cancel"
-            :content="props.modelValue ?? ''"
+            :content="modelValue ?? ''"
             :create-button-label="props.translations.create"
             :exit-preview-button-label="props.translations.exitPreview"
             :hide-save-button="!props.showSaveButton"
@@ -136,7 +135,7 @@ function handleLayoutToggle() {
             @input="(value: string) => emit('input', value)"
             @layout="(layout: PreviewLayout) => emit('setLayout', layout)"
             @save="emit('submit')"
-            @update:content="(value: string) => emit('update:modelValue', value)"
+            @update:content="(value: string) => (modelValue = value)"
         />
 
         <!-- Normal Mode -->
@@ -148,7 +147,7 @@ function handleLayoutToggle() {
                         :id="props.id"
                         :storage-key="props.storageKey"
                         :label="props.isPreviewMode ? props.translations.markdownLabel : props.label"
-                        :model-value="props.modelValue"
+                        v-model="modelValue"
                         :error="props.error"
                         :hint="props.hint"
                         :placeholder="props.placeholder"
@@ -159,7 +158,6 @@ function handleLayoutToggle() {
                         :increase-rows-label="props.translations.increaseRows"
                         @input="(value: string) => emit('input', value)"
                         @rows-adjusted="handleEditorRowsAdjusted"
-                        @update:model-value="(value: string) => emit('update:modelValue', value)"
                         @toggle-preview="emit('togglePreview', $event)"
                     />
                 </div>
@@ -175,7 +173,7 @@ function handleLayoutToggle() {
                         <div class="flex gap-2">
                             <Button :aria-label="props.translations.decreasePreviewHeight" :title="props.translations.decreasePreviewHeight" size="sm" type="button" variant="outline" @click="adjustPreviewHeight(-24)">−</Button>
                             <Button :aria-label="props.translations.increasePreviewHeight" :title="props.translations.increasePreviewHeight" size="sm" type="button" variant="outline" @click="adjustPreviewHeight(24)">+</Button>
-                            <Button size="sm" type="button" variant="exit" @click="emit('toggleFullPreview', props.modelValue ?? '')">
+                            <Button size="sm" type="button" variant="exit" @click="emit('toggleFullPreview', modelValue ?? '')">
                                 {{ props.translations.fullPreview }}
                             </Button>
                             <Button size="sm" type="button" variant="toggle" @click="handleLayoutToggle">

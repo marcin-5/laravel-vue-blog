@@ -1,13 +1,11 @@
 <script lang="ts" setup>
 import { useMarkdownPreviewSection } from '@/composables/useMarkdownPreviewSection';
 import type { MarkdownPreviewTranslations } from '@/types/blog.types';
-import { computed } from 'vue';
 import MarkdownPreviewSection from './MarkdownPreviewSection.vue';
 
 interface Props {
     id: string;
     storageKey: string;
-    modelValue: string | null;
     error?: string;
     label: string;
     placeholder?: string;
@@ -17,24 +15,19 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+const modelValue = defineModel<string | null>({ required: true });
 const emit = defineEmits<{
-    (e: 'update:modelValue', value: string | null): void;
     (e: 'cancel'): void;
 }>();
 
 const preview = useMarkdownPreviewSection();
 
-const value = computed({
-    get: () => props.modelValue,
-    set: (val) => emit('update:modelValue', val),
-});
-
 function handleTogglePreview() {
-    preview.togglePreview(props.modelValue || '');
+    preview.togglePreview(modelValue.value || '');
 }
 
 function handleToggleFullPreview() {
-    preview.toggleFullPreview(props.modelValue || '');
+    preview.toggleFullPreview(modelValue.value || '');
 }
 
 function handleCancel() {
@@ -46,7 +39,7 @@ function handleCancel() {
     <MarkdownPreviewSection
         :id="props.id"
         :storage-key="props.storageKey"
-        v-model="value"
+        v-model="modelValue"
         :error="props.error"
         :is-edit="props.isEdit"
         :is-full-preview="preview.isFullPreview.value"

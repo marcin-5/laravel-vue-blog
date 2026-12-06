@@ -7,7 +7,6 @@ interface Props {
     id: string;
     storageKey: string;
     label: string;
-    modelValue: string | null;
     error?: string;
     hint?: string;
     placeholder?: string;
@@ -19,10 +18,10 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+const modelValue = defineModel<string | null>({ required: true });
 const { rows, canDecrease, canIncrease, decrease, increase } = useTextareaRows();
 const emit = defineEmits<{
     input: [value: string];
-    'update:modelValue': [value: string];
     togglePreview: [content: string];
     rowsAdjusted: [];
 }>();
@@ -44,18 +43,18 @@ function increaseRows() {
         :error="props.error"
         :hint="props.hint"
         :label="props.label"
-        :model-value="props.modelValue"
+        :model-value="modelValue"
         :placeholder="props.placeholder"
         :rows="rows"
         type="textarea"
         @input="(value: string) => emit('input', value)"
-        @update:model-value="(value: string | null) => emit('update:modelValue', value ?? '')"
+        @update:model-value="(value: string | null) => (modelValue = value ?? '')"
     >
         <template #header-actions>
             <div class="flex items-center gap-2">
                 <Button :aria-label="props.decreaseRowsLabel" :disabled="!canDecrease" :title="props.decreaseRowsLabel" size="sm" type="button" variant="outline" @click="decreaseRows">−</Button>
                 <Button :aria-label="props.increaseRowsLabel" :disabled="!canIncrease" :title="props.increaseRowsLabel" size="sm" type="button" variant="outline" @click="increaseRows">+</Button>
-                <Button :variant="props.previewMode ? 'exit' : 'toggle'" size="sm" type="button" @click="emit('togglePreview', props.modelValue ?? '')">
+                <Button :variant="props.previewMode ? 'exit' : 'toggle'" size="sm" type="button" @click="emit('togglePreview', modelValue ?? '')">
                     {{ props.previewMode ? props.closePreviewLabel : props.previewLabel }}
                 </Button>
             </div>

@@ -1,19 +1,16 @@
 <script lang="ts" setup>
-import FormCheckboxField from '@/components/blogger/FormCheckboxField.vue';
-import FormNumberField from '@/components/blogger/FormNumberField.vue';
 import FormSubmitActions from '@/components/blogger/FormSubmitActions.vue';
 import MarkdownPreviewSection from '@/components/blogger/MarkdownPreviewSection.vue';
-import PostExternalLinksSection from '@/components/blogger/PostExternalLinksSection.vue';
-import PostFormField from '@/components/blogger/PostFormField.vue';
-import PostRelatedPostsSection from '@/components/blogger/PostRelatedPostsSection.vue';
-import PostTagsSelector from '@/components/blogger/PostTagsSelector.vue';
+import PostCoreFields from '@/components/blogger/PostCoreFields.vue';
+import PostLinksFields from '@/components/blogger/PostLinksFields.vue';
 import { useMarkdownPreviewSection } from '@/composables/useMarkdownPreviewSection';
+import { usePostFormLinks } from '@/composables/usePostFormLinks';
 import { usePostFormLogic } from '@/composables/usePostFormLogic';
-import { useSeoLengthClasses } from '@/composables/useSeoLengthClasses';
+import { usePostFormVisibility } from '@/composables/usePostFormVisibility';
 import { useBloggerFormTranslations } from '@/composables/useBloggerFormTranslations';
-import type { AdminPostItem as PostItem, PostFormData, PostVisibility } from '@/types/blog.types';
+import type { AdminPostItem as PostItem, PostFormData } from '@/types/blog.types';
 import type { InertiaForm } from '@inertiajs/vue3';
-import { computed, watch } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -55,17 +52,7 @@ const { form } = usePostFormLogic({
     externalForm: props.form,
 });
 
-// Visibility computed properties
-const createVisibilityComputed = (value: PostVisibility) =>
-    computed({
-        get: () => form.visibility === value,
-        set: (v: boolean) => {
-            form.visibility = v ? value : 'public';
-        },
-    });
-
-const isUnlisted = createVisibilityComputed('unlisted');
-const isExtension = createVisibilityComputed('extension');
+const { isUnlisted, isExtension } = usePostFormVisibility(form);
 
 // Field ID prefix for consistent ID generation in template
 const fieldIdPrefix = computed(() => props.idPrefix);
@@ -119,67 +106,14 @@ const externalLinksTranslations = computed(() => ({
     reason: t('blogger.post_form.external_link_reason'),
 }));
 
-const externalLinksErrors = computed(() => {
-    if (!form.errors) return {};
-
-    const errors: Record<string, string> = {};
-    Object.keys(form.errors).forEach((key) => {
-        if (key.startsWith('external_links.')) {
-            const error = form.errors[key as keyof PostFormData];
-
-            if (typeof error === 'string') {
-                errors[key] = error;
-            }
-        }
-    });
-    return errors;
-});
-
-const addRelatedPost = (item: { blog_id: number; related_post_id: number; reason: string }) => {
-    form.related_posts.push({
-        blog_id: item.blog_id,
-        related_post_id: item.related_post_id,
-        reason: item.reason,
-        display_order: form.related_posts.length,
-    });
-};
-
-const removeRelatedPost = (index: number) => {
-    form.related_posts.splice(index, 1);
-};
-
-const addExternalLink = (item: { title: string; url: string; description: string; reason: string }) => {
-    form.external_links.push({
-        title: item.title,
-        url: item.url,
-        description: item.description,
-        reason: item.reason,
-        display_order: form.external_links.length,
-    });
-};
-
-const removeExternalLink = (index: number) => {
-    form.external_links.splice(index, 1);
-};
-
-const updateExternalLink = (index: number, item: { title: string; url: string; description: string; reason: string }) => {
-    form.external_links[index] = {
-        ...form.external_links[index],
-        ...item,
-    };
-};
-
-// Watcher for isExtension to clear fields when true
-watch(isExtension, (newValue) => {
-    if (newValue) {
-        form.seo_title = '';
-        form.excerpt = '';
-        form.summary = '';
-        form.related_posts = [];
-        form.external_links = [];
-        form.tags = [];
-    }
-});
+const {
+    externalLinksErrors,
+    addRelatedPost,
+    removeRelatedPost,
+    addExternalLink,
+    removeExternalLink,
+    updateExternalLink,
+} = usePostFormLinks(form);
 
 // Event handlers
 const handleSubmit = () => emit('submit', form);
@@ -198,77 +132,20 @@ const handleToggleSummaryFullPreview = () => summaryPreview.toggleFullPreview(fo
 
 const handleSummaryInput = (value: string) => summaryPreview.handleInput(value, summaryPreview.isPreviewVisible.value);
 
-// helpers for SEO data length validation
-const { getRangeClass, getThresholdClass } = useSeoLengthClasses();
+const tagsBlogId = computed(() => props.post?.blog_id ?? form.blog_id ?? 0);
 </script>
 
 <template>
     <div class="mt-4 border-t pt-4">
         <form class="space-y-4" @submit.prevent="handleSubmit">
-            <div class="flex flex-wrap items-center gap-4">
-                <FormCheckboxField :id="`${fieldIdPrefix}-published`" v-model="form.is_published" :label="translationKeys.published" />
-
-                <FormCheckboxField :id="`${fieldIdPrefix}-unlisted`" v-model="isUnlisted" :label="translationKeys.unlisted" />
-
-                <FormCheckboxField :id="`${fieldIdPrefix}-extension`" v-model="isExtension" :label="translationKeys.extension" />
-
-                <FormCheckboxField
-                    v-if="!isExtension"
-                    :id="`${fieldIdPrefix}-allow-comments`"
-                    v-model="form.allow_comments"
-                    :label="translationKeys.allowComments"
-                />
-            </div>
-
-            <div v-if="!isExtension && form.allow_comments" class="max-w-xs">
-                <FormNumberField
-                    :id="`${fieldIdPrefix}-comments-max-depth`"
-                    v-model="form.comments_max_depth"
-                    :error="form.errors?.comments_max_depth"
-                    :hint="translationKeys.commentsMaxDepthHint"
-                    :label="translationKeys.commentsMaxDepth"
-                    :max="100"
-                    :min="0"
-                />
-            </div>
-
-            <PostFormField
-                :id="`${fieldIdPrefix}-title`"
-                v-model="form.title"
-                :error="form.errors?.title"
-                :hint="`${form.title?.length || 0} ${translationKeys.characters}`"
-                :input-class="getRangeClass(form.title, 50, 60)"
-                :label="translationKeys.title"
-                :placeholder="translationKeys.titlePlaceholder"
-                required
-                type="input"
+            <PostCoreFields
+                v-model:form="form"
+                v-model:unlisted="isUnlisted"
+                v-model:extension="isExtension"
+                :group-id="props.groupId"
+                :id-prefix="fieldIdPrefix"
+                :translations="translationKeys"
             />
-
-            <template v-if="!isExtension">
-                <PostFormField
-                    v-if="!props.groupId && !form.group_id"
-                    :id="`${fieldIdPrefix}-seo-title`"
-                    v-model="form.seo_title"
-                    :error="form.errors?.seo_title"
-                    :hint="`${form.seo_title?.length || 0} ${translationKeys.characters}`"
-                    :input-class="getRangeClass(form.seo_title, 50, 60)"
-                    :label="translationKeys.seoTitle"
-                    :placeholder="translationKeys.seoTitlePlaceholder"
-                    type="input"
-                />
-
-                <PostFormField
-                    :id="`${fieldIdPrefix}-excerpt`"
-                    v-model="form.excerpt"
-                    :error="form.errors?.excerpt"
-                    :hint="`${form.excerpt?.length || 0} ${translationKeys.characters}`"
-                    :input-class="getThresholdClass(form.excerpt, 120, 160)"
-                    :label="translationKeys.excerpt"
-                    :placeholder="translationKeys.excerptPlaceholder"
-                    :rows="2"
-                    type="textarea"
-                />
-            </template>
 
             <MarkdownPreviewSection
                 :id="`${fieldIdPrefix}-content`"
@@ -316,34 +193,22 @@ const { getRangeClass, getThresholdClass } = useSeoLengthClasses();
                 @toggle-preview="handleToggleSummaryPreview"
             />
 
-            <template v-if="!isExtension">
-                <PostRelatedPostsSection
-                    v-if="!props.groupId && !form.group_id"
-                    :current-post-id="props.post?.id"
-                    :id-prefix="fieldIdPrefix"
-                    :items="form.related_posts"
-                    :translations="relatedPostsTranslations"
-                    @remove="removeRelatedPost"
-                    @add-item="addRelatedPost"
-                />
-
-                <PostExternalLinksSection
-                    :errors="externalLinksErrors"
-                    :id-prefix="fieldIdPrefix"
-                    :items="form.external_links"
-                    :translations="externalLinksTranslations"
-                    @remove="removeExternalLink"
-                    @add-item="addExternalLink"
-                    @update-item="updateExternalLink"
-                />
-
-                <PostTagsSelector
-                    v-if="form.tags?.length > 0 && !props.groupId && !form.group_id && (props.post?.blog_id || form.blog_id)"
-                    v-model="form.tags"
-                    :blog-id="props.post?.blog_id ?? form.blog_id ?? 0"
-                    :id-prefix="fieldIdPrefix"
-                />
-            </template>
+            <PostLinksFields
+                v-if="!isExtension"
+                v-model:form="form"
+                :group-id="props.groupId"
+                :id-prefix="fieldIdPrefix"
+                :current-post-id="props.post?.id"
+                :tags-blog-id="tagsBlogId"
+                :external-links-errors="externalLinksErrors"
+                :related-posts-translations="relatedPostsTranslations"
+                :external-links-translations="externalLinksTranslations"
+                @add-related-post="addRelatedPost"
+                @remove-related-post="removeRelatedPost"
+                @add-external-link="addExternalLink"
+                @remove-external-link="removeExternalLink"
+                @update-external-link="updateExternalLink"
+            />
 
             <FormSubmitActions
                 :is-edit="props.isEdit"

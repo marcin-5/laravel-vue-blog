@@ -5,22 +5,17 @@ import { Input } from '@/components/ui/input';
 interface Props {
     id: string;
     label: string;
-    modelValue: string | null | undefined;
     error?: string;
     placeholder?: string;
     tooltip?: string;
 }
 
-interface Emits {
-    (e: 'update:modelValue', value: string): void;
-}
-
 const props = defineProps<Props>();
-const emit = defineEmits<Emits>();
+const modelValue = defineModel<string | null | undefined>();
 
 function handleInput(event: Event) {
     const target = event.target as HTMLInputElement;
-    emit('update:modelValue', target.value);
+    modelValue.value = target.value;
 }
 </script>
 
@@ -28,7 +23,7 @@ function handleInput(event: Event) {
     <PostFormField :id="props.id" :error="props.error" :label="props.label" :tooltip="props.tooltip" type="custom">
         <div class="flex items-center gap-2">
             <span
-                :style="{ backgroundColor: props.modelValue || props.placeholder || 'transparent' }"
+                :style="{ backgroundColor: modelValue || props.placeholder || 'transparent' }"
                 aria-hidden="true"
                 class="h-6 w-9 shrink-0 rounded border border-border"
                 data-testid="color-preview"
@@ -36,7 +31,7 @@ function handleInput(event: Event) {
             <Input
                 :id="props.id"
                 :placeholder="props.placeholder"
-                :model-value="props.modelValue ?? ''"
+                :model-value="modelValue ?? ''"
                 class="w-full rounded border border-border bg-background p-2 text-foreground"
                 type="text"
                 @input="handleInput"

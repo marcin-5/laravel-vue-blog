@@ -5,16 +5,11 @@ import { Input } from '@/components/ui/input';
 interface Props {
     id: string;
     label: string;
-    modelValue: number;
     error?: string;
     min?: number;
     max?: number;
     step?: number;
     hint?: string;
-}
-
-interface Emits {
-    (e: 'update:modelValue', value: number): void;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -23,12 +18,12 @@ const props = withDefaults(defineProps<Props>(), {
     step: 1,
 });
 
-const emit = defineEmits<Emits>();
+const modelValue = defineModel<number>({ required: true });
 
 function handleInput(event: Event) {
     const target = event.target as HTMLInputElement;
     const value = parseInt(target.value, 10);
-    emit('update:modelValue', Number.isNaN(value) ? 0 : value);
+    modelValue.value = Number.isNaN(value) ? 0 : value;
 }
 </script>
 
@@ -40,7 +35,7 @@ function handleInput(event: Event) {
             :max="props.max"
             :min="props.min"
             :step="props.step"
-            :model-value="props.modelValue"
+            :model-value="modelValue"
             class="block w-full rounded-md border px-3 py-2"
             type="number"
             @input="handleInput"

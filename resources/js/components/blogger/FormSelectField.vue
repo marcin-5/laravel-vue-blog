@@ -12,18 +12,13 @@ interface SelectOption<T extends string | number> {
 interface Props<T extends string | number> {
     id: string;
     label: string;
-    modelValue: T;
     options: readonly SelectOption<T>[];
     error?: string;
     fontPreview?: boolean;
 }
 
-interface Emits<T extends string | number> {
-    (e: 'update:modelValue', value: T): void;
-}
-
 const props = defineProps<Props<T>>();
-const emit = defineEmits<Emits<T>>();
+const modelValue = defineModel<T>({ required: true });
 const { t } = useI18n();
 
 function handleUpdate(value: AcceptableValue): void {
@@ -34,7 +29,7 @@ function handleUpdate(value: AcceptableValue): void {
     const selectedOption = props.options.find((option) => option.value.toString() === value.toString());
 
     if (selectedOption) {
-        emit('update:modelValue', selectedOption.value);
+        modelValue.value = selectedOption.value;
     }
 }
 </script>
@@ -42,9 +37,9 @@ function handleUpdate(value: AcceptableValue): void {
 <template>
     <div class="flex flex-col gap-1.5">
         <label :for="props.id" class="text-xs font-medium opacity-70">{{ props.label }}</label>
-        <Select :model-value="props.modelValue.toString()" @update:model-value="handleUpdate">
+        <Select :model-value="modelValue.toString()" @update:model-value="handleUpdate">
             <SelectTrigger :id="props.id" class="h-8 w-full">
-                <SelectValue :placeholder="t('blogger.form.select_option_placeholder')" :style="props.fontPreview ? { fontFamily: props.modelValue.toString() } : undefined" />
+                <SelectValue :placeholder="t('blogger.form.select_option_placeholder')" :style="props.fontPreview ? { fontFamily: modelValue.toString() } : undefined" />
             </SelectTrigger>
             <SelectContent>
                 <SelectItem
