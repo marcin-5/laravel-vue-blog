@@ -5,11 +5,14 @@ import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/c
 import { type User } from '@/types';
 import { usePage } from '@inertiajs/vue3';
 import { ChevronsUpDown } from '@lucide/vue';
+import { computed } from 'vue';
 import UserMenuContent from './UserMenuContent.vue';
 
 const page = usePage();
 const user = page.props.auth.user as User;
 const { isMobile, state } = useSidebar();
+
+const dropdownSide = computed(() => (isMobile.value || state.value !== 'collapsed' ? 'bottom' : 'left'));
 </script>
 
 <template>
@@ -23,7 +26,7 @@ const { isMobile, state } = useSidebar();
                     </SidebarMenuButton>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
-                    :side="isMobile ? 'bottom' : state === 'collapsed' ? 'left' : 'bottom'"
+                    :side="dropdownSide"
                     :side-offset="4"
                     align="end"
                     class="w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-lg"
