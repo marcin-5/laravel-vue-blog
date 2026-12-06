@@ -91,4 +91,13 @@ describe('BlogPostsPagination', () => {
         expect(previousItem.attributes('href')).toBeUndefined();
         expect(wrapper.findAll('a')).toHaveLength(3);
     });
+
+    it('renders repeated ellipsis labels as separate items', () => {
+        const wrapper = mountPagination([
+            { url: '/blogs/sample-blog?page=3', label: '...', active: false },
+            { url: '/blogs/sample-blog?page=3', label: '...', active: false },
+        ]);
+
+        expect(wrapper.findAll('nav > *').map((item) => item.text())).toEqual(['...', '...']);
+    });
 });

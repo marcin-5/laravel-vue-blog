@@ -76,4 +76,26 @@ describe('BlogPostNav.vue', () => {
         expect(desktop.text()).not.toContain('blog.post_nav.previous');
         expect(desktop.text()).not.toContain('blog.post_nav.home_page');
     });
+
+    it('renders nothing without navigation data', () => {
+        const wrapper = mount(BlogPostNav, { props: { navigation: null } });
+
+        expect(wrapper.find('nav').exists()).toBe(false);
+    });
+
+    it('renders placeholder labels without neighbouring posts on a subpage', () => {
+        const wrapper = mountNavigation({
+            landingUrl: '/',
+            isLandingPage: false,
+            recommendedLinksUrl: null,
+            prevPost: null,
+            nextPost: null,
+        });
+        const desktop = wrapper.find('.desktop-navigation');
+
+        expect(desktop.findAll('a').map((link) => link.attributes('href'))).toEqual(['/']);
+        expect(desktop.text()).toContain('blog.post_nav.previous');
+        expect(desktop.text()).toContain('blog.post_nav.next');
+        expect(desktop.text()).toContain('blog.post_nav.home_page');
+    });
 });

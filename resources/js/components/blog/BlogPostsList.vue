@@ -1,3 +1,7 @@
+<script lang="ts">
+const TAG_OPERATORS = ['AND', 'OR'] as const;
+</script>
+
 <script lang="ts" setup>
 import BlogPostListItem from '@/components/blog/BlogPostListItem.vue';
 import BlogPostsPagination from '@/components/blog/BlogPostsPagination.vue';
@@ -19,8 +23,6 @@ import { Link, router } from '@inertiajs/vue3';
 import { Mail } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-
-const TAG_OPERATORS: TagOperator[] = ['AND', 'OR'];
 
 const props = defineProps<{
     posts: PostItem[];

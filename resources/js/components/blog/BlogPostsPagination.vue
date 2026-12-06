@@ -1,19 +1,4 @@
-<script lang="ts" setup>
-import { Link } from '@inertiajs/vue3';
-import { useI18n } from 'vue-i18n';
-
-type PaginationLink = {
-    active: boolean;
-    url: string | null;
-    label: string | number;
-};
-
-defineProps<{
-    links: PaginationLink[];
-}>();
-
-const { t } = useI18n();
-
+<script lang="ts">
 const PAGINATION_LABEL_TRANSLATIONS: Record<string, string> = {
     previous: 'blog.pagination.previous',
     next: 'blog.pagination.next',
@@ -31,30 +16,76 @@ const inactivePaginationClasses = 'border-border bg-card';
 const enabledPaginationClasses = 'hover:bg-secondary';
 const disabledPaginationClasses = 'pointer-events-none opacity-50';
 
-function translatePaginationLabel(rawLabel: string): string {
-    const cleanedLabel = rawLabel.replace(PAGINATION_DECORATION_PATTERN, '').trim();
+type PaginationLink = {
+    active: boolean;
+    url: string | null;
+    label: string | number;
+};
+
+interface RenderedPaginationLink {
+    key: string;
+    url: string | null;
+    label: string;
+    isActive: boolean;
+    classes: string[];
+}
+
+function cleanPaginationLabel(rawLabel: string): string {
+    return rawLabel.replace(PAGINATION_DECORATION_PATTERN, '').trim();
+}
+</script>
+
+<script lang="ts" setup>
+import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const props = defineProps<{
+    links: PaginationLink[];
+}>();
+
+const { t } = useI18n();
+
+const translatePaginationLabel = (cleanedLabel: string): string => {
     const translationKey = PAGINATION_LABEL_TRANSLATIONS[cleanedLabel.toLowerCase()];
 
     return translationKey ? t(translationKey) : cleanedLabel;
-}
+};
 
-function getPaginationLinkClasses(link: PaginationLink) {
-    return [
-        paginationBaseClasses,
-        link.active ? activePaginationClasses : inactivePaginationClasses,
-        link.url ? enabledPaginationClasses : disabledPaginationClasses,
-    ];
-}
+const getPaginationLinkClasses = (link: PaginationLink): string[] => [
+    paginationBaseClasses,
+    link.active ? activePaginationClasses : inactivePaginationClasses,
+    link.url ? enabledPaginationClasses : disabledPaginationClasses,
+];
+
+const renderedLinks = computed<RenderedPaginationLink[]>(() => {
+    const occurrences = new Map<string, number>();
+
+    return props.links.map((link) => {
+        const label = cleanPaginationLabel(String(link.label));
+        const baseKey = JSON.stringify([link.url, label]);
+        const occurrence = (occurrences.get(baseKey) ?? 0) + 1;
+        occurrences.set(baseKey, occurrence);
+
+        return {
+            key: `${baseKey}#${occurrence}`,
+            url: link.url,
+            label: translatePaginationLabel(label),
+            isActive: link.active,
+            classes: getPaginationLinkClasses(link),
+        };
+    });
+});
 </script>
 
 <template>
     <nav :aria-label="t('blog.pagination.aria')" :style="navigationStyle" class="flex items-center gap-1">
-        <template v-for="(link, index) in links" :key="index">
-            <Link v-if="link.url" :class="getPaginationLinkClasses(link)" :href="link.url" preserve-scroll>
-                {{ translatePaginationLabel(String(link.label)) }}
+        <template v-for="link in renderedLinks" :key="link.key">
+            <Link v-if="link.url" :class="link.classes" :href="link.url" preserve-scroll>
+                {{ link.label }}
             </Link>
-            <span v-else :class="getPaginationLinkClasses(link)">
-                {{ translatePaginationLabel(String(link.label)) }}
+            <span v-else :class="link.classes">
+                {{ link.label }}
             </span>
         </template>
     </nav>
