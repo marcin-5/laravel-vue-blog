@@ -16,7 +16,7 @@ class AdminStatsVisibilityTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_sees_all_blogs_and_posts_on_blogger_stats_page_without_own_blogs()
+    public function test_admin_does_not_see_other_bloggers_stats_without_own_blogs(): void
     {
         // 1. Create an admin who has NO blogs
         $admin = User::factory()->create(['role' => UserRole::Admin->value]);
@@ -73,15 +73,56 @@ class AdminStatsVisibilityTest extends TestCase
         ]);
         $response = $this->actingAs($admin)->get($url);
 
-        // 4. Assert that admin sees the other blogger's stats on the blogger page
+        // 4. Assert that admin cannot see another blogger's stats on the blogger page
         $response->assertOk();
         $response->assertInertia(fn(Assert $page) => $page
             ->component('app/blogger/Stats')
-            ->has('blogPostStats.blogs', 1)
-            ->where('blogPostStats.blogs.0.name', 'Other Blogger Blog')
-            ->has('blogPostStats.posts', 1)
-            ->where('blogPostStats.posts.0.title', 'Other Blogger Post')
+            ->has('blogPostStats.blogs', 0)
+            ->has('blogPostStats.posts', 0)
             ->missing('audienceStats'),
         );
+    }
+
+    public function test_admin_sees_own_stats_but_not_other_bloggers_stats(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+        $otherBlogger = User::factory()->create(['role' => UserRole::Blogger->value]);
+        $ownedBlog = Blog::factory()->create(['user_id' => $admin->id, 'name' => 'Admin Blog']);
+        $otherBlog = Blog::factory()->create(['user_id' => $otherBlogger->id, 'name' => 'Other Blogger Blog']);
+        $ownedPost = Post::factory()->create(['blog_id' => $ownedBlog->id, 'title' => 'Admin Post']);
+        $otherPost = Post::factory()->create(['blog_id' => $otherBlog->id, 'title' => 'Other Blogger Post']);
+        $userAgent = UserAgent::factory()->create(['name' => 'Mozilla/5.0']);
+
+        foreach ([
+            [$ownedBlog, 'admin-blog-visitor'],
+            [$otherBlog, 'other-blog-visitor'],
+            [$ownedPost, 'admin-post-visitor'],
+            [$otherPost, 'other-post-visitor'],
+        ] as [$viewable, $visitorId]) {
+            PageView::factory()->create([
+                'viewable_type' => $viewable->getMorphClass(),
+                'viewable_id' => $viewable->id,
+                'created_at' => now(),
+                'user_agent' => 'Mozilla/5.0',
+                'user_agent_id' => $userAgent->id,
+                'ip_address' => '127.0.0.1',
+                'session_id' => $visitorId,
+                'visitor_id' => $visitorId,
+            ]);
+        }
+
+        $this->actingAs($admin)
+            ->get(route('blogger.stats.index'))
+            ->assertOk()
+            ->assertInertia(fn(Assert $page) => $page
+                ->component('app/blogger/Stats')
+                ->has('blogPostStats.blogs', 1)
+                ->where('blogPostStats.blogs.0.name', 'Admin Blog')
+                ->where('blogPostStats.blogs.0.views', 1)
+                ->has('blogPostStats.posts', 1)
+                ->where('blogPostStats.posts.0.title', 'Admin Post')
+                ->where('blogPostStats.posts.0.views', 1)
+                ->missing('audienceStats'),
+            );
     }
 }
