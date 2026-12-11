@@ -29,6 +29,14 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+const emit = defineEmits<{
+    'update:name': [value: string];
+    'update:seo-title': [value: string | null];
+    'update:seo-description': [value: string | null];
+    'update:about-seo-description': [value: string | null];
+    'update:contact-seo-description': [value: string | null];
+    'update:motto': [value: string | null];
+}>();
 
 const { getRangeClass, getThresholdClass } = useSeoLengthClasses();
 
@@ -42,28 +50,30 @@ const contactSeoDescriptionClass = computed(() => getThresholdClass(props.form.c
     <div class="space-y-4">
         <PostFormField
             :id="`${props.fieldIdPrefix}-name`"
-            v-model="props.form.name"
+            :model-value="props.form.name"
             :error="props.form.errors.name"
             :label="props.translations.name"
             :placeholder="props.translations.namePlaceholder"
             required
             type="input"
+            @update:model-value="emit('update:name', $event ?? '')"
         />
 
         <PostFormField
             :id="`${props.fieldIdPrefix}-seo-title`"
-            v-model="props.form.seo_title"
+            :model-value="props.form.seo_title"
             :error="props.form.errors.seo_title"
             :hint="`${props.form.seo_title?.length || 0} ${props.translations.characters}`"
             :input-class="seoTitleClass"
             :label="props.translations.seoTitle"
             :placeholder="props.translations.seoTitlePlaceholder"
             type="input"
+            @update:model-value="emit('update:seo-title', $event)"
         />
 
         <PostFormField
             :id="`${props.fieldIdPrefix}-seo-description`"
-            v-model="props.form.seo_description"
+            :model-value="props.form.seo_description"
             :error="props.form.errors.seo_description"
             :hint="`${props.form.seo_description?.length || 0} ${props.translations.characters}`"
             :input-class="seoDescriptionClass"
@@ -71,11 +81,12 @@ const contactSeoDescriptionClass = computed(() => getThresholdClass(props.form.c
             :placeholder="props.translations.seoDescriptionPlaceholder"
             :rows="2"
             type="textarea"
+            @update:model-value="emit('update:seo-description', $event)"
         />
 
         <PostFormField
             :id="`${props.fieldIdPrefix}-about-seo-description`"
-            v-model="props.form.about_seo_description"
+            :model-value="props.form.about_seo_description"
             :error="props.form.errors.about_seo_description"
             :hint="`${props.form.about_seo_description?.length || 0} ${props.translations.characters}`"
             :input-class="aboutSeoDescriptionClass"
@@ -83,11 +94,12 @@ const contactSeoDescriptionClass = computed(() => getThresholdClass(props.form.c
             :placeholder="props.translations.aboutSeoDescriptionPlaceholder"
             :rows="2"
             type="textarea"
+            @update:model-value="emit('update:about-seo-description', $event)"
         />
 
         <PostFormField
             :id="`${props.fieldIdPrefix}-contact-seo-description`"
-            v-model="props.form.contact_seo_description"
+            :model-value="props.form.contact_seo_description"
             :error="props.form.errors.contact_seo_description"
             :hint="`${props.form.contact_seo_description?.length || 0} ${props.translations.characters}`"
             :input-class="contactSeoDescriptionClass"
@@ -95,16 +107,18 @@ const contactSeoDescriptionClass = computed(() => getThresholdClass(props.form.c
             :placeholder="props.translations.contactSeoDescriptionPlaceholder"
             :rows="2"
             type="textarea"
+            @update:model-value="emit('update:contact-seo-description', $event)"
         />
 
         <PostFormField
             :id="`${props.fieldIdPrefix}-motto`"
-            v-model="props.form.motto"
+            :model-value="props.form.motto"
             :error="props.form.errors.motto"
             :label="props.translations.motto"
             :placeholder="props.translations.mottoPlaceholder"
             :tooltip="props.translations.mottoTooltip"
             type="textarea"
+            @update:model-value="emit('update:motto', $event)"
         />
     </div>
 </template>

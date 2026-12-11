@@ -99,7 +99,17 @@ function handleCancel() {
 <template>
     <div class="rounded-md border border-sidebar-border/70 p-4">
         <form class="space-y-4" @submit.prevent="handleSubmit">
-            <BlogSeoFields :field-id-prefix="fieldIdPrefix" :form="form" :translations="seoTranslations" />
+            <BlogSeoFields
+                :field-id-prefix="fieldIdPrefix"
+                :form="form"
+                :translations="seoTranslations"
+                @update:name="form.name = $event"
+                @update:seo-title="form.seo_title = $event"
+                @update:seo-description="form.seo_description = $event"
+                @update:about-seo-description="form.about_seo_description = $event"
+                @update:contact-seo-description="form.contact_seo_description = $event"
+                @update:motto="form.motto = $event"
+            />
 
             <BlogContentFields
                 :field-id-prefix="fieldIdPrefix"

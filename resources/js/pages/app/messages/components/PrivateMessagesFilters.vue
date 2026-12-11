@@ -4,8 +4,6 @@ import type {
     PrivateConversationContext,
     PrivateConversationContextOption,
     PrivateConversationFilters,
-    PrivateConversationSortDirection,
-    PrivateConversationSortField,
 } from '@/types/private-messaging.types';
 import type { AcceptableValue } from 'reka-ui';
 import { useI18n } from 'vue-i18n';

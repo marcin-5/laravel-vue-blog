@@ -26,7 +26,7 @@ export function initializeFontSize() {
             } else if (typeof parsed === 'number') {
                 sizeValue = parsed;
             }
-        } catch (e) {
+        } catch {
             const parsed = parseInt(savedSize, 10);
             if (!isNaN(parsed)) {
                 sizeValue = parsed;
