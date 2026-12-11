@@ -1,22 +1,21 @@
 <script setup lang="ts">
 import { cn } from '@/utils/classUtils'
-import { DialogDescription, type DialogDescriptionProps } from 'reka-ui'
-import { computed, type HTMLAttributes } from 'vue'
+import { DialogDescription, type DialogDescriptionProps, useForwardProps } from 'reka-ui'
+import { reactiveOmit } from '@vueuse/core'
+import type { HTMLAttributes } from 'vue'
 
 const props = defineProps<DialogDescriptionProps & { class?: HTMLAttributes['class'] }>()
 
-const delegatedProps = computed(() => {
-  const { class: _, ...delegated } = props
+const delegatedProps = reactiveOmit(props, 'class')
 
-  return delegated
-})
+const forwardedProps = useForwardProps(delegatedProps)
 </script>
 
 <template>
   <DialogDescription
     data-slot="sheet-description"
     :class="cn('text-muted-foreground text-sm', props.class)"
-    v-bind="delegatedProps"
+    v-bind="forwardedProps"
   >
     <slot />
   </DialogDescription>

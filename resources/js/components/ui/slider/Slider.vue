@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-import { computed, type HTMLAttributes } from 'vue';
+import { reactiveOmit } from '@vueuse/core';
+import type { HTMLAttributes } from 'vue';
 import {
     SliderRange,
     SliderRoot,
@@ -14,11 +15,7 @@ import { cn } from '@/utils/classUtils';
 const props = defineProps<SliderRootProps & { class?: HTMLAttributes['class'] }>()
 const emit = defineEmits<SliderRootEmits>()
 
-const delegatedProps = computed(() => {
-  const { class: _, ...delegated } = props
-
-  return delegated
-})
+const delegatedProps = reactiveOmit(props, 'class')
 
 const forwarded = useForwardPropsEmits(delegatedProps, emit)
 </script>

@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import type { AvatarImageProps } from 'reka-ui'
-import { AvatarImage } from 'reka-ui'
+import { AvatarImage, type AvatarImageEmits, type AvatarImageProps, useForwardPropsEmits } from 'reka-ui'
 
 const props = defineProps<AvatarImageProps>()
+const emits = defineEmits<AvatarImageEmits>()
+
+const forwarded = useForwardPropsEmits(props, emits)
 </script>
 
 <template>
   <AvatarImage
     data-slot="avatar-image"
-    v-bind="props"
+    v-bind="forwarded"
     class="aspect-square size-full"
   >
     <slot />

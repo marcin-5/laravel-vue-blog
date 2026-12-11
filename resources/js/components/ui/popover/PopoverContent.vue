@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-import { computed, type HTMLAttributes } from 'vue';
+import { reactiveOmit } from '@vueuse/core';
+import type { HTMLAttributes } from 'vue';
 import {
     PopoverContent,
     type PopoverContentEmits,
@@ -22,11 +23,7 @@ const props = withDefaults(
 )
 const emit = defineEmits<PopoverContentEmits>()
 
-const delegatedProps = computed(() => {
-  const { class: _, ...delegated } = props
-
-  return delegated
-})
+const delegatedProps = reactiveOmit(props, 'class')
 
 const forwarded = useForwardPropsEmits(delegatedProps, emit)
 </script>

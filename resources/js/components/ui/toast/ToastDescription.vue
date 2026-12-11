@@ -1,19 +1,18 @@
 <script lang="ts" setup>
 import { cn } from '@/utils/classUtils';
-import { ToastDescription, type ToastDescriptionProps } from 'reka-ui';
-import { computed, type HTMLAttributes } from 'vue';
+import { ToastDescription, type ToastDescriptionProps, useForwardProps } from 'reka-ui';
+import { reactiveOmit } from '@vueuse/core';
+import type { HTMLAttributes } from 'vue';
 
 const props = defineProps<ToastDescriptionProps & { class?: HTMLAttributes['class'] }>()
 
-const delegatedProps = computed(() => {
-  const { class: _, ...delegated } = props
+const delegatedProps = reactiveOmit(props, 'class')
 
-  return delegated
-})
+const forwarded = useForwardProps(delegatedProps)
 </script>
 
 <template>
-  <ToastDescription :class="cn('text-sm font-inter opacity-90', props.class)" v-bind="delegatedProps">
+  <ToastDescription :class="cn('text-sm font-inter opacity-90', props.class)" v-bind="forwarded">
     <slot />
   </ToastDescription>
 </template>

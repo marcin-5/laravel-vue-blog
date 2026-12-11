@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { CollapsibleContent, type CollapsibleContentProps } from 'reka-ui'
+import { CollapsibleContent, type CollapsibleContentEmits, type CollapsibleContentProps, useForwardPropsEmits } from 'reka-ui'
 
 const props = defineProps<CollapsibleContentProps>()
+const emits = defineEmits<CollapsibleContentEmits>()
+
+const forwarded = useForwardPropsEmits(props, emits)
 </script>
 
 <template>
   <CollapsibleContent
     data-slot="collapsible-content"
-    v-bind="props"
+    v-bind="forwarded"
   >
     <slot />
   </CollapsibleContent>

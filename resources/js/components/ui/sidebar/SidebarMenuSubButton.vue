@@ -2,7 +2,8 @@
 import type { PrimitiveProps } from 'reka-ui'
 import type { HTMLAttributes } from 'vue'
 import { cn } from '@/utils/classUtils'
-import { Primitive } from 'reka-ui'
+import { Primitive, useForwardProps } from 'reka-ui'
+import { reactiveOmit } from '@vueuse/core'
 
 const props = withDefaults(defineProps<PrimitiveProps & {
   size?: 'sm' | 'md'
@@ -12,14 +13,16 @@ const props = withDefaults(defineProps<PrimitiveProps & {
   as: 'a',
   size: 'md',
 })
+
+const delegatedProps = reactiveOmit(props, 'class', 'size', 'isActive')
+const forwardedProps = useForwardProps(delegatedProps)
 </script>
 
 <template>
   <Primitive
     data-slot="sidebar-menu-sub-button"
     data-sidebar="menu-sub-button"
-    :as="as"
-    :as-child="asChild"
+    v-bind="forwardedProps"
     :data-size="size"
     :data-active="isActive"
     :class="cn(

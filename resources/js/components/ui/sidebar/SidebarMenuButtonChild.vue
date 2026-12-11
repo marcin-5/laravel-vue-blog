@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue'
 import { cn } from '@/utils/classUtils'
-import { Primitive, type PrimitiveProps } from 'reka-ui'
+import { Primitive, type PrimitiveProps, useForwardProps } from 'reka-ui'
+import { reactiveOmit } from '@vueuse/core'
 import { type SidebarMenuButtonVariants, sidebarMenuButtonVariants } from '.'
 
 export interface SidebarMenuButtonProps extends PrimitiveProps {
@@ -16,6 +17,9 @@ const props = withDefaults(defineProps<SidebarMenuButtonProps>(), {
   variant: 'default',
   size: 'default',
 })
+
+const delegatedProps = reactiveOmit(props, 'class', 'variant', 'size', 'isActive')
+const forwardedProps = useForwardProps(delegatedProps)
 </script>
 
 <template>
@@ -25,9 +29,7 @@ const props = withDefaults(defineProps<SidebarMenuButtonProps>(), {
     :data-size="size"
     :data-active="isActive"
     :class="cn(sidebarMenuButtonVariants({ variant, size }), props.class)"
-    :as="as"
-    :as-child="asChild"
-    v-bind="$attrs"
+    v-bind="{ ...forwardedProps, ...$attrs }"
   >
     <slot />
   </Primitive>

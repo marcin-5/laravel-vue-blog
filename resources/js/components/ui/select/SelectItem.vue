@@ -1,18 +1,16 @@
 <script lang="ts" setup>
 import { cn } from '@/utils/classUtils';
 import { Check } from '@lucide/vue';
-import { SelectItem, SelectItemIndicator, type SelectItemProps, SelectItemText, useForwardProps } from 'reka-ui';
-import { computed, type HTMLAttributes } from 'vue';
+import { SelectItem, SelectItemIndicator, type SelectItemEmits, type SelectItemProps, SelectItemText, useForwardPropsEmits } from 'reka-ui';
+import { reactiveOmit } from '@vueuse/core';
+import type { HTMLAttributes } from 'vue';
 
 const props = defineProps<SelectItemProps & { class?: HTMLAttributes['class'] }>()
+const emits = defineEmits<SelectItemEmits>()
 
-const delegatedProps = computed(() => {
-  const { class: _, ...item } = props
+const delegatedProps = reactiveOmit(props, 'class')
 
-  return item
-})
-
-const forwardedProps = useForwardProps(delegatedProps)
+const forwardedProps = useForwardPropsEmits(delegatedProps, emits)
 </script>
 
 <template>
@@ -24,6 +22,7 @@ const forwardedProps = useForwardProps(delegatedProps)
       )
     "
     v-bind="forwardedProps"
+    :value="props.value"
   >
     <span class="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
       <SelectItemIndicator>

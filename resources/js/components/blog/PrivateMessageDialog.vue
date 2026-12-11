@@ -95,7 +95,7 @@ function submit(): void {
                         <p v-if="form.errors.content" class="text-sm text-destructive">{{ form.errors.content }}</p>
                     </div>
                     <label class="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Checkbox v-model:checked="form.email_notifications" />
+                        <Checkbox v-model="form.email_notifications" />
                         <span>{{ t('messages.private_messaging.fields.email_notifications', 'Notify me by email about replies') }}</span>
                     </label>
                 </div>
