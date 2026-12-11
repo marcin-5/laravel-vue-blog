@@ -58,6 +58,8 @@ export interface ApplicationErrorLogSource {
 }
 
 export interface ApplicationErrorFilters {
+    date_mode: 'preset' | 'custom';
+    days: number;
     from: string | null;
     to: string | null;
     level: 'all' | ApplicationErrorLevel;

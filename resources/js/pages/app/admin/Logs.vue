@@ -52,8 +52,10 @@ function updatePerPageFilter(value: AcceptableValue): void {
             updateFilters({
                 type: 'app-errors',
                 per_page: Number(value),
-                from: props.appErrors.filters.from ?? '',
-                to: props.appErrors.filters.to ?? '',
+                date_mode: props.appErrors.filters.date_mode,
+                days: props.appErrors.filters.days,
+                from: props.appErrors.filters.date_mode === 'custom' ? (props.appErrors.filters.from ?? '') : '',
+                to: props.appErrors.filters.date_mode === 'custom' ? (props.appErrors.filters.to ?? '') : '',
                 level: props.appErrors.filters.level,
             });
 
@@ -68,8 +70,10 @@ function updateApplicationErrorFilters(filters: ApplicationErrorFilters): void {
     updateFilters({
         type: 'app-errors',
         per_page: props.perPage,
-        from: filters.from ?? '',
-        to: filters.to ?? '',
+        date_mode: filters.date_mode,
+        days: filters.days,
+        from: filters.date_mode === 'custom' ? (filters.from ?? '') : '',
+        to: filters.date_mode === 'custom' ? (filters.to ?? '') : '',
         level: filters.level,
     });
 }

@@ -22,6 +22,8 @@ class LogsController extends Controller
 
     private const array SUBMISSION_RETENTION_PERIODS = ['day', 'week', 'month', 'three_months', 'year'];
 
+    private const array APPLICATION_ERROR_PRESET_DAYS = [1, 2, 3, 4, 5, 6, 7];
+
     private const int INDEX_NOW_FAILURES_LIMIT = 10;
 
     public function index(Request $request, ApplicationErrorLogReader $errorLogReader): Response
@@ -32,6 +34,8 @@ class LogsController extends Controller
         ];
 
         if ($request->query('type') === 'app-errors') {
+            $rules['date_mode'] = ['sometimes', 'string', Rule::in(['preset', 'custom'])];
+            $rules['days'] = ['sometimes', 'integer', Rule::in(self::APPLICATION_ERROR_PRESET_DAYS)];
             $rules['from'] = ['sometimes', 'nullable', 'date_format:Y-m-d'];
             $rules['to'] = ['sometimes', 'nullable', 'date_format:Y-m-d'];
             $rules['level'] = ['sometimes', 'string', Rule::in(['all', 'error', 'critical'])];
@@ -77,7 +81,7 @@ class LogsController extends Controller
      * @param  array<string, mixed>  $validated
      * @return array{
      *     source: array{available: bool, channel: string},
-     *     filters: array{from: ?string, to: ?string, level: string},
+     *     filters: array{date_mode: string, days: int, from: ?string, to: ?string, level: string},
      *     logs: LengthAwarePaginator
      * }
      */
@@ -88,12 +92,22 @@ class LogsController extends Controller
         ApplicationErrorLogReader $errorLogReader,
     ): array {
         $timezone = config('app.timezone', 'UTC');
-        $from = isset($validated['from'])
-            ? CarbonImmutable::parse($validated['from'], $timezone)->startOfDay()
-            : null;
-        $to = isset($validated['to'])
-            ? CarbonImmutable::parse($validated['to'], $timezone)->endOfDay()
-            : null;
+        $dateMode = $validated['date_mode'] ?? ($request->filled('from') || $request->filled('to') ? 'custom' : 'preset');
+        $days = (int) ($validated['days'] ?? 1);
+
+        if ($dateMode === 'preset') {
+            $today = CarbonImmutable::now($timezone)->startOfDay();
+            $from = $today->subDays($days - 1);
+            $to = $today->endOfDay();
+        } else {
+            $from = isset($validated['from'])
+                ? CarbonImmutable::parse($validated['from'], $timezone)->startOfDay()
+                : null;
+            $to = isset($validated['to'])
+                ? CarbonImmutable::parse($validated['to'], $timezone)->endOfDay()
+                : null;
+        }
+
         $level = $validated['level'] ?? 'all';
         $result = $errorLogReader->read($from, $to);
         $entries = array_values(
@@ -124,8 +138,10 @@ class LogsController extends Controller
                 'channel' => $result['channel'],
             ],
             'filters' => [
-                'from' => $validated['from'] ?? null,
-                'to' => $validated['to'] ?? null,
+                'date_mode' => $dateMode,
+                'days' => $days,
+                'from' => $from?->format('Y-m-d'),
+                'to' => $to?->format('Y-m-d'),
                 'level' => $level,
             ],
             'logs' => $logs,

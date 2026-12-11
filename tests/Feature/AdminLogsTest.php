@@ -119,6 +119,77 @@ test('admin can view normalized application errors without changing IndexNow pro
     });
 });
 
+test('application error filters default to one full day in the application timezone', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+    $timezone = 'America/Los_Angeles';
+    config(['app.timezone' => $timezone]);
+    $this->travelTo(CarbonImmutable::parse('2026-03-08 02:00:00', 'UTC'));
+
+    withAdminLogsFeatureDirectory(function (string $directory) use ($admin): void {
+        $path = $directory . '/laravel.log';
+        writeAdminLogsFeatureFile($path, implode("\n", [
+            '[2026-03-07 23:59:59] local.ERROR: Previous local day',
+            '[2026-03-08 00:00:00] local.CRITICAL: Current local day',
+        ]));
+        configureAdminLogsFeatureSource('single', 'single', $path);
+
+        $this
+            ->actingAs($admin)
+            ->get(route('admin.logs.index', ['type' => 'app-errors']))
+            ->assertOk()
+            ->assertInertia(fn(Assert $page) => $page
+                ->where('appErrors.filters.date_mode', 'preset')
+                ->where('appErrors.filters.days', 1)
+                ->where('appErrors.filters.from', '2026-03-07')
+                ->where('appErrors.filters.to', '2026-03-07')
+                ->where('appErrors.logs.total', 1)
+                ->where('appErrors.logs.data.0.message', 'Previous local day'),
+            );
+    });
+});
+
+test('application error presets include the requested number of full calendar days', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+    $timezone = 'America/Los_Angeles';
+    config(['app.timezone' => $timezone]);
+    $this->travelTo(CarbonImmutable::parse('2026-03-08 12:00:00', $timezone));
+
+    withAdminLogsFeatureDirectory(function (string $directory) use ($admin): void {
+        $path = $directory . '/laravel.log';
+        writeAdminLogsFeatureFile($path, implode("\n", [
+            '[2026-03-05 23:59:59] local.ERROR: Before preset range',
+            '[2026-03-06 00:00:00] local.ERROR: First preset day',
+            '[2026-03-07 12:00:00] local.ERROR: Second preset day',
+            '[2026-03-08 23:59:59] local.ERROR: Last preset day',
+        ]));
+        configureAdminLogsFeatureSource('single', 'single', $path);
+
+        $this
+            ->actingAs($admin)
+            ->get(route('admin.logs.index', ['type' => 'app-errors', 'date_mode' => 'preset', 'days' => 3]))
+            ->assertOk()
+            ->assertInertia(fn(Assert $page) => $page
+                ->where('appErrors.filters.date_mode', 'preset')
+                ->where('appErrors.filters.days', 3)
+                ->where('appErrors.filters.from', '2026-03-06')
+                ->where('appErrors.filters.to', '2026-03-08')
+                ->where('appErrors.logs.total', 3)
+                ->where('appErrors.logs.data.0.message', 'Last preset day')
+                ->where('appErrors.logs.data.2.message', 'First preset day'),
+            );
+    });
+});
+
+test('application error preset rejects a range longer than seven days', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+
+    $this
+        ->actingAs($admin)
+        ->getJson(route('admin.logs.index', ['type' => 'app-errors', 'date_mode' => 'preset', 'days' => 8]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('days');
+});
+
 test('date filters include the whole day in the application timezone', function () {
     $admin = User::factory()->create(['role' => UserRole::Admin->value]);
     $timezone = 'America/Los_Angeles';
@@ -150,7 +221,8 @@ test('date filters include the whole day in the application timezone', function 
                 ->where('appErrors.logs.data.0.message', 'End boundary')
                 ->where('appErrors.logs.data.1.message', 'Start boundary')
                 ->where('appErrors.filters.from', '2026-03-08')
-                ->where('appErrors.filters.to', '2026-03-08'),
+                ->where('appErrors.filters.to', '2026-03-08')
+                ->where('appErrors.filters.date_mode', 'custom'),
             );
     });
 });
@@ -371,7 +443,7 @@ test('admin can load the latest bounded IndexNow failure details without job pay
             'connection' => 'redis',
             'queue' => 'default',
             'payload' => indexNowFailedJobPayload(IndexNowSubmitJob::class),
-            'exception' => "IndexNow exception {$number}",
+            'exception' => "IndexNow exception $number",
             'failed_at' => now()->subSeconds(13 - $number),
         ]);
     }

@@ -1,5 +1,5 @@
-import { Select } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { clear as clearLogs } from '@/routes/admin/logs';
 import type { ApplicationErrorsPage, PaginatedSubmissions } from '@/types/admin.types';
 import { flushPromises, mount } from '@vue/test-utils';
@@ -83,7 +83,7 @@ const emptySubmissions: PaginatedSubmissions = {
 
 const defaultApplicationErrors: ApplicationErrorsPage = {
     source: { available: true, channel: 'single' },
-    filters: { from: null, to: null, level: 'all' },
+    filters: { date_mode: 'preset', days: 1, from: '2026-12-11', to: '2026-12-11', level: 'all' },
     logs: {
         data: [
             {
@@ -197,11 +197,13 @@ describe('Logs.vue', () => {
     it('renders the limited application error view with both severity levels selected by default', () => {
         const wrapper = mountLogsPage('app-errors', defaultApplicationErrors);
 
-        expect(wrapper.get('[data-testid="application-error-view"]').exists()).toBe(true);
+        expect(wrapper.find('[data-testid="application-error-view"]').exists()).toBe(true);
         expect(wrapper.text()).toContain('500 newest entries');
         expect(wrapper.text()).toContain('Example application failure');
         expect(wrapper.text()).toContain('admin.logs.correlation_id');
-        expect(wrapper.findAllComponents(Select)[2].props('modelValue')).toBe('all');
+        expect(wrapper.findAllComponents(Select)[2].props('modelValue')).toBe('preset');
+        expect(wrapper.findAllComponents(Select)[3].props('modelValue')).toBe('1');
+        expect(wrapper.findAllComponents(Select)[4].props('modelValue')).toBe('all');
         expect(wrapper.find('[data-testid="logs-clear-submissions"]').exists()).toBe(false);
     });
 
@@ -233,21 +235,76 @@ describe('Logs.vue', () => {
     });
 
     it('sends severity and date filter changes through the Inertia visit', () => {
-        const wrapper = mountLogsPage('app-errors', defaultApplicationErrors);
+        const customRangeApplicationErrors: ApplicationErrorsPage = {
+            ...defaultApplicationErrors,
+            filters: { ...defaultApplicationErrors.filters, date_mode: 'custom' },
+        };
+        const wrapper = mountLogsPage('app-errors', customRangeApplicationErrors);
 
-        wrapper.findAllComponents(Select)[2].vm.$emit('update:modelValue', 'error');
+        wrapper.findAllComponents(Select)[3].vm.$emit('update:modelValue', 'error');
         wrapper.findAllComponents(Input)[0].vm.$emit('update:modelValue', '2026-12-10');
 
         expect(mocks.get).toHaveBeenNthCalledWith(
             1,
             expect.any(String),
-            { type: 'app-errors', per_page: 25, from: '', to: '', level: 'error' },
+            { type: 'app-errors', per_page: 25, date_mode: 'custom', days: 1, from: '2026-12-11', to: '2026-12-11', level: 'error' },
             expect.objectContaining({ preserveState: true, preserveScroll: true, replace: true }),
         );
         expect(mocks.get).toHaveBeenNthCalledWith(
             2,
             expect.any(String),
-            { type: 'app-errors', per_page: 25, from: '2026-12-10', to: '', level: 'all' },
+            { type: 'app-errors', per_page: 25, date_mode: 'custom', days: 1, from: '2026-12-10', to: '2026-12-11', level: 'all' },
+            expect.objectContaining({ preserveState: true, preserveScroll: true, replace: true }),
+        );
+    });
+
+    it('sends the selected preset and preserves the current dates when switching to a custom range', () => {
+        const wrapper = mountLogsPage('app-errors', defaultApplicationErrors);
+        const selects = wrapper.findAllComponents(Select);
+
+        selects[3].vm.$emit('update:modelValue', '3');
+        selects[2].vm.$emit('update:modelValue', 'custom');
+
+        expect(mocks.get).toHaveBeenNthCalledWith(
+            1,
+            expect.any(String),
+            { type: 'app-errors', per_page: 25, date_mode: 'preset', days: 3, from: '', to: '', level: 'all' },
+            expect.objectContaining({ preserveState: true, preserveScroll: true, replace: true }),
+        );
+        expect(mocks.get).toHaveBeenNthCalledWith(
+            2,
+            expect.any(String),
+            { type: 'app-errors', per_page: 25, date_mode: 'custom', days: 1, from: '2026-12-11', to: '2026-12-11', level: 'all' },
+            expect.objectContaining({ preserveState: true, preserveScroll: true, replace: true }),
+        );
+    });
+
+    it('preserves a custom date range and severity when changing page size', () => {
+        const customRangeApplicationErrors: ApplicationErrorsPage = {
+            ...defaultApplicationErrors,
+            filters: {
+                date_mode: 'custom',
+                days: 3,
+                from: '2026-12-09',
+                to: '2026-12-11',
+                level: 'critical',
+            },
+        };
+        const wrapper = mountLogsPage('app-errors', customRangeApplicationErrors);
+
+        wrapper.findAllComponents(Select)[1].vm.$emit('update:modelValue', '10');
+
+        expect(mocks.get).toHaveBeenCalledWith(
+            expect.any(String),
+            {
+                type: 'app-errors',
+                per_page: 10,
+                date_mode: 'custom',
+                days: 3,
+                from: '2026-12-09',
+                to: '2026-12-11',
+                level: 'critical',
+            },
             expect.objectContaining({ preserveState: true, preserveScroll: true, replace: true }),
         );
     });
