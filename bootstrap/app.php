@@ -34,7 +34,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             HandleAppearance::class,
-            SetLocale::class,
             HandleTranslations::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
@@ -42,11 +41,11 @@ return Application::configure(basePath: dirname(__DIR__))
             EnsureVisitorId::class,
             UpdateVisitorOnLogin::class,
         ]);
+        $middleware->insertAfterInGroup('web', StartSession::class, SetLocale::class);
 
         $middleware->priority([
             EncryptCookies::class,
             StartSession::class,
-            SetLocale::class,
             SubstituteBindings::class,
             RedirectGuestToGroupRegistration::class,
             Authenticate::class,

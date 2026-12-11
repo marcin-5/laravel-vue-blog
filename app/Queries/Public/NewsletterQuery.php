@@ -17,7 +17,7 @@ class NewsletterQuery
      */
     public function handleSubscribe(Request $request): array
     {
-        $selectedBlogId = $request->integer('blog_id') ?: null;
+        $selectedBlogId = $request->integer('blog_id', strict: true) ?: null;
         $blogs = $this->getPublishedBlogs();
 
         $this->setLocaleFromBlog($blogs, $selectedBlogId);

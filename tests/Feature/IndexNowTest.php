@@ -12,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 
 uses(RefreshDatabase::class);
@@ -260,6 +261,24 @@ test('it reports failure when one IndexNow host payload fails', function () {
     Http::assertSentCount(2);
     expect(IndexNowSubmission::where('succeeded', false)->count())->toBe(1);
     expect(IndexNowSubmission::where('http_status', 500)->exists())->toBeTrue();
+});
+
+test('it releases failed IndexNow submissions for retry and keeps their queued urls', function () {
+    $url = 'https://enneagram.peculiarmatters.blog';
+    $queuedUrl = IndexNowQueuedUrl::create(['url' => $url]);
+    Cache::forget('index_now_next_run');
+    config(['app.indexnow_test_fail_host' => 'enneagram.peculiarmatters.blog']);
+    Log::spy();
+    $job = (new IndexNowSubmitJob)->withFakeQueueInteractions();
+
+    $job->handle(app(IndexNowService::class));
+
+    $job->assertReleased();
+    $this->assertModelExists($queuedUrl);
+    Log::shouldHaveReceived('warning')->once()->withArgs(function (string $message, array $context): bool {
+        return $message === 'IndexNowSubmitJob: Failed to submit URLs. Retrying.'
+            && $context['attempt'] === 1;
+    });
 });
 
 test('artisan command shows pending queue status', function () {

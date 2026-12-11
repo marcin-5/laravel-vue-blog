@@ -117,6 +117,32 @@ class AdminStatsTest extends TestCase
             );
     }
 
+    public function test_invalid_items_size_defaults_to_five_for_both_sections(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.stats.index', ['size' => 'abc', 'posts_size' => 'abc']))
+            ->assertOk()
+            ->assertInertia(fn(Assert $page) => $page
+                ->where('blogPostStats.blogFilters.size', 5)
+                ->where('blogPostStats.postFilters.size', 5),
+            );
+    }
+
+    public function test_array_sort_defaults_to_views_desc_for_both_sections(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.stats.index', ['sort' => ['x'], 'posts_sort' => ['x']]))
+            ->assertOk()
+            ->assertInertia(fn(Assert $page) => $page
+                ->where('blogPostStats.blogFilters.sort', 'views_desc')
+                ->where('blogPostStats.postFilters.sort', 'views_desc'),
+            );
+    }
+
     public function test_explicit_all_items_size_zero_is_preserved()
     {
         $admin = User::factory()->create(['role' => UserRole::Admin->value]);

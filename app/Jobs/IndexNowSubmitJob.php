@@ -7,9 +7,13 @@ use App\Models\IndexNowQueuedUrl;
 use App\Services\IndexNowService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\Attributes\Backoff;
+use Illuminate\Queue\Attributes\RetryFor;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
+#[Backoff(60, 300, 900, 3600)]
+#[RetryFor(hours: 6)]
 class IndexNowSubmitJob implements ShouldQueue
 {
     use Queueable;
@@ -46,7 +50,10 @@ class IndexNowSubmitJob implements ShouldQueue
             IndexNowQueuedUrl::truncate();
             Log::info('IndexNowSubmitJob: Successfully submitted ' . count($items) . ' URLs.');
         } else {
-            Log::error('IndexNowSubmitJob: Failed to submit URLs.');
+            Log::warning('IndexNowSubmitJob: Failed to submit URLs. Retrying.', [
+                'attempt' => $this->attempts(),
+            ]);
+            $this->releaseUsingBackoff();
         }
     }
 }

@@ -224,6 +224,22 @@ it('uses AND when multiple tags are selected without an operator', function () {
         );
 });
 
+it('defaults an array operator to AND and returns the blog landing page', function () {
+    $owner = User::factory()->create();
+    $blog = Blog::factory()->for($owner)->create([
+        'is_published' => true,
+        'allow_multiple_tag_filtering' => true,
+    ]);
+    $query = http_build_query(['operator' => ['OR']]);
+
+    $this->get(getBlogUrl($blog, '/?' . $query))
+        ->assertOk()
+        ->assertInertia(fn(Assert $page) => $page
+            ->where('listing.operator', 'AND')
+            ->etc(),
+        );
+});
+
 it('ignores tags from another blog in multi-tag filters', function () {
     $owner = User::factory()->create();
     $blog = Blog::factory()->for($owner)->create([

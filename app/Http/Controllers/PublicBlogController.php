@@ -64,7 +64,7 @@ class PublicBlogController extends BasePublicController
     ): Response|RedirectResponse {
         $this->ensureBlogIsPublic($blog);
 
-        if ((string) $request->query('page') === '1') {
+        if ($request->string('page', '', strict: true)->value() === '1') {
             return $this->redirectWithoutQueryParameters($request, ['page']);
         }
 
@@ -159,7 +159,8 @@ class PublicBlogController extends BasePublicController
 
     private function resolveTagOperator(Request $request, Blog $blog): string
     {
-        return $blog->allow_multiple_tag_filtering && strtoupper((string) $request->query('operator')) === 'OR'
+        return $blog->allow_multiple_tag_filtering
+            && strtoupper($request->string('operator', '', strict: true)->value()) === 'OR'
             ? 'OR'
             : 'AND';
     }

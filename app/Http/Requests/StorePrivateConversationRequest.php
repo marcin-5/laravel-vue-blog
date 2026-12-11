@@ -27,8 +27,8 @@ class StorePrivateConversationRequest extends FormRequest
             return false;
         }
 
-        $post = $this->filled('post_id') ? Post::find($this->integer('post_id')) : null;
-        $group = $this->filled('group_id') ? Group::find($this->integer('group_id')) : null;
+        $post = $this->filled('post_id') ? Post::find($this->integer('post_id', strict: true) ?: null) : null;
+        $group = $this->filled('group_id') ? Group::find($this->integer('group_id', strict: true) ?: null) : null;
 
         return $post instanceof Post
             ? (new PrivateConversationPolicy)->create($this->user(), $post)

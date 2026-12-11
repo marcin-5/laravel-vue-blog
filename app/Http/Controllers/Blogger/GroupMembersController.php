@@ -39,8 +39,9 @@ class GroupMembersController extends Controller
         $isAdmin = $user->isAdmin();
 
         $ownerId = $isAdmin && $request->filled('owner_id')
-            ? $request->integer('owner_id')
+            ? $request->integer('owner_id', (int) $user->id, strict: true)
             : (int) $user->id;
+        $groupId = $request->integer('group_id', strict: true) ?: null;
 
         /** @var array{
          *     per_page: int|string,
@@ -60,7 +61,7 @@ class GroupMembersController extends Controller
         unset($queryParameters['page']);
 
         $members = $query->handle($filters + [
-            'group_id' => $request->query('group_id'),
+            'group_id' => $groupId,
         ], $ownerId)->appends($queryParameters);
 
         // List of owners (users with at least one group) – for admin only
@@ -77,7 +78,7 @@ class GroupMembersController extends Controller
 
         return Inertia::render('app/blogger/GroupMembers', [
             'filters' => [
-                'group_id' => $request->integer('group_id') ?: null,
+                'group_id' => $groupId,
                 'per_page' => $filters['per_page'],
                 'sort_by' => $filters['sort_by'],
                 'sort_dir' => $filters['sort_dir'],

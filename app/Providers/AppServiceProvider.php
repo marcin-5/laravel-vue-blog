@@ -13,9 +13,12 @@ use App\Observers\IndexNowObserver;
 use App\Observers\PageViewObserver;
 use App\Observers\PostObserver;
 use App\Services\MarkdownService;
+use Illuminate\Console\Events\ScheduledTaskSkipped;
+use Illuminate\Console\Scheduling\Event as ScheduledEvent;
 use Illuminate\Contracts\Queue\Job;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\MigrationEnded;
+use Illuminate\Database\Events\MigrationFailed;
 use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -25,6 +28,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
 
@@ -91,6 +96,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->registerDatabaseMonitoring();
         $this->registerQueueMonitoring();
+        $this->registerScheduleMonitoring();
     }
 
     private function registerDatabaseMonitoring(): void
@@ -121,6 +127,14 @@ class AppServiceProvider extends ServiceProvider
                 'duration_ms' => $event->duration,
             ]);
         });
+
+        Event::listen(static function (MigrationFailed $event): void {
+            Log::critical('Migration failed', [
+                'migration' => $event->name,
+                'method' => $event->method,
+                'exception' => $event->exception,
+            ]);
+        });
     }
 
     private function registerQueueMonitoring(): void
@@ -134,6 +148,16 @@ class AppServiceProvider extends ServiceProvider
             ]);
         });
 
+        Queue::whenJobRunsLongerThan(
+            config('queue.monitoring.slow_job_ms'),
+            static function (Job $job, float $duration): void {
+                Log::warning('Slow queue job', [
+                    'job' => $job->resolveName(),
+                    'duration_ms' => $duration,
+                ]);
+            },
+        );
+
         Worker::reportUsing(static function (Throwable $exception, Job $job): void {
             if ($job->hasFailed()) {
                 report($exception);
@@ -145,6 +169,26 @@ class AppServiceProvider extends ServiceProvider
                 'job' => $job->resolveName(),
                 'attempt' => $job->attempts(),
                 'exception' => $exception,
+            ]);
+        });
+    }
+
+    private function registerScheduleMonitoring(): void
+    {
+        Schedule::whenTaskRunsLongerThan(
+            config('queue.monitoring.slow_scheduled_task_seconds'),
+            static function (ScheduledEvent $task, float $runtime): void {
+                Log::warning('Slow scheduled task', [
+                    'task' => $task->getSummaryForDisplay(),
+                    'runtime_s' => $runtime,
+                ]);
+            },
+        );
+
+        Event::listen(static function (ScheduledTaskSkipped $event): void {
+            Log::info('Scheduled task skipped', [
+                'task' => $event->task->getSummaryForDisplay(),
+                'reason' => $event->reason?->value,
             ]);
         });
     }

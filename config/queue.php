@@ -15,6 +15,11 @@ return [
 
     'default' => env('QUEUE_CONNECTION', 'database'),
 
+    'monitoring' => [
+        'slow_job_ms' => (int) env('QUEUE_SLOW_JOB_MS', 60000),
+        'slow_scheduled_task_seconds' => (int) env('SCHEDULE_SLOW_TASK_SECONDS', 50),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Queue Connections

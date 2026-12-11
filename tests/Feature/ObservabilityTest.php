@@ -1,5 +1,9 @@
 <?php
 
+use Illuminate\Console\Events\ScheduledTaskFinished;
+use Illuminate\Console\Events\ScheduledTaskSkipped;
+use Illuminate\Console\Scheduling\ScheduledTaskSkipReason;
+use Illuminate\Database\Events\MigrationFailed;
 use Illuminate\Database\Events\MigrationEnded;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Contracts\Queue\Job;
@@ -9,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schedule;
 use Psr\Log\NullLogger;
 
 $originalSlowTransactionMsProcess = getenv('DB_SLOW_TRANSACTION_MS');
@@ -105,6 +110,50 @@ it('logs migrations that exceed the configured duration threshold', function () 
     ]);
 });
 
+it('logs failed migrations at critical level', function () {
+    Log::spy();
+
+    $migration = new class extends Migration {
+        public function up(): void {}
+
+        public function down(): void {}
+    };
+    $exception = new RuntimeException('The migration failed.');
+
+    Event::dispatch(new MigrationFailed($migration, 'up', 'test_migration', $exception));
+
+    Log::shouldHaveReceived('critical')->once()->with('Migration failed', [
+        'migration' => 'test_migration',
+        'method' => 'up',
+        'exception' => $exception,
+    ]);
+});
+
+it('logs scheduled tasks that exceed the configured duration threshold', function () {
+    Log::spy();
+    $task = Schedule::command('newsletter:send')->everyMinute();
+    $runtime = (float) config('queue.monitoring.slow_scheduled_task_seconds') + 1;
+
+    Event::dispatch(new ScheduledTaskFinished($task, $runtime));
+
+    Log::shouldHaveReceived('warning')->once()->with('Slow scheduled task', [
+        'task' => $task->getSummaryForDisplay(),
+        'runtime_s' => $runtime,
+    ]);
+});
+
+it('logs why a scheduled task was skipped', function () {
+    Log::spy();
+    $task = Schedule::command('newsletter:send')->everyMinute();
+
+    Event::dispatch(new ScheduledTaskSkipped($task, ScheduledTaskSkipReason::Paused));
+
+    Log::shouldHaveReceived('info')->once()->with('Scheduled task skipped', [
+        'task' => $task->getSummaryForDisplay(),
+        'reason' => ScheduledTaskSkipReason::Paused->value,
+    ]);
+});
+
 it('logs each queue attempt with its duration and peak memory', function () {
     Log::spy();
     $job = $this->mock(Job::class);
@@ -117,6 +166,20 @@ it('logs each queue attempt with its duration and peak memory', function () {
         'job' => 'App\\Jobs\\ExampleJob',
         'duration_ms' => 125.5,
         'memory_usage_mb' => 48.25,
+    ]);
+});
+
+it('logs queue jobs that exceed the configured duration threshold', function () {
+    Log::spy();
+    $job = $this->mock(Job::class);
+    $job->shouldReceive('resolveName')->twice()->andReturn('App\\Jobs\\SlowJob');
+    $duration = (float) config('queue.monitoring.slow_job_ms') + 1;
+
+    Event::dispatch(new JobAttempted('redis', $job, null, $duration, 48.25));
+
+    Log::shouldHaveReceived('warning')->once()->with('Slow queue job', [
+        'job' => 'App\\Jobs\\SlowJob',
+        'duration_ms' => $duration,
     ]);
 });
 

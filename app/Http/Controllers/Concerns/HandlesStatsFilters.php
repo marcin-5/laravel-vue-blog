@@ -106,10 +106,10 @@ trait HandlesStatsFilters
      */
     protected function parseStatsFilters(Request $request, string $prefix = ''): array
     {
-        $range = (string) $request->query($prefix . 'range', 'week');
-        $sort = (string) $request->query($prefix . 'sort', 'views_desc');
+        $range = $request->string($prefix . 'range', 'week', strict: true)->value();
+        $sort = $request->string($prefix . 'sort', 'views_desc', strict: true)->value();
         // Default to 5 items when no explicit size is provided; 0 still means "All".
-        $size = $request->integer($prefix . 'size', 5);
+        $size = $request->integer($prefix . 'size', 5, strict: true);
         // 0 means "All" -> no limit
         if ($size === 0) {
             $limit = null;
@@ -118,10 +118,14 @@ trait HandlesStatsFilters
         } else {
             $limit = 5;
         }
-        $bloggerId = $request->has($prefix . 'blogger_id') ? (int) $request->query($prefix . 'blogger_id') : null;
-        $blogId = $request->has($prefix . 'blog_id') ? (int) $request->query($prefix . 'blog_id') : null;
-        $groupBy = (string) $request->query($prefix . 'group_by', 'visitor_id');
-        $visitorType = (string) $request->query($prefix . 'type', 'all');
+        $bloggerId = $request->has($prefix . 'blogger_id')
+            ? ($request->integer($prefix . 'blogger_id', strict: true) ?: null)
+            : null;
+        $blogId = $request->has($prefix . 'blog_id')
+            ? ($request->integer($prefix . 'blog_id', strict: true) ?: null)
+            : null;
+        $groupBy = $request->string($prefix . 'group_by', 'visitor_id', strict: true)->value();
+        $visitorType = $request->string($prefix . 'type', 'all', strict: true)->value();
 
         return [
             'range' => $range,
