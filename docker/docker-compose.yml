@@ -187,7 +187,7 @@ services:
             start_period: 20s
 
     postgres:
-        image: ${POSTGRES_IMAGE:-postgres:15.20-alpine3.24}
+        image: ${POSTGRES_IMAGE:-postgres:18.7-alpine}
         container_name: ${APP_NAME:-laravel-app}-postgres
         restart: unless-stopped
         environment:
@@ -197,7 +197,7 @@ services:
         expose:
             - "5432"
         volumes:
-            - postgres_data:/var/lib/postgresql/data
+            - postgres_data:/var/lib/postgresql
         networks:
             - laravel-network
         healthcheck:
@@ -205,7 +205,7 @@ services:
             interval: 10s
             timeout: 5s
             retries: 6
-            start_period: 20s
+            start_period: 300s
 
     redis:
         image: ${REDIS_IMAGE:-redis:7.4.12-alpine}
@@ -227,7 +227,7 @@ services:
 volumes:
     postgres_data:
         external: true
-        name: docker_postgres_data
+        name: ${POSTGRES_DATA_VOLUME:-docker_postgres_data_v18}
     redis_data:
         external: true
         name: docker_redis_data

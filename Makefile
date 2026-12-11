@@ -186,29 +186,32 @@ COMPOSE_FILES_PROD = -f docker/docker-compose.yml -f docker/docker-compose.prod.
 # directory name changes. If you intentionally plan to migrate names, override
 # DOCKER_PROJECT_NAME_PROD at invocation time: `make DOCKER_PROJECT_NAME_PROD=laravel-vue-blog prod-update`.
 DOCKER_PROJECT_NAME_PROD ?= docker
-POSTGRES_IMAGE ?= postgres:15.20-alpine3.24
+dotenv_value = $(shell awk -F= -v key="$(1)" '$$1 == key { sub(/^[^=]*=/, ""); gsub(/^"|"$$/, ""); print; exit }' .env 2>/dev/null)
+POSTGRES_IMAGE ?= $(or $(call dotenv_value,POSTGRES_IMAGE),postgres:18.7-alpine)
+POSTGRES_DATA_VOLUME ?= $(or $(call dotenv_value,POSTGRES_DATA_VOLUME),docker_postgres_data_v18)
 REDIS_IMAGE ?= redis:7.4.12-alpine
 PROD_BACKUP_DIR ?= /srv/laravel-blog/backups/pg-redis
 PROD_REBUILD_TIMEOUT ?= 120
+PROD_UPGRADE_TIMEOUT ?= 300
 PROD_REBUILD_STOP_TIMEOUT ?= 30
 PROD_REBUILD_CONFIRM ?= 0
 ALLOW_POSTGRES_MAJOR_UPGRADE ?= 0
 ALLOW_REDIS_MAJOR_UPGRADE ?= 0
 PROD_DIAG_LOG_LINES ?= 50
 PROD_DIAG_URL ?=
-dotenv_value = $(shell awk -F= -v key="$(1)" '$$1 == key { sub(/^[^=]*=/, ""); gsub(/^"|"$$/, ""); print; exit }' .env 2>/dev/null)
 PROD_SSH_HOST ?= $(call dotenv_value,PROD_SSH_HOST)
 PROD_SSH_USER ?= $(call dotenv_value,PROD_SSH_USER)
 PROD_SSH_PORT ?= $(or $(call dotenv_value,PROD_SSH_PORT),22)
 PROD_SSH_PATH ?= $(call dotenv_value,PROD_SSH_PATH)
 PROD_DUMP_DIR ?= $(or $(call dotenv_value,PROD_DUMP_DIR),backups/production-db-dumps)
 # DOCKER_COMPOSE_PROD = docker compose --env-file .env -p $(PROJECT_NAME) $(COMPOSE_FILES_PROD)
-DOCKER_COMPOSE_PROD = POSTGRES_IMAGE="$(POSTGRES_IMAGE)" REDIS_IMAGE="$(REDIS_IMAGE)" docker compose --env-file .env -p $(DOCKER_PROJECT_NAME_PROD) $(COMPOSE_FILES_PROD)
+DOCKER_COMPOSE_PROD = POSTGRES_IMAGE="$(POSTGRES_IMAGE)" POSTGRES_DATA_VOLUME="$(POSTGRES_DATA_VOLUME)" REDIS_IMAGE="$(REDIS_IMAGE)" docker compose --env-file .env -p $(DOCKER_PROJECT_NAME_PROD) $(COMPOSE_FILES_PROD)
 QUEUE_PAUSE_STATE_FILE ?= /tmp/laravel-blog-$(DOCKER_PROJECT_NAME_PROD)-queues-paused
 
 .PHONY: prod-up prod-down prod-restart prod-build prod-logs \
         prod-migrate prod-optimize prod-deploy prod-update prod-wait \
         prod-maintenance-on prod-maintenance-off prod-rebuild-pg-redis \
+        prod-upgrade-postgres prod-upgrade-postgres-preflight \
         prod-rebuild-app-services prod-rebuild-caddy \
         prod-rebuild-pg-redis-preflight prod-backup-pg-redis \
         prod-db-dump \
@@ -773,7 +776,7 @@ prod-update-data: ## Pull code and rebuild only the app container for data/code 
 
 # =============================
 # Rebuild Postgres & Redis (production)
-# make POSTGRES_IMAGE=postgres:15.20-alpine3.24 REDIS_IMAGE=redis:7.4.12-alpine PROD_REBUILD_CONFIRM=1 prod-rebuild-pg-redis
+# make POSTGRES_IMAGE=postgres:18.7-alpine REDIS_IMAGE=redis:7.4.12-alpine PROD_REBUILD_CONFIRM=1 prod-rebuild-pg-redis
 # =============================
 prod-rebuild-pg-redis: prod-rebuild-pg-redis-preflight ## Recreate postgres and redis services with zero-502 maintenance window
 	@set -eu; \
@@ -917,7 +920,7 @@ prod-rebuild-pg-redis-preflight: ## Validate production rebuild confirmation, ve
 		[ -n "$$container_id" ] || fail "Required '$$service' container does not exist."; \
 		[ "$$(docker inspect -f '{{.State.Running}}' "$$container_id" 2>/dev/null)" = 'true' ] || fail "Required '$$service' service is not running."; \
 	done; \
-	for volume in docker_postgres_data docker_redis_data; do \
+	for volume in "$(POSTGRES_DATA_VOLUME)" docker_redis_data; do \
 		docker volume inspect "$$volume" >/dev/null 2>&1 || fail "Required external volume '$$volume' does not exist."; \
 	done; \
 	if ! mkdir -p "$(PROD_BACKUP_DIR)" || [ ! -w "$(PROD_BACKUP_DIR)" ]; then fail "Backup directory '$(PROD_BACKUP_DIR)' is not writable."; fi; \
@@ -946,13 +949,252 @@ prod-rebuild-pg-redis-preflight: ## Validate production rebuild confirmation, ve
 	printf '%s\n' "Redis target:       $$redis_target_version (major=$$redis_target_major minor=$$redis_target_minor patch=$$redis_target_patch)"; \
 	major_upgrade_blocked=0; \
 	if [ "$$postgres_running_major" != "$$postgres_target_major" ]; then \
-		if [ "$(ALLOW_POSTGRES_MAJOR_UPGRADE)" != '1' ]; then printf '%s\n' "❌ PostgreSQL major upgrade $$postgres_running_major.x -> $$postgres_target_major.x is blocked. Set ALLOW_POSTGRES_MAJOR_UPGRADE=1 only after checking compatibility and migration requirements." >&2; major_upgrade_blocked=1; else printf '%s\n' '⚠️  PostgreSQL major upgrade explicitly allowed; compatibility and data migration remain the operator’s responsibility.' >&2; fi; \
+		if [ "$(ALLOW_POSTGRES_MAJOR_UPGRADE)" != '1' ]; then printf '%s\n' "❌ PostgreSQL major upgrade $$postgres_running_major.x -> $$postgres_target_major.x is blocked in prod-rebuild-pg-redis. Use 'make PROD_REBUILD_CONFIRM=1 prod-upgrade-postgres' for major PostgreSQL upgrades, or set ALLOW_POSTGRES_MAJOR_UPGRADE=1 only after checking compatibility and migration requirements." >&2; major_upgrade_blocked=1; else printf '%s\n' '⚠️  PostgreSQL major upgrade explicitly allowed; compatibility and data migration remain the operator’s responsibility.' >&2; fi; \
 	fi; \
 	if [ "$$redis_running_major" != "$$redis_target_major" ]; then \
 		if [ "$(ALLOW_REDIS_MAJOR_UPGRADE)" != '1' ]; then printf '%s\n' "❌ Redis major upgrade $$redis_running_major.x -> $$redis_target_major.x is blocked. Set ALLOW_REDIS_MAJOR_UPGRADE=1 only after checking compatibility and migration requirements." >&2; major_upgrade_blocked=1; else printf '%s\n' '⚠️  Redis major upgrade explicitly allowed; compatibility and data migration remain the operator’s responsibility.' >&2; fi; \
 	fi; \
 	[ "$$major_upgrade_blocked" -eq 0 ] || fail 'Version gate failed; no maintenance or service stop was performed.'; \
 	printf '%s\n' '✅ Preflight passed; same-major updates are allowed and explicit major opt-ins were honored.'
+
+# =============================
+# Major Upgrade Postgres (production)
+# Recommended before starting:
+#   git tag -f pre-pg18-migration
+# Run:
+#   make PROD_REBUILD_CONFIRM=1 prod-upgrade-postgres
+#
+# Explicit rollback procedure (source volume remains untouched):
+#   If the migration fails, run:
+#   git checkout <previous-commit>   # or: git checkout pre-pg18-migration
+#   docker compose --env-file .env -p $(DOCKER_PROJECT_NAME_PROD) -f docker/docker-compose.yml -f docker/docker-compose.prod.yml down
+#   docker compose --env-file .env -p $(DOCKER_PROJECT_NAME_PROD) -f docker/docker-compose.yml -f docker/docker-compose.prod.yml up -d
+#
+# Volume retention policy:
+#   Keep the old volume (docker_postgres_data) untouched for at least 7 days after a successful migration
+#   before deciding to remove it.
+# =============================
+prod-upgrade-postgres: prod-upgrade-postgres-preflight ## Upgrade production PostgreSQL major version via pg_dump/pg_restore onto a new versioned volume
+	@set -eu; \
+	maintenance_enabled=0; \
+	services_stopped=0; \
+	postgres_stopped=0; \
+	postgres_backup=''; \
+	postgres_tmp=''; \
+	source_volume=''; \
+	target_volume="$(POSTGRES_DATA_VOLUME)"; \
+	maintenance_on() { \
+		printf '%s\n' '[prod-upgrade-postgres] Ensuring maintenance.html exists...'; \
+		$(DOCKER_COMPOSE_PROD) exec -T app sh -lc 'test -f /var/www/html/public/maintenance.html || printf %s "<!doctype html><title>Maintenance</title><h1>Trwa aktualizacja…</h1>" > /var/www/html/public/maintenance.html'; \
+		cid=$$($(DOCKER_COMPOSE_PROD) ps -q caddy); \
+		[ -n "$$cid" ] || { printf '%s\n' '[prod-upgrade-postgres] Caddy container not found.' >&2; return 1; }; \
+		[ "$$(docker inspect -f '{{.State.Running}}' "$$cid" 2>/dev/null)" = 'true' ] || { printf '%s\n' '[prod-upgrade-postgres] Caddy container is not running.' >&2; return 1; }; \
+		docker cp docker/Caddyfile.maintenance "$$cid:/etc/caddy/Caddyfile.maintenance"; \
+		$(DOCKER_COMPOSE_PROD) exec -T caddy caddy validate --config /etc/caddy/Caddyfile.maintenance; \
+		$(DOCKER_COMPOSE_PROD) exec -T caddy caddy reload --config /etc/caddy/Caddyfile.maintenance; \
+	}; \
+	maintenance_off() { \
+		cid=$$($(DOCKER_COMPOSE_PROD) ps -q caddy); \
+		[ -n "$$cid" ] || { printf '%s\n' '[prod-upgrade-postgres] Caddy container not found while disabling maintenance.' >&2; return 1; }; \
+		[ "$$(docker inspect -f '{{.State.Running}}' "$$cid" 2>/dev/null)" = 'true' ] || { printf '%s\n' '[prod-upgrade-postgres] Caddy container is not running while disabling maintenance.' >&2; return 1; }; \
+		$(DOCKER_COMPOSE_PROD) exec -T caddy caddy validate --config /etc/caddy/Caddyfile; \
+		$(DOCKER_COMPOSE_PROD) exec -T caddy caddy reload --config /etc/caddy/Caddyfile; \
+	}; \
+	on_exit() { \
+		status=$$?; \
+		if [ -n "$$postgres_tmp" ]; then rm -f "$$postgres_tmp"; fi; \
+		if [ "$$status" -ne 0 ]; then \
+			if [ "$$maintenance_enabled" -eq 1 ]; then \
+				printf '%s\n' '❌ PostgreSQL major upgrade failed; maintenance remains enabled.' >&2; \
+			else \
+				printf '%s\n' '❌ PostgreSQL major upgrade failed before maintenance was enabled.' >&2; \
+			fi; \
+			if [ "$$services_stopped" -eq 1 ]; then \
+				printf '%s\n' '⚠️  scheduler, queue and app were stopped and were not restarted automatically.' >&2; \
+			fi; \
+			if [ "$$postgres_stopped" -eq 1 ]; then \
+				printf '%s\n' '⚠️  PostgreSQL container state changed during upgrade.' >&2; \
+			fi; \
+			if [ -n "$$postgres_backup" ]; then \
+				printf '%s\n' "ℹ️  Verified dump file: $$postgres_backup" >&2; \
+			else \
+				printf '%s\n' "ℹ️  Backup directory: $(PROD_BACKUP_DIR)" >&2; \
+			fi; \
+			if [ -n "$$source_volume" ]; then \
+				printf '%s\n' "ℹ️  Source volume '$$source_volume' was NOT modified." >&2; \
+			fi; \
+			printf '%s\n' '↩️  If the migration fails, perform a rollback:' >&2; \
+			printf '%s\n' '   git checkout <previous-commit>   # or: git checkout pre-pg18-migration' >&2; \
+			printf '%s\n' '   docker compose --env-file .env -p $(DOCKER_PROJECT_NAME_PROD) -f docker/docker-compose.yml -f docker/docker-compose.prod.yml down' >&2; \
+			printf '%s\n' '   docker compose --env-file .env -p $(DOCKER_PROJECT_NAME_PROD) -f docker/docker-compose.yml -f docker/docker-compose.prod.yml up -d' >&2; \
+		fi; \
+		return "$$status"; \
+	}; \
+	trap on_exit EXIT; \
+	old_postgres_container=$$($(DOCKER_COMPOSE_PROD) ps -q postgres); \
+	[ -n "$$old_postgres_container" ] || { printf '%s\n' '❌ PostgreSQL container not found.' >&2; exit 1; }; \
+	source_volume=$$(docker inspect -f '{{range .Mounts}}{{if and (eq .Type "volume") (or (eq .Destination "/var/lib/postgresql/data") (eq .Destination "/var/lib/postgresql"))}}{{.Name}}{{end}}{{end}}' "$$old_postgres_container" 2>/dev/null || true); \
+	[ -n "$$source_volume" ] || { printf '%s\n' '❌ Could not determine source PostgreSQL volume.' >&2; exit 1; }; \
+	printf '%s\n' '🛠️  Enabling and verifying maintenance mode...'; \
+	maintenance_on; \
+	maintenance_enabled=1; \
+	printf '%s\n' '⏹️  Gracefully stopping scheduler, queue and app services...'; \
+	$(DOCKER_COMPOSE_PROD) stop --timeout=$(PROD_REBUILD_STOP_TIMEOUT) scheduler queue app; \
+	services_stopped=1; \
+	for service in scheduler queue app; do \
+		container_id=$$($(DOCKER_COMPOSE_PROD) ps -aq "$$service"); \
+		if [ -z "$$container_id" ] || [ "$$(docker inspect -f '{{.State.Running}}' "$$container_id" 2>/dev/null)" = 'true' ]; then \
+			printf '%s\n' "❌ Service '$$service' did not stop cleanly." >&2; \
+			exit 1; \
+		fi; \
+	done; \
+	printf '%s\n' '💾 Creating and verifying logical PostgreSQL dump...'; \
+	timestamp=$$(date -u +%Y%m%dT%H%M%SZ); \
+	umask 077; \
+	postgres_backup="$(PROD_BACKUP_DIR)/postgres-upgrade-$$timestamp.dump"; \
+	postgres_tmp="$$postgres_backup.tmp"; \
+	if ! $(DOCKER_COMPOSE_PROD) exec -T postgres sh -lc 'PGPASSWORD="$${POSTGRES_PASSWORD}" pg_dump --format=custom --no-owner --no-privileges --username="$${POSTGRES_USER}" "$${POSTGRES_DB}"' > "$$postgres_tmp"; then \
+		printf '%s\n' '❌ PostgreSQL logical dump failed.' >&2; \
+		exit 1; \
+	fi; \
+	if [ ! -s "$$postgres_tmp" ]; then \
+		printf '%s\n' '❌ PostgreSQL logical dump is empty.' >&2; \
+		exit 1; \
+	fi; \
+	if ! docker run --rm -i --entrypoint pg_restore "$(POSTGRES_IMAGE)" --list < "$$postgres_tmp" >/dev/null; then \
+		printf '%s\n' '❌ PostgreSQL dump archive verification (pg_restore --list) failed.' >&2; \
+		exit 1; \
+	fi; \
+	mv "$$postgres_tmp" "$$postgres_backup"; \
+	postgres_tmp=''; \
+	printf '%s\n' "✅ Verified PostgreSQL dump: $$postgres_backup"; \
+	printf '%s\n' "⏹️  Stopping old PostgreSQL container (keeping '$$source_volume' untouched)..."; \
+	$(DOCKER_COMPOSE_PROD) stop --timeout=$(PROD_REBUILD_STOP_TIMEOUT) postgres; \
+	postgres_stopped=1; \
+	if [ "$$(docker inspect -f '{{.State.Running}}' "$$old_postgres_container" 2>/dev/null)" = 'true' ]; then \
+		printf '%s\n' '❌ Old PostgreSQL container did not stop cleanly.' >&2; \
+		exit 1; \
+	fi; \
+	printf '%s\n' "📦 Ensuring target volume '$$target_volume' exists..."; \
+	docker volume create "$$target_volume" >/dev/null; \
+	printf '%s\n' "🚀 Starting new PostgreSQL container ($(POSTGRES_IMAGE)) on volume '$$target_volume'..."; \
+	$(DOCKER_COMPOSE_PROD) up -d --force-recreate --no-deps postgres; \
+	deadline=$$(( $$(date +%s) + $(PROD_UPGRADE_TIMEOUT) )); \
+	while :; do \
+		new_postgres_container=$$($(DOCKER_COMPOSE_PROD) ps -q postgres); \
+		status=$$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}unknown{{end}}' "$$new_postgres_container" 2>/dev/null || printf '%s' unknown); \
+		printf '%s\n' "postgres health: $$status"; \
+		if [ "$$status" = 'healthy' ]; then break; fi; \
+		if [ "$$(date +%s)" -ge "$$deadline" ]; then \
+			printf '%s\n' '❌ New PostgreSQL container did not become healthy before the timeout.' >&2; \
+			exit 1; \
+		fi; \
+		sleep 2; \
+	done; \
+	printf '%s\n' '📥 Restoring logical dump into PostgreSQL 18 (atomic transaction)...'; \
+	$(DOCKER_COMPOSE_PROD) exec -T postgres sh -lc 'PGPASSWORD="$${POSTGRES_PASSWORD}" pg_restore --no-owner --no-privileges --exit-on-error --single-transaction --username="$${POSTGRES_USER}" --dbname="$${POSTGRES_DB}"' < "$$postgres_backup"; \
+	printf '%s\n' '📊 Running ANALYZE on restored database...'; \
+	$(DOCKER_COMPOSE_PROD) exec -T postgres sh -lc 'PGPASSWORD="$${POSTGRES_PASSWORD}" psql -v ON_ERROR_STOP=1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}" -c "ANALYZE;"'; \
+	new_version=$$($(DOCKER_COMPOSE_PROD) exec -T postgres sh -lc 'PGPASSWORD="$${POSTGRES_PASSWORD}" psql -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}" -Atqc "SHOW server_version"'); \
+	printf '%s\n' "✅ New PostgreSQL server_version: $$new_version"; \
+	printf '%s\n' '🚀 Starting app service and verifying database/Redis connectivity...'; \
+	$(DOCKER_COMPOSE_PROD) up -d --no-deps app; \
+	app_deadline=$$(( $$(date +%s) + $(PROD_REBUILD_TIMEOUT) )); \
+	while :; do \
+		if $(DOCKER_COMPOSE_PROD) exec -T app php -v >/dev/null 2>&1; then break; fi; \
+		if [ "$$(date +%s)" -ge "$$app_deadline" ]; then \
+			printf '%s\n' '❌ App container did not become ready before the timeout.' >&2; \
+			exit 1; \
+		fi; \
+		printf '%s\n' '⏳ App not ready yet, waiting...'; \
+		sleep 2; \
+	done; \
+	$(DOCKER_COMPOSE_PROD) exec -T app php artisan migrate:status >/dev/null; \
+	$(DOCKER_COMPOSE_PROD) exec -T app php artisan tinker --execute='Illuminate\Support\Facades\Redis::connection()->ping();'; \
+	printf '%s\n' '🚀 Starting scheduler and queue workers...'; \
+	$(DOCKER_COMPOSE_PROD) up -d --no-deps scheduler queue; \
+	for service in app scheduler queue; do \
+		container_id=$$($(DOCKER_COMPOSE_PROD) ps -q "$$service"); \
+		if [ -z "$$container_id" ] || [ "$$(docker inspect -f '{{.State.Running}}' "$$container_id" 2>/dev/null)" != 'true' ]; then \
+			printf '%s\n' "❌ Service '$$service' failed to start; maintenance remains enabled." >&2; \
+			exit 1; \
+		fi; \
+	done; \
+	printf '%s\n' '✅ PostgreSQL, Redis and application connectivity checks passed.'; \
+	maintenance_off; \
+	maintenance_enabled=0; \
+	printf '%s\n' "✅ PostgreSQL major upgrade completed (version=$$new_version, volume=$$target_volume)."; \
+	printf '%s\n' "ℹ️  Keep the old volume '$$source_volume' untouched for at least 7 days before removing it."
+
+prod-upgrade-postgres-preflight: ## Validate prerequisites for production PostgreSQL major upgrade onto a new versioned volume
+	@set -eu; \
+	fail() { \
+		printf '%s\n' "❌ [prod-upgrade-postgres-preflight] $$1" >&2; \
+		exit 1; \
+	}; \
+	if [ "$(PROD_REBUILD_CONFIRM)" != "1" ]; then fail 'Production PostgreSQL major upgrade is blocked. Re-run with PROD_REBUILD_CONFIRM=1.'; fi; \
+	if ! $(DOCKER_COMPOSE_PROD) config --quiet; then fail 'Production Compose configuration is invalid.'; fi; \
+	case "$(POSTGRES_IMAGE)" in \
+		latest|*:latest|'') fail "Image '$(POSTGRES_IMAGE)' must use an explicit tag or digest; latest is not allowed." ;; \
+		*@sha256:*) ;; \
+		*@*) fail "Image '$(POSTGRES_IMAGE)' must use a sha256 digest when using a digest reference." ;; \
+		*/*) \
+			image_name=$$(basename "$(POSTGRES_IMAGE)"); \
+			case "$$image_name" in \
+				*:*) ;; \
+				*) fail "Image '$(POSTGRES_IMAGE)' must use an explicit tag or digest." ;; \
+			esac; \
+			;; \
+		*:*) ;; \
+		*) fail "Image '$(POSTGRES_IMAGE)' must use an explicit tag or digest." ;; \
+	esac; \
+	for service in postgres redis app caddy queue scheduler; do \
+		container_id=$$($(DOCKER_COMPOSE_PROD) ps -aq "$$service") || fail "Could not inspect the required '$$service' service."; \
+		[ -n "$$container_id" ] || fail "Required '$$service' container does not exist."; \
+		[ "$$(docker inspect -f '{{.State.Running}}' "$$container_id" 2>/dev/null)" = 'true' ] || fail "Required '$$service' service is not running."; \
+	done; \
+	if ! mkdir -p "$(PROD_BACKUP_DIR)" || [ ! -w "$(PROD_BACKUP_DIR)" ]; then fail "Backup directory '$(PROD_BACKUP_DIR)' is not writable."; fi; \
+	printf '%s\n' '⬇️  Pulling target PostgreSQL image...'; \
+	$(DOCKER_COMPOSE_PROD) pull postgres || fail 'Could not pull the target PostgreSQL image.'; \
+	postgres_running_version=$$($(DOCKER_COMPOSE_PROD) exec -T postgres sh -lc 'PGPASSWORD="$${POSTGRES_PASSWORD}" psql -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}" -Atqc "SHOW server_version"') || fail 'Could not read the running PostgreSQL version.'; \
+	postgres_target_version=$$(docker run --rm --entrypoint postgres "$(POSTGRES_IMAGE)" --version) || fail 'Could not read the PostgreSQL version from the target image.'; \
+	version_parts() { printf '%s\n' "$$1" | sed -nE 's/^[^0-9]*([0-9]+)\.([0-9]+)(\.([0-9]+))?.*/\1 \2 \4/p' | awk '{ printf "%s %s %s\n", $$1, $$2, ($$3 == "" ? 0 : $$3) }'; }; \
+	postgres_running_parts=$$(version_parts "$$postgres_running_version") || fail "The running PostgreSQL version '$$postgres_running_version' is not parseable."; \
+	postgres_target_parts=$$(version_parts "$$postgres_target_version") || fail "The target PostgreSQL version '$$postgres_target_version' is not parseable."; \
+	[ -n "$$postgres_running_parts" ] || fail "The running PostgreSQL version '$$postgres_running_version' is not parseable."; \
+	[ -n "$$postgres_target_parts" ] || fail "The target PostgreSQL version '$$postgres_target_version' is not parseable."; \
+	postgres_running_major=$$(printf '%s\n' "$$postgres_running_parts" | awk '{ print $$1 }'); postgres_running_minor=$$(printf '%s\n' "$$postgres_running_parts" | awk '{ print $$2 }'); postgres_running_patch=$$(printf '%s\n' "$$postgres_running_parts" | awk '{ print $$3 }'); \
+	postgres_target_major=$$(printf '%s\n' "$$postgres_target_parts" | awk '{ print $$1 }'); postgres_target_minor=$$(printf '%s\n' "$$postgres_target_parts" | awk '{ print $$2 }'); postgres_target_patch=$$(printf '%s\n' "$$postgres_target_parts" | awk '{ print $$3 }'); \
+	printf '%s\n' "PostgreSQL running: $$postgres_running_version (major=$$postgres_running_major minor=$$postgres_running_minor patch=$$postgres_running_patch)"; \
+	printf '%s\n' "PostgreSQL target:  $$postgres_target_version (major=$$postgres_target_major minor=$$postgres_target_minor patch=$$postgres_target_patch)"; \
+	if [ "$$postgres_target_major" -le "$$postgres_running_major" ]; then \
+		fail "Target PostgreSQL major version ($$postgres_target_major) must be greater than running major version ($$postgres_running_major). Use prod-rebuild-pg-redis for same-major rebuilds."; \
+	fi; \
+	if [ "$$postgres_target_major" -lt 18 ]; then \
+		fail "Target PostgreSQL major version ($$postgres_target_major) must be at least 18 (mounts /var/lib/postgresql)."; \
+	fi; \
+	foreign_owned_objects=$$($(DOCKER_COMPOSE_PROD) exec -T postgres sh -lc "PGPASSWORD=\"\$$POSTGRES_PASSWORD\" psql -U \"\$$POSTGRES_USER\" -d \"\$$POSTGRES_DB\" -Atqc \"SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace JOIN pg_roles r ON r.oid = c.relowner WHERE n.nspname NOT IN ('pg_catalog', 'information_schema') AND n.nspname !~ '^pg_(toast|temp)' AND r.rolname <> current_user\"") || fail 'Could not verify PostgreSQL object ownership in pg_class/pg_roles.'; \
+	case "$$foreign_owned_objects" in \
+		''|*[!0-9]*) fail "Unexpected ownership check result: '$$foreign_owned_objects'." ;; \
+	esac; \
+	if [ "$$foreign_owned_objects" -ne 0 ]; then \
+		fail "Found $$foreign_owned_objects database object(s) not owned by POSTGRES_USER; aborting before using --no-owner --no-privileges."; \
+	fi; \
+	postgres_container=$$($(DOCKER_COMPOSE_PROD) ps -q postgres); \
+	source_volume=$$(docker inspect -f '{{range .Mounts}}{{if and (eq .Type "volume") (or (eq .Destination "/var/lib/postgresql/data") (eq .Destination "/var/lib/postgresql"))}}{{.Name}}{{end}}{{end}}' "$$postgres_container" 2>/dev/null || true); \
+	[ -n "$$source_volume" ] || fail 'Could not determine the currently mounted PostgreSQL data volume.'; \
+	target_volume="$(POSTGRES_DATA_VOLUME)"; \
+	[ -n "$$target_volume" ] || fail 'POSTGRES_DATA_VOLUME cannot be empty.'; \
+	if [ "$$target_volume" = "$$source_volume" ]; then \
+		fail "Target volume '$$target_volume' must be different from the currently mounted source volume '$$source_volume'."; \
+	fi; \
+	if docker volume inspect "$$target_volume" >/dev/null 2>&1; then \
+		existing_files=$$(docker run --rm -v "$$target_volume:/target:ro" --entrypoint sh "$(POSTGRES_IMAGE)" -c 'ls -A /target') || fail "Could not inspect contents of existing target volume '$$target_volume'."; \
+		if [ -n "$$existing_files" ]; then \
+			fail "Target volume '$$target_volume' already exists and contains data; choose an empty/new volume."; \
+		fi; \
+	fi; \
+	printf '%s\n' "✅ Preflight passed: ready to upgrade PostgreSQL $$postgres_running_major -> $$postgres_target_major (source=$$source_volume -> target=$$target_volume)."
 
 prod-backup-pg-redis: ## Create a PostgreSQL logical dump and Redis RDB snapshot
 	@set -eu; \
