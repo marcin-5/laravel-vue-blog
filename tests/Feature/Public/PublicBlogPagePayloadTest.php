@@ -5,6 +5,9 @@ use App\Models\Post;
 use App\Models\Tag;
 use App\Models\Thread;
 use App\Models\User;
+use App\Http\Controllers\BasePublicController;
+use App\Services\TranslationService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -57,8 +60,34 @@ it('exposes grouped chrome and listing props on the landing page', function () {
             ->has('seo')
             ->has('translations.messages')
             ->where('translations.locale', 'pl')
+            ->where('translations.messages.blog.breadcrumb.aria', 'Nawigacja okruszków')
             ->etc(),
         );
+});
+
+it('retains page translations when a public controller provides partial messages', function () {
+    app()->setLocale('pl');
+
+    $controller = new class(app(TranslationService::class)) extends BasePublicController {
+        public function show(): \Inertia\Response
+        {
+            return $this->renderWithTranslations('public/blog/Landing', 'blog', [
+                'seo' => [],
+                'translations' => [
+                    'messages' => [
+                        'blog' => ['author' => 'Custom author label'],
+                    ],
+                ],
+            ]);
+        }
+    };
+
+    $request = Request::create('/', 'GET', [], [], [], ['HTTP_X_INERTIA' => 'true']);
+    $response = $controller->show()->toResponse($request);
+    $props = json_decode($response->getContent(), true)['props'];
+
+    expect(data_get($props, 'translations.messages.blog.author'))->toBe('Custom author label')
+        ->and(data_get($props, 'translations.messages.blog.breadcrumb.aria'))->toBe('Nawigacja okruszków');
 });
 
 it('renders public listing excerpts with the existing target blank policy', function () {

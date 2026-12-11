@@ -1,11 +1,9 @@
 import type { BreadcrumbItem } from '@/types/blog.types';
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { createI18n } from 'vue-i18n';
+import { describe, expect, it } from 'vitest';
+import publicTranslations from '../../../../lang/pl/public.json';
 import BlogBreadcrumbs from '../BlogBreadcrumbs.vue';
-
-vi.mock('vue-i18n', () => ({
-    useI18n: () => ({ t: (key: string) => key }),
-}));
 
 const breadcrumbs: BreadcrumbItem[] = [
     { label: 'Home', url: 'https://test/blog', is_external: false },
@@ -13,7 +11,19 @@ const breadcrumbs: BreadcrumbItem[] = [
     { label: 'Current', url: 'https://test/current', is_external: false },
 ];
 
-const mountBreadcrumbs = (items: BreadcrumbItem[] = breadcrumbs) => mount(BlogBreadcrumbs, { props: { breadcrumbs: items } });
+const mountBreadcrumbs = (items: BreadcrumbItem[] = breadcrumbs) =>
+    mount(BlogBreadcrumbs, {
+        props: { breadcrumbs: items },
+        global: {
+            plugins: [
+                createI18n({
+                    legacy: false,
+                    locale: 'pl',
+                    messages: { pl: publicTranslations },
+                }),
+            ],
+        },
+    });
 
 describe('BlogBreadcrumbs.vue', () => {
     it('renders nothing without breadcrumbs', () => {
@@ -25,7 +35,7 @@ describe('BlogBreadcrumbs.vue', () => {
     it('labels the navigation landmark and keeps the list inside it', () => {
         const wrapper = mountBreadcrumbs();
 
-        expect(wrapper.find('nav').attributes('aria-label')).toBe('public.blog.breadcrumb.aria');
+        expect(wrapper.find('nav').attributes('aria-label')).toBe('Nawigacja okruszków');
         expect(wrapper.find('nav > ol').exists()).toBe(true);
         expect(wrapper.findAll('li')).toHaveLength(breadcrumbs.length);
     });

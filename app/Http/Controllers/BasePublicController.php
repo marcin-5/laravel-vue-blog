@@ -21,7 +21,7 @@ class BasePublicController extends Controller
      * strictly scoped to public controllers.
      *
      * Allows providing preprocessed translations via $data['translations'].
-     * If provided, its 'messages' will be used instead of refetching.
+     * Its 'messages' override matching page translations while missing keys are retained.
      * @throws FileNotFoundException
      */
     protected function renderWithTranslations(string $component, string $pageType, array $data = []): Response
@@ -61,11 +61,15 @@ class BasePublicController extends Controller
     private function buildTranslationsPayload(string $pageType, mixed $providedTranslations): array
     {
         $providedTranslations = is_array($providedTranslations) ? $providedTranslations : [];
-        $messages = $providedTranslations['messages'] ?? $this->translations->getPageTranslations($pageType);
+        $messages = array_replace_recursive(
+            $this->translations->getPageTranslations($pageType),
+            is_array($providedTranslations['messages'] ?? null) ? $providedTranslations['messages'] : [],
+        );
 
         return array_merge([
             'locale' => app()->getLocale(),
+        ], $providedTranslations, [
             'messages' => $messages,
-        ], $providedTranslations);
+        ]);
     }
 }

@@ -57,7 +57,7 @@ const renderedBreadcrumbs = computed<RenderedBreadcrumb[]>(() => {
 </script>
 
 <template>
-    <nav v-if="renderedBreadcrumbs.length" :aria-label="t('public.blog.breadcrumb.aria')">
+    <nav v-if="renderedBreadcrumbs.length" :aria-label="t('blog.breadcrumb.aria')">
         <ol
             :style="{
                 fontFamily: 'var(--blog-footer-font)',
