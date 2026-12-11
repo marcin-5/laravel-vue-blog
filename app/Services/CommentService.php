@@ -42,7 +42,7 @@ class CommentService
         return DB::transaction(function () use ($thread, $user, $data): Comment {
             $lockedThread = Thread::query()
                 ->with('post')
-                ->lockForUpdate()
+                ->lockForNoKeyUpdate()
                 ->findOrFail($thread->id);
 
             if ($lockedThread->is_locked || !$lockedThread->post->allow_comments) {
@@ -53,7 +53,7 @@ class CommentService
             if (($data['parent_id'] ?? null) !== null) {
                 $parent = Comment::query()
                     ->where('thread_id', $lockedThread->id)
-                    ->lockForUpdate()
+                    ->lockForNoKeyUpdate()
                     ->findOrFail($data['parent_id']);
             }
 

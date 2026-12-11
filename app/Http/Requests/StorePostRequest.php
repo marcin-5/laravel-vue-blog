@@ -19,24 +19,15 @@ class StorePostRequest extends FormRequest
             return false;
         }
 
-        $groupId = $this->input('group_id');
-        if ($groupId) {
-            $group = Group::find($groupId);
+        if ($this->input('group_id')) {
+            $group = $this->model('group_id', Group::class);
 
-            return $group && $authorizer->canCreateForSource($user, $group);
+            return $group !== null && $authorizer->canCreateForSource($user, $group);
         }
 
-        $blogId = $this->input('blog_id');
-        if (!$blogId) {
-            return false;
-        }
+        $blog = $this->model('blog_id', Blog::class);
 
-        $blog = Blog::find($blogId);
-        if (!$blog) {
-            return false;
-        }
-
-        return $authorizer->canCreateForSource($user, $blog);
+        return $blog !== null && $authorizer->canCreateForSource($user, $blog);
     }
 
     public function rules(): array
@@ -77,15 +68,11 @@ class StorePostRequest extends FormRequest
 
     public function getBlog(): ?Blog
     {
-        $blogId = $this->input('blog_id');
-
-        return $blogId ? Blog::findOrFail($blogId) : null;
+        return $this->filled('blog_id') ? $this->modelOrFail('blog_id', Blog::class) : null;
     }
 
     public function getGroup(): ?Group
     {
-        $groupId = $this->input('group_id');
-
-        return $groupId ? Group::findOrFail($groupId) : null;
+        return $this->filled('group_id') ? $this->modelOrFail('group_id', Group::class) : null;
     }
 }

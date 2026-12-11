@@ -13,9 +13,20 @@ use App\Observers\IndexNowObserver;
 use App\Observers\PageViewObserver;
 use App\Observers\PostObserver;
 use App\Services\MarkdownService;
+use Illuminate\Contracts\Queue\Job;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Events\MigrationEnded;
+use Illuminate\Database\Events\TransactionCommitted;
+use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Queue\Events\JobAttempted;
+use Illuminate\Queue\Worker;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
+use Throwable;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -76,6 +87,65 @@ class AppServiceProvider extends ServiceProvider
         // Only admins can edit the blog_quota attribute on users
         Gate::define('edit-user-blog-quota', static function (User $user): bool {
             return $user->isAdmin();
+        });
+
+        $this->registerDatabaseMonitoring();
+        $this->registerQueueMonitoring();
+    }
+
+    private function registerDatabaseMonitoring(): void
+    {
+        DB::whenTransactionRunsLongerThan(
+            config('database.monitoring.slow_transaction_ms'),
+            static function (
+                Connection $connection,
+                TransactionCommitted|TransactionRolledBack $event,
+                float $duration,
+            ): void {
+                Log::warning('Slow database transaction', [
+                    'connection' => $connection->getName(),
+                    'duration_ms' => $duration,
+                    'result' => $event instanceof TransactionCommitted ? 'commit' : 'rollback',
+                ]);
+            },
+        );
+
+        Event::listen(static function (MigrationEnded $event): void {
+            if ($event->duration === null || $event->duration <= config('database.monitoring.slow_migration_ms')) {
+                return;
+            }
+
+            Log::warning('Slow migration', [
+                'migration' => $event->name,
+                'method' => $event->method,
+                'duration_ms' => $event->duration,
+            ]);
+        });
+    }
+
+    private function registerQueueMonitoring(): void
+    {
+        Event::listen(static function (JobAttempted $event): void {
+            Log::debug('Queue job attempt completed', [
+                'connection' => $event->connectionName,
+                'job' => $event->job->resolveName(),
+                'duration_ms' => $event->duration,
+                'memory_usage_mb' => $event->memoryUsage,
+            ]);
+        });
+
+        Worker::reportUsing(static function (Throwable $exception, Job $job): void {
+            if ($job->hasFailed()) {
+                report($exception);
+
+                return;
+            }
+
+            Log::warning('Queue job attempt failed', [
+                'job' => $job->resolveName(),
+                'attempt' => $job->attempts(),
+                'exception' => $exception,
+            ]);
         });
     }
 }

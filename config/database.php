@@ -130,6 +130,11 @@ return [
         'update_date_on_publish' => true,
     ],
 
+    'monitoring' => [
+        'slow_transaction_ms' => (int) env('DB_SLOW_TRANSACTION_MS', 2000),
+        'slow_migration_ms' => (int) env('DB_SLOW_MIGRATION_MS', 60000),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Redis Databases

@@ -44,7 +44,7 @@ class StoreCommentRequest extends FormRequest
                 return;
             }
 
-            $parent = Comment::query()->find($parentId);
+            $parent = $this->model('parent_id', Comment::class);
             if ($parent === null || $parent->thread_id !== $thread->id) {
                 $validator->errors()->add('parent_id', 'The selected parent comment is invalid.');
 

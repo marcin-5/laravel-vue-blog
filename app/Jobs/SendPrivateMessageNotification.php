@@ -26,7 +26,7 @@ class SendPrivateMessageNotification implements ShouldQueue
         $recipients = DB::transaction(function (): array {
             $message = PrivateMessage::query()
                 ->with(['conversation', 'conversation.participants.user'])
-                ->lockForUpdate()
+                ->lockForNoKeyUpdate()
                 ->find($this->messageId);
 
             if ($message === null
