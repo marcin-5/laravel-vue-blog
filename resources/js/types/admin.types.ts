@@ -32,6 +32,43 @@ export interface PaginatedSubmissions {
     next_page_url: string | null;
 }
 
+export type ApplicationErrorLevel = 'error' | 'critical';
+
+export interface ApplicationErrorLogEntry {
+    timestamp: string;
+    level: ApplicationErrorLevel;
+    message: string;
+    method: string | null;
+    path: string | null;
+    correlation_id: string | null;
+}
+
+export interface PaginatedApplicationErrors {
+    data: ApplicationErrorLogEntry[];
+    current_page: number;
+    last_page: number;
+    total: number;
+    prev_page_url: string | null;
+    next_page_url: string | null;
+}
+
+export interface ApplicationErrorLogSource {
+    available: boolean;
+    channel: string;
+}
+
+export interface ApplicationErrorFilters {
+    from: string | null;
+    to: string | null;
+    level: 'all' | ApplicationErrorLevel;
+}
+
+export interface ApplicationErrorsPage {
+    source: ApplicationErrorLogSource;
+    filters: ApplicationErrorFilters;
+    logs: PaginatedApplicationErrors;
+}
+
 export interface LogType {
     value: string;
     label: string;

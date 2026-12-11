@@ -6,9 +6,12 @@ use App\Models\Blog;
 use App\Models\IndexNowSubmission;
 use App\Models\Post;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Str;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
@@ -16,8 +19,14 @@ uses(RefreshDatabase::class);
 test('only admins can open the logs page', function () {
     $user = User::factory()->create(['role' => UserRole::Blogger->value]);
 
-    $this->actingAs($user)
+    $this
+        ->actingAs($user)
         ->get(route('admin.logs.index'))
+        ->assertForbidden();
+
+    $this
+        ->actingAs($user)
+        ->get(route('admin.logs.index', ['type' => 'app-errors']))
         ->assertForbidden();
 });
 
@@ -47,7 +56,8 @@ test('admin sees newest submissions with related blog and post details', functio
         'submitted_at' => now(),
     ]);
 
-    $this->actingAs($admin)
+    $this
+        ->actingAs($admin)
         ->get(route('admin.logs.index'))
         ->assertOk()
         ->assertInertia(fn(Assert $page) => $page
@@ -63,6 +73,195 @@ test('admin sees newest submissions with related blog and post details', functio
         );
 });
 
+test('admin can view normalized application errors without changing IndexNow props', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+
+    withAdminLogsFeatureDirectory(function (string $directory) use ($admin): void {
+        $path = $directory . '/laravel.log';
+        writeAdminLogsFeatureFile($path, implode("\n", [
+            '[2026-12-11 13:15:00] local.ERROR: Request failed password="hidden-password"',
+            '{"method":"POST","url":"https://example.test/admin/logs?token=hidden-query","request_id":"correlation-123","password":"hidden-context"}',
+            '[2026-12-11 13:20:00] local.CRITICAL: Service unavailable',
+            '[2026-12-11 13:30:00] local.WARNING: Not an application error',
+            '',
+        ]));
+        configureAdminLogsFeatureSource('single', 'single', $path);
+
+        $response = $this
+            ->actingAs($admin)
+            ->get(route('admin.logs.index', ['type' => 'app-errors']));
+
+        $response
+            ->assertOk()
+            ->assertInertia(fn(Assert $page) => $page
+                ->component('app/admin/Logs')
+                ->where('type', 'app-errors')
+                ->where('logTypes.0.value', 'indexnow')
+                ->where('logTypes.1.value', 'app-errors')
+                ->where('appErrors.source.available', true)
+                ->where('appErrors.source.channel', 'single')
+                ->where('appErrors.filters.level', 'all')
+                ->where('appErrors.logs.total', 2)
+                ->where('appErrors.logs.data.0.level', 'critical')
+                ->where('appErrors.logs.data.0.message', 'Service unavailable')
+                ->where('appErrors.logs.data.1.level', 'error')
+                ->where('appErrors.logs.data.1.method', 'POST')
+                ->where('appErrors.logs.data.1.path', '/admin/logs')
+                ->where('appErrors.logs.data.1.correlation_id', 'correlation-123')
+                ->where(
+                    'appErrors.logs.data.1.message',
+                    fn(string $message): bool => str_contains($message, '[REDACTED]')
+                        && !str_contains($message, 'hidden-password')
+                        && !str_contains($message, 'hidden-context')
+                        && !str_contains($message, 'hidden-query'),
+                ),
+            );
+    });
+});
+
+test('date filters include the whole day in the application timezone', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+    $timezone = 'America/Los_Angeles';
+    config(['app.timezone' => $timezone]);
+    $this->travelTo(CarbonImmutable::parse('2026-03-08 12:00:00', $timezone));
+
+    withAdminLogsFeatureDirectory(function (string $directory) use ($admin): void {
+        $path = $directory . '/laravel.log';
+        writeAdminLogsFeatureFile($path, implode("\n", [
+            '[2026-03-07 23:59:59] local.CRITICAL: Before the day',
+            '[2026-03-08 00:00:00] local.ERROR: Start boundary',
+            '[2026-03-08 23:59:59] local.CRITICAL: End boundary',
+            '[2026-03-09 00:00:00] local.ERROR: After the day',
+        ]));
+        configureAdminLogsFeatureSource('single', 'single', $path);
+
+        $this
+            ->actingAs($admin)
+            ->get(
+                route('admin.logs.index', [
+                    'type' => 'app-errors',
+                    'from' => '2026-03-08',
+                    'to' => '2026-03-08',
+                ]),
+            )
+            ->assertOk()
+            ->assertInertia(fn(Assert $page) => $page
+                ->where('appErrors.logs.total', 2)
+                ->where('appErrors.logs.data.0.message', 'End boundary')
+                ->where('appErrors.logs.data.1.message', 'Start boundary')
+                ->where('appErrors.filters.from', '2026-03-08')
+                ->where('appErrors.filters.to', '2026-03-08'),
+            );
+    });
+});
+
+test('severity filters can select either error level', function (string $level, string $expectedLevel) {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+
+    withAdminLogsFeatureDirectory(function (string $directory) use ($admin, $level, $expectedLevel): void {
+        $path = $directory . '/laravel.log';
+        writeAdminLogsFeatureFile($path, implode("\n", [
+            '[2026-12-11 13:15:00] local.ERROR: Error entry',
+            '[2026-12-11 13:20:00] local.CRITICAL: Critical entry',
+        ]));
+        configureAdminLogsFeatureSource('single', 'single', $path);
+
+        $this
+            ->actingAs($admin)
+            ->get(route('admin.logs.index', ['type' => 'app-errors', 'level' => $level]))
+            ->assertOk()
+            ->assertInertia(fn(Assert $page) => $page
+                ->where('appErrors.filters.level', $level)
+                ->where('appErrors.logs.total', 1)
+                ->where('appErrors.logs.data.0.level', $expectedLevel),
+            );
+    });
+})->with([
+    'errors only' => ['error', 'error'],
+    'critical only' => ['critical', 'critical'],
+]);
+
+test('application error pagination preserves filters and query parameters', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+
+    withAdminLogsFeatureDirectory(function (string $directory) use ($admin): void {
+        $path = $directory . '/laravel.log';
+        $records = [];
+
+        foreach (range(0, 11) as $number) {
+            $timestamp = CarbonImmutable::parse('2026-12-11 12:00:00')->addSeconds($number)->format('Y-m-d H:i:s');
+            $records[] = sprintf('[%s] local.ERROR: entry-%d', $timestamp, $number);
+        }
+        writeAdminLogsFeatureFile($path, implode("\n", $records));
+        configureAdminLogsFeatureSource('single', 'single', $path);
+
+        $this
+            ->actingAs($admin)
+            ->get(
+                route('admin.logs.index', [
+                    'type' => 'app-errors',
+                    'per_page' => 10,
+                    'page' => 2,
+                    'level' => 'error',
+                    'from' => '2026-12-11',
+                    'to' => '2026-12-11',
+                ]),
+            )
+            ->assertOk()
+            ->assertInertia(fn(Assert $page) => $page
+                ->where('appErrors.logs.current_page', 2)
+                ->where('appErrors.logs.total', 12)
+                ->where('appErrors.logs.data', fn(Collection $data): bool => $data->count() === 2)
+                ->where('appErrors.logs.prev_page_url', fn(string $url): bool => str_contains($url, 'type=app-errors')
+                    && str_contains($url, 'per_page=10')
+                    && str_contains($url, 'level=error')
+                    && str_contains($url, 'from=2026-12-11')
+                    && str_contains($url, 'to=2026-12-11')),
+            );
+    });
+});
+
+test('application error filters reject invalid dates and levels', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+
+    $this
+        ->actingAs($admin)
+        ->get(route('admin.logs.index', ['type' => 'app-errors', 'from' => 'not-a-date']))
+        ->assertSessionHasErrors('from');
+
+    $this
+        ->actingAs($admin)
+        ->get(
+            route('admin.logs.index', [
+                'type' => 'app-errors',
+                'from' => '2026-03-09',
+                'to' => '2026-03-08',
+            ]),
+        )
+        ->assertSessionHasErrors('to');
+
+    $this
+        ->actingAs($admin)
+        ->get(route('admin.logs.index', ['type' => 'app-errors', 'level' => 'warning']))
+        ->assertSessionHasErrors('level');
+});
+
+test('application error view reports an unsupported active channel without exposing source details', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+    configureAdminLogsFeatureSource('stderr', 'monolog', 'php://stderr');
+
+    $this
+        ->actingAs($admin)
+        ->get(route('admin.logs.index', ['type' => 'app-errors']))
+        ->assertOk()
+        ->assertInertia(fn(Assert $page) => $page
+            ->where('appErrors.source.available', false)
+            ->where('appErrors.source.channel', 'stderr')
+            ->where('appErrors.logs.total', 0)
+            ->where('appErrors.logs.data', []),
+        );
+});
+
 test('admin can choose page size and paginator preserves the selected type', function () {
     $admin = User::factory()->create(['role' => UserRole::Admin->value]);
     $submissions = collect(range(1, 12))->map(fn(int $number) => [
@@ -74,7 +273,8 @@ test('admin can choose page size and paginator preserves the selected type', fun
     ])->all();
     IndexNowSubmission::insert($submissions);
 
-    $this->actingAs($admin)
+    $this
+        ->actingAs($admin)
         ->get(route('admin.logs.index', ['type' => 'indexnow', 'per_page' => 10]))
         ->assertOk()
         ->assertInertia(fn(Assert $page) => $page
@@ -84,14 +284,18 @@ test('admin can choose page size and paginator preserves the selected type', fun
             ->where('logs.total', 12)
             ->where('logs.last_page', 2)
             ->where('logs.data.0.url', 'https://example.test/1')
-            ->where('logs.next_page_url', fn(string $url) => str_contains($url, 'type=indexnow') && str_contains($url, 'per_page=10')),
+            ->where(
+                'logs.next_page_url',
+                fn(string $url) => str_contains($url, 'type=indexnow') && str_contains($url, 'per_page=10'),
+            ),
         );
 });
 
 test('admin cannot select an unsupported page size', function () {
     $admin = User::factory()->create(['role' => UserRole::Admin->value]);
 
-    $this->actingAs($admin)
+    $this
+        ->actingAs($admin)
         ->get(route('admin.logs.index', ['per_page' => 20]))
         ->assertSessionHasErrors('per_page');
 });
@@ -118,7 +322,8 @@ test('admin sees the count of failed IndexNow jobs without exception details in 
         ],
     ]);
 
-    $response = $this->actingAs($admin)
+    $response = $this
+        ->actingAs($admin)
         ->get(route('admin.logs.index'))
         ->assertOk()
         ->assertInertia(fn(Assert $page) => $page
@@ -132,19 +337,23 @@ test('admin sees the count of failed IndexNow jobs without exception details in 
 test('only admins can access failed IndexNow job details', function () {
     $user = User::factory()->create(['role' => UserRole::Blogger->value]);
 
-    $this->actingAs($user)
+    $this
+        ->actingAs($user)
         ->getJson(route('admin.logs.indexnow-failures'))
         ->assertForbidden();
 
-    $this->actingAs($user)
+    $this
+        ->actingAs($user)
         ->postJson(route('admin.logs.indexnow-failures.retry', (string) Str::uuid()))
         ->assertForbidden();
 
-    $this->actingAs($user)
+    $this
+        ->actingAs($user)
         ->postJson(route('admin.logs.indexnow-failures.clear'))
         ->assertForbidden();
 
-    $this->actingAs($user)
+    $this
+        ->actingAs($user)
         ->postJson(route('admin.logs.clear'), ['period' => 'day'])
         ->assertForbidden();
 });
@@ -176,7 +385,8 @@ test('admin can load the latest bounded IndexNow failure details without job pay
         'failed_at' => now(),
     ]);
 
-    $this->actingAs($admin)
+    $this
+        ->actingAs($admin)
         ->getJson(route('admin.logs.indexnow-failures'))
         ->assertOk()
         ->assertJsonCount(10, 'failures')
@@ -199,16 +409,19 @@ test('missing and non-IndexNow failed job UUIDs return not found', function () {
         'failed_at' => now(),
     ]);
 
-    $this->actingAs($admin)
+    $this
+        ->actingAs($admin)
         ->getJson(route('admin.logs.indexnow-failures'))
         ->assertOk()
         ->assertJsonCount(0, 'failures');
 
-    $this->actingAs($admin)
+    $this
+        ->actingAs($admin)
         ->postJson(route('admin.logs.indexnow-failures.retry', $uuid))
         ->assertNotFound();
 
-    $this->actingAs($admin)
+    $this
+        ->actingAs($admin)
         ->postJson(route('admin.logs.indexnow-failures.retry', (string) Str::uuid()))
         ->assertNotFound();
 });
@@ -226,7 +439,8 @@ test('admin can retry one failed IndexNow job by UUID', function () {
         'failed_at' => now(),
     ]);
 
-    $this->actingAs($admin)
+    $this
+        ->actingAs($admin)
         ->postJson(route('admin.logs.indexnow-failures.retry', $uuid))
         ->assertOk()
         ->assertJson(['retried' => true]);
@@ -239,7 +453,11 @@ test('admin can clear IndexNow failed jobs without deleting other failed jobs', 
     $indexNowUuid = (string) Str::uuid();
     $otherUuid = (string) Str::uuid();
     $lookalikeUuid = (string) Str::uuid();
-    $lookalikePayload = json_decode(indexNowFailedJobPayload(IndexNowSubmitJob::class), true, flags: JSON_THROW_ON_ERROR);
+    $lookalikePayload = json_decode(
+        indexNowFailedJobPayload(IndexNowSubmitJob::class),
+        true,
+        flags: JSON_THROW_ON_ERROR,
+    );
     $lookalikePayload['displayName'] = 'App\\Jobs\\OtherJob';
     $lookalikePayload['data']['commandName'] = 'App\\Jobs\\OtherJob';
 
@@ -270,7 +488,8 @@ test('admin can clear IndexNow failed jobs without deleting other failed jobs', 
         ],
     ]);
 
-    $this->actingAs($admin)
+    $this
+        ->actingAs($admin)
         ->postJson(route('admin.logs.indexnow-failures.clear'))
         ->assertOk()
         ->assertJson(['cleared' => 1]);
@@ -300,7 +519,8 @@ test('admin can clear only IndexNow submissions older than the selected retentio
         'submitted_at' => '2026-01-08 12:00:01',
     ]);
 
-    $this->actingAs($admin)
+    $this
+        ->actingAs($admin)
         ->postJson(route('admin.logs.clear'), ['period' => 'week'])
         ->assertOk()
         ->assertJson(['cleared' => 1]);
@@ -318,7 +538,8 @@ test('admin cannot clear IndexNow submissions with an unsupported retention peri
         'submitted_at' => now()->subYear(),
     ]);
 
-    $this->actingAs($admin)
+    $this
+        ->actingAs($admin)
         ->postJson(route('admin.logs.clear'), ['period' => 'forever'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('period');
@@ -336,7 +557,8 @@ test('history retains model identifiers when related records no longer exist', f
         'submitted_at' => now(),
     ]);
 
-    $this->actingAs($admin)
+    $this
+        ->actingAs($admin)
         ->get(route('admin.logs.index'))
         ->assertOk()
         ->assertInertia(fn(Assert $page) => $page
@@ -347,6 +569,40 @@ test('history retains model identifiers when related records no longer exist', f
             ->where('logs.data.0.url', $submission->url),
         );
 });
+
+function withAdminLogsFeatureDirectory(Closure $test): mixed
+{
+    $directory = storage_path('framework/testing/admin-logs-' . Str::uuid());
+    File::ensureDirectoryExists($directory);
+
+    try {
+        return $test($directory);
+    } finally {
+        File::deleteDirectory($directory);
+    }
+}
+
+function writeAdminLogsFeatureFile(string $path, string $contents): void
+{
+    File::ensureDirectoryExists(dirname($path));
+    file_put_contents($path, $contents);
+}
+
+function configureAdminLogsFeatureSource(string $channel, string $driver, string $path): void
+{
+    $channelConfig = ['driver' => $driver];
+
+    if (in_array($driver, ['single', 'daily'], true)) {
+        $channelConfig['path'] = $path;
+    } else {
+        $channelConfig['handler'] = 'stderr';
+    }
+
+    config([
+        'logging.default' => $channel,
+        'logging.channels' => [$channel => $channelConfig],
+    ]);
+}
 
 function indexNowFailedJobPayload(string $jobClass, ?object $job = null): string
 {

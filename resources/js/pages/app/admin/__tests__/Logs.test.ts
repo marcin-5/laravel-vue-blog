@@ -1,5 +1,7 @@
 import { Select } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
 import { clear as clearLogs } from '@/routes/admin/logs';
+import type { ApplicationErrorsPage, PaginatedSubmissions } from '@/types/admin.types';
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Logs from '../Logs.vue';
@@ -56,29 +58,64 @@ vi.mock('@/components/ui/select', async () => {
 vi.mock('@lucide/vue', () => ({ LoaderCircle: { template: '<span />' } }));
 vi.mock('vue-i18n', () => ({
     useI18n: () => ({
-        t: (key: string, values?: Record<string, unknown>) => (values ? `${key}:${Object.values(values).join(',')}` : key),
+        t: (key: string, values?: Record<string, unknown>) => {
+            if (key === 'admin.logs.source_unavailable') {
+                return `Active channel is ${values?.channel} — a file cannot be read. Set LOG_CHANNEL=single or daily to view errors here.`;
+            }
+
+            if (key === 'admin.logs.limited_scope') {
+                return 'Showing at most the 500 newest entries in the inspected range (up to 7 days for daily).';
+            }
+
+            return values ? `${key}:${Object.values(values).join(',')}` : key;
+        },
     }),
 }));
 
-function mountLogsPage() {
+const emptySubmissions: PaginatedSubmissions = {
+    data: [],
+    current_page: 1,
+    last_page: 1,
+    total: 0,
+    prev_page_url: null,
+    next_page_url: null,
+};
+
+const defaultApplicationErrors: ApplicationErrorsPage = {
+    source: { available: true, channel: 'single' },
+    filters: { from: null, to: null, level: 'all' },
+    logs: {
+        data: [
+            {
+                timestamp: '2026-12-11 12:00:00',
+                level: 'critical',
+                message: 'Example application failure',
+                method: 'POST',
+                path: '/admin/logs',
+                correlation_id: 'request-123',
+            },
+        ],
+        current_page: 1,
+        last_page: 1,
+        total: 1,
+        prev_page_url: null,
+        next_page_url: null,
+    },
+};
+
+function mountLogsPage(type = 'indexnow', appErrors?: ApplicationErrorsPage) {
     return mount(Logs, {
         props: {
-            logs: {
-                data: [],
-                current_page: 1,
-                last_page: 1,
-                total: 0,
-                prev_page_url: null,
-                next_page_url: null,
-            },
-            type: 'indexnow',
+            logs: emptySubmissions,
+            type,
             perPage: 25,
             perPageOptions: [10, 25],
             logTypes: [
                 { value: 'indexnow', label: 'IndexNow' },
-                { value: 'activity', label: 'Activity' },
+                { value: 'app-errors', label: 'Application errors' },
             ],
             indexNowFailureCount: 0,
+            appErrors,
         },
     });
 }
@@ -113,13 +150,13 @@ describe('Logs.vue', () => {
         const wrapper = mountLogsPage();
         const selects = wrapper.findAllComponents(Select);
 
-        selects[0].vm.$emit('update:modelValue', 'activity');
+        selects[0].vm.$emit('update:modelValue', 'app-errors');
         selects[1].vm.$emit('update:modelValue', '10');
 
         expect(mocks.get).toHaveBeenNthCalledWith(
             1,
             expect.any(String),
-            { type: 'activity', per_page: 25 },
+            { type: 'app-errors', per_page: 25 },
             expect.objectContaining({ preserveState: true, preserveScroll: true, replace: true }),
         );
         expect(mocks.get).toHaveBeenNthCalledWith(
@@ -155,5 +192,63 @@ describe('Logs.vue', () => {
         await flushPromises();
 
         expect(wrapper.get('[role="alert"]').text()).toContain('admin.logs.clear_failed');
+    });
+
+    it('renders the limited application error view with both severity levels selected by default', () => {
+        const wrapper = mountLogsPage('app-errors', defaultApplicationErrors);
+
+        expect(wrapper.get('[data-testid="application-error-view"]').exists()).toBe(true);
+        expect(wrapper.text()).toContain('500 newest entries');
+        expect(wrapper.text()).toContain('Example application failure');
+        expect(wrapper.text()).toContain('admin.logs.correlation_id');
+        expect(wrapper.findAllComponents(Select)[2].props('modelValue')).toBe('all');
+        expect(wrapper.find('[data-testid="logs-clear-submissions"]').exists()).toBe(false);
+    });
+
+    it('does not show a correlation identifier column when no identifiers are available', () => {
+        const errorsWithoutCorrelation: ApplicationErrorsPage = {
+            ...defaultApplicationErrors,
+            logs: {
+                ...defaultApplicationErrors.logs,
+                data: [{ ...defaultApplicationErrors.logs.data[0], correlation_id: null }],
+            },
+        };
+        const wrapper = mountLogsPage('app-errors', errorsWithoutCorrelation);
+
+        expect(wrapper.text()).not.toContain('admin.logs.correlation_id');
+    });
+
+    it('shows the active non-file channel and the LOG_CHANNEL configuration hint', () => {
+        const unavailableErrors: ApplicationErrorsPage = {
+            ...defaultApplicationErrors,
+            source: { available: false, channel: 'stderr' },
+            logs: { ...defaultApplicationErrors.logs, data: [], total: 0 },
+        };
+        const wrapper = mountLogsPage('app-errors', unavailableErrors);
+
+        expect(wrapper.get('[role="status"]').text()).toContain('Active channel is stderr');
+        expect(wrapper.get('[role="status"]').text()).toContain('LOG_CHANNEL=single or daily');
+        expect(wrapper.get('[data-testid="application-error-view"]').text()).not.toContain('admin.logs.no_app_errors');
+        expect(wrapper.text()).not.toContain('admin.logs.clear_title');
+    });
+
+    it('sends severity and date filter changes through the Inertia visit', () => {
+        const wrapper = mountLogsPage('app-errors', defaultApplicationErrors);
+
+        wrapper.findAllComponents(Select)[2].vm.$emit('update:modelValue', 'error');
+        wrapper.findAllComponents(Input)[0].vm.$emit('update:modelValue', '2026-12-10');
+
+        expect(mocks.get).toHaveBeenNthCalledWith(
+            1,
+            expect.any(String),
+            { type: 'app-errors', per_page: 25, from: '', to: '', level: 'error' },
+            expect.objectContaining({ preserveState: true, preserveScroll: true, replace: true }),
+        );
+        expect(mocks.get).toHaveBeenNthCalledWith(
+            2,
+            expect.any(String),
+            { type: 'app-errors', per_page: 25, from: '2026-12-10', to: '', level: 'all' },
+            expect.objectContaining({ preserveState: true, preserveScroll: true, replace: true }),
+        );
     });
 });

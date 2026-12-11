@@ -7,10 +7,11 @@ type RetentionPeriod = (typeof retentionPeriods)[number];
 import { clear, index as logsIndex } from '@/routes/admin/logs';
 import AppLayout from '@/layouts/AppLayout.vue';
 import IndexNowFailures from '@/components/admin/IndexNowFailures.vue';
+import ApplicationErrorView from '@/components/admin/ApplicationErrorView.vue';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { BreadcrumbItem } from '@/types';
-import type { ClearSubmissionsResponse, LogType, PaginatedSubmissions } from '@/types/admin.types';
+import type { ApplicationErrorFilters, ApplicationErrorsPage, ClearSubmissionsResponse, LogType, PaginatedSubmissions } from '@/types/admin.types';
 import { Head, Link, router, useHttp } from '@inertiajs/vue3';
 import { LoaderCircle } from '@lucide/vue';
 import type { AcceptableValue } from 'reka-ui';
@@ -24,6 +25,7 @@ const props = defineProps<{
     perPageOptions: number[];
     logTypes: LogType[];
     indexNowFailureCount: number;
+    appErrors?: ApplicationErrorsPage;
 }>();
 
 const { t } = useI18n();
@@ -46,8 +48,30 @@ function updateTypeFilter(value: AcceptableValue): void {
 
 function updatePerPageFilter(value: AcceptableValue): void {
     if (typeof value === 'string') {
+        if (props.type === 'app-errors' && props.appErrors) {
+            updateFilters({
+                type: 'app-errors',
+                per_page: Number(value),
+                from: props.appErrors.filters.from ?? '',
+                to: props.appErrors.filters.to ?? '',
+                level: props.appErrors.filters.level,
+            });
+
+            return;
+        }
+
         updateFilters({ type: props.type, per_page: Number(value) });
     }
+}
+
+function updateApplicationErrorFilters(filters: ApplicationErrorFilters): void {
+    updateFilters({
+        type: 'app-errors',
+        per_page: props.perPage,
+        from: filters.from ?? '',
+        to: filters.to ?? '',
+        level: filters.level,
+    });
 }
 
 async function clearOldSubmissions(): Promise<void> {
@@ -104,7 +128,18 @@ async function clearOldSubmissions(): Promise<void> {
                 </label>
             </div>
 
-            <section class="flex flex-wrap items-end gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
+            <ApplicationErrorView
+                v-if="props.type === 'app-errors' && props.appErrors"
+                :filters="props.appErrors.filters"
+                :logs="props.appErrors.logs"
+                :source="props.appErrors.source"
+                @filters-changed="updateApplicationErrorFilters"
+            />
+
+            <section
+                v-if="props.type === 'indexnow'"
+                class="flex flex-wrap items-end gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4"
+            >
                 <div class="mr-auto min-w-48">
                     <h2 class="text-sm font-semibold">{{ t('admin.logs.clear_title') }}</h2>
                     <p class="text-sm text-muted-foreground">{{ t('admin.logs.clear_description') }}</p>
@@ -132,9 +167,9 @@ async function clearOldSubmissions(): Promise<void> {
                 </p>
             </section>
 
-            <IndexNowFailures :failure-count="props.indexNowFailureCount" />
+            <IndexNowFailures v-if="props.type === 'indexnow'" :failure-count="props.indexNowFailureCount" />
 
-            <div class="overflow-x-auto rounded-lg border">
+            <div v-if="props.type === 'indexnow'" class="overflow-x-auto rounded-lg border">
                 <table class="w-full min-w-225 text-left text-sm">
                     <thead class="bg-muted/50">
                         <tr>
@@ -171,7 +206,7 @@ async function clearOldSubmissions(): Promise<void> {
                 </table>
             </div>
 
-            <div class="flex items-center justify-between gap-4 text-sm">
+            <div v-if="props.type === 'indexnow'" class="flex items-center justify-between gap-4 text-sm">
                 <span>{{ props.logs.total }} · {{ props.logs.current_page }} / {{ props.logs.last_page }}</span>
                 <div class="flex gap-2">
                     <Link v-if="props.logs.prev_page_url" :href="props.logs.prev_page_url" class="rounded-md border px-3 py-2">{{

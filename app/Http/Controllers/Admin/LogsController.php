@@ -5,9 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Jobs\IndexNowSubmitJob;
 use App\Models\IndexNowSubmission;
+use App\Services\Admin\ApplicationErrorLogReader;
 use App\Services\IndexNowFailureRetryService;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -21,12 +24,24 @@ class LogsController extends Controller
 
     private const int INDEX_NOW_FAILURES_LIMIT = 10;
 
-    public function index(Request $request): Response
+    public function index(Request $request, ApplicationErrorLogReader $errorLogReader): Response
     {
-        $validated = $request->validate([
-            'type' => ['sometimes', 'string', Rule::in(['indexnow'])],
+        $rules = [
+            'type' => ['sometimes', 'string', Rule::in(['indexnow', 'app-errors'])],
             'per_page' => ['sometimes', 'integer', Rule::in(self::PER_PAGE_OPTIONS)],
-        ]);
+        ];
+
+        if ($request->query('type') === 'app-errors') {
+            $rules['from'] = ['sometimes', 'nullable', 'date_format:Y-m-d'];
+            $rules['to'] = ['sometimes', 'nullable', 'date_format:Y-m-d'];
+            $rules['level'] = ['sometimes', 'string', Rule::in(['all', 'error', 'critical'])];
+
+            if ($request->filled('from')) {
+                $rules['to'][] = 'after_or_equal:from';
+            }
+        }
+
+        $validated = $request->validate($rules);
         $perPage = (int) ($validated['per_page'] ?? 25);
 
         $logs = IndexNowSubmission::query()
@@ -36,9 +51,10 @@ class LogsController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
-        return Inertia::render('app/admin/Logs', [
+        $type = $validated['type'] ?? 'indexnow';
+        $props = [
             'logs' => $logs,
-            'type' => $validated['type'] ?? 'indexnow',
+            'type' => $type,
             'perPage' => $perPage,
             'perPageOptions' => self::PER_PAGE_OPTIONS,
             'indexNowFailureCount' => DB::table('failed_jobs')
@@ -46,8 +62,74 @@ class LogsController extends Controller
                 ->count(),
             'logTypes' => [
                 ['value' => 'indexnow', 'label' => 'IndexNow'],
+                ['value' => 'app-errors', 'label' => 'Application errors'],
             ],
-        ]);
+        ];
+
+        if ($type === 'app-errors') {
+            $props['appErrors'] = $this->applicationErrorsProps($request, $validated, $perPage, $errorLogReader);
+        }
+
+        return Inertia::render('app/admin/Logs', $props);
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array{
+     *     source: array{available: bool, channel: string},
+     *     filters: array{from: ?string, to: ?string, level: string},
+     *     logs: LengthAwarePaginator
+     * }
+     */
+    private function applicationErrorsProps(
+        Request $request,
+        array $validated,
+        int $perPage,
+        ApplicationErrorLogReader $errorLogReader,
+    ): array {
+        $timezone = config('app.timezone', 'UTC');
+        $from = isset($validated['from'])
+            ? CarbonImmutable::parse($validated['from'], $timezone)->startOfDay()
+            : null;
+        $to = isset($validated['to'])
+            ? CarbonImmutable::parse($validated['to'], $timezone)->endOfDay()
+            : null;
+        $level = $validated['level'] ?? 'all';
+        $result = $errorLogReader->read($from, $to);
+        $entries = array_values(
+            array_filter($result['entries'], static function (array $entry) use ($from, $to, $level, $timezone): bool {
+                if ($level !== 'all' && $entry['level'] !== $level) {
+                    return false;
+                }
+
+                $timestamp = CarbonImmutable::parse($entry['timestamp'], $timezone);
+
+                return ($from === null || $timestamp->greaterThanOrEqualTo($from))
+                    && ($to === null || $timestamp->lessThanOrEqualTo($to));
+            }),
+        );
+        $currentPage = LengthAwarePaginator::resolveCurrentPage();
+        $logs = new LengthAwarePaginator(
+            array_slice($entries, ($currentPage - 1) * $perPage, $perPage),
+            count($entries),
+            $perPage,
+            $currentPage,
+            ['path' => $request->url()],
+        );
+        $logs->appends($request->query());
+
+        return [
+            'source' => [
+                'available' => $result['available'],
+                'channel' => $result['channel'],
+            ],
+            'filters' => [
+                'from' => $validated['from'] ?? null,
+                'to' => $validated['to'] ?? null,
+                'level' => $level,
+            ],
+            'logs' => $logs,
+        ];
     }
 
     public function indexNowFailures(): JsonResponse
