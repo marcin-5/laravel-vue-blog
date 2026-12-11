@@ -14,14 +14,14 @@
     "devDependencies": {
         "@eslint/js": "^10.0.1",
         "@laravel/vite-plugin-wayfinder": "^0.1.11",
-        "@types/node": "^26.6.11",
+        "@types/node": "^26.6.12",
         "@vitest/coverage-v8": "^5.1.2",
         "@vue/eslint-config-typescript": "^14.9.0",
         "@vue/test-utils": "^2.6.0",
         "eslint": "^10.16.0",
         "eslint-config-prettier": "^10.2.0",
         "eslint-plugin-vue": "^10.13.0",
-        "jsdom": "^31.0.1",
+        "jsdom": "^31.2.0",
         "prettier": "^3.10.2",
         "prettier-plugin-organize-imports": "^4.3.0",
         "prettier-plugin-tailwindcss": "^0.8.1",
@@ -55,7 +55,7 @@
         "@heroicons/vue": "^2.2.0",
         "@inertiajs/vite": "^3.11.0",
         "@inertiajs/vue3": "^3.11.0",
-        "@lucide/vue": "^1.89.0",
+        "@lucide/vue": "^1.90.0",
         "@tailwindcss/typography": "^0.5.4",
         "@tailwindcss/vite": "^4.3.5",
         "@vitejs/plugin-vue": "^6.1.1",
@@ -73,7 +73,7 @@
         "typescript": "~6.0.3",
         "vite": "8.4.2",
         "vue": "^3.5.47",
-        "vue-i18n": "^11.4.27"
+        "vue-i18n": "^11.4.29"
     },
     "optionalDependencies": {
         "@rollup/rollup-linux-x64-gnu": "4.70.2",
