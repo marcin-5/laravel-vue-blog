@@ -11,6 +11,7 @@ const forwarded = useForwardPropsEmits(props, emits)
   <AvatarImage
     data-slot="avatar-image"
     v-bind="forwarded"
+    :src="props.src"
     class="aspect-square size-full"
   >
     <slot />
