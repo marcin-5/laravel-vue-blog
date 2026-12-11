@@ -11,8 +11,6 @@ use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Log;
 use Psr\Log\NullLogger;
 
-use function Pest\Laravel\mock;
-
 $originalSlowTransactionMsProcess = getenv('DB_SLOW_TRANSACTION_MS');
 $originalSlowTransactionMsEnvironment = $_ENV['DB_SLOW_TRANSACTION_MS'] ?? null;
 $hasOriginalSlowTransactionMsEnvironment = array_key_exists('DB_SLOW_TRANSACTION_MS', $_ENV);
@@ -109,7 +107,7 @@ it('logs migrations that exceed the configured duration threshold', function () 
 
 it('logs each queue attempt with its duration and peak memory', function () {
     Log::spy();
-    $job = mock(Job::class);
+    $job = $this->mock(Job::class);
     $job->shouldReceive('resolveName')->once()->andReturn('App\\Jobs\\ExampleJob');
 
     Event::dispatch(new JobAttempted('redis', $job, null, 125.5, 48.25));
@@ -129,7 +127,7 @@ it('reports a job exception only after the final retry fails', function () {
     $reportCallback = (new ReflectionClass(Worker::class))->getStaticProperties()['reportCallback'];
     expect($reportCallback)->toBeCallable();
 
-    $job = mock(Job::class);
+    $job = $this->mock(Job::class);
     $job->shouldReceive('hasFailed')->andReturn(false, false, true);
     $job->shouldReceive('resolveName')->twice()->andReturn('App\\Jobs\\RetryableJob');
     $job->shouldReceive('attempts')->twice()->andReturn(1, 2);
