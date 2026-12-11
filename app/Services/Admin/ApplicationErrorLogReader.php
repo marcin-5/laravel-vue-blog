@@ -79,7 +79,9 @@ final class ApplicationErrorLogReader
             array_push($entries, ...$parsed['entries']);
         }
 
-        usort($entries, static fn(array $first, array $second): int => strcmp($second['timestamp'], $first['timestamp']),
+        usort(
+            $entries,
+            static fn(array $first, array $second): int => strcmp($second['timestamp'], $first['timestamp']),
         );
 
         return [
@@ -104,6 +106,9 @@ final class ApplicationErrorLogReader
 
     /**
      * @param  mixed  $activeChannel
+     * @param  CarbonImmutable|null  $from
+     * @param  CarbonImmutable|null  $to
+     * @param  DateTimeZone  $timezone
      * @return array{channel: string, paths: list<string>, available: bool}
      */
     private function selectSource(
@@ -172,7 +177,7 @@ final class ApplicationErrorLogReader
         $driver = $channelConfig['driver'] ?? null;
         $path = $channelConfig['path'] ?? null;
 
-        if (!in_array($driver, ['single', 'daily'], true) || !is_string($path) || $path === '') {
+        if (!is_string($path) || $path === '' || !in_array($driver, ['single', 'daily'], true)) {
             return ['channel' => $this->safeChannelName($channelName), 'paths' => [], 'available' => false];
         }
 
@@ -198,7 +203,7 @@ final class ApplicationErrorLogReader
         $paths = array_values(
             array_filter(
                 $this->dailyPaths($path, $from, $to, $timezone),
-                fn(string $candidate): bool => is_file($candidate) && is_readable($candidate),
+                static fn(string $candidate): bool => is_file($candidate) && is_readable($candidate),
             ),
         );
 
@@ -446,28 +451,32 @@ final class ApplicationErrorLogReader
 
     private function safeMessage(string $message): string
     {
-        $message = (string) (preg_replace('/\s*\{.*$/u', '', $message) ?? $message);
-        $message = (string) (preg_replace(
+        $message = preg_replace('/\s*\{.*$/u', '', $message) ?? $message;
+        $redactedMessage = preg_replace(
             '/(^|\s)(?:form[_ -]?data|request[_ -]?(?:data|body)|input|payload|body)\s*[:=]\s*.*$/iu',
             '$1[REDACTED]',
             $message,
-        ) ?? $message);
+        );
+        if (is_string($redactedMessage)) {
+            $message = $redactedMessage;
+        }
+
         $message = $this->redactSecrets($message);
-        $message = (string) (preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $message) ?? $message);
-        $message = trim((string) (preg_replace('/\s+/u', ' ', $message) ?? $message));
+        $message = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $message) ?? $message;
+        $message = trim((preg_replace('/\s+/u', ' ', $message) ?? $message));
 
         return $this->truncate($message, 500);
     }
 
     private function redactSecrets(string $value): string
     {
-        $value = (string) (preg_replace(
+        $value = preg_replace(
             '/(["\']?(?:password|passwd|passphrase|token|access[_-]?token|refresh[_-]?token|api[_-]?key|secret|authorization|cookie|set-cookie|csrf|_token)["\']?\s*[:=]\s*)(?:"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|[^,;}\]]+)/i',
             '$1[REDACTED]',
             $value,
-        ) ?? $value);
+        ) ?? $value;
 
-        return (string) (preg_replace('/\bBearer\s+[A-Za-z0-9._~+\/-]+=*/i', 'Bearer [REDACTED]', $value) ?? $value);
+        return preg_replace('/\bBearer\s+[A-Za-z0-9._~+\/-]+=*/i', 'Bearer [REDACTED]', $value) ?? $value;
     }
 
     private function truncate(string $value, int $maximumLength): string
@@ -482,10 +491,10 @@ final class ApplicationErrorLogReader
     private function extractMethod(string $context): ?string
     {
         if (preg_match(
-            '/["\']?(?:method|request_method)["\']?\s*[:=]\s*["\']?(GET|POST|PUT|PATCH|DELETE|OPTIONS|HEAD)\b/i',
-            $context,
-            $match,
-        ) !== 1) {
+                '/["\']?(?:method|request_method)["\']?\s*[:=]\s*["\']?(GET|POST|PUT|PATCH|DELETE|OPTIONS|HEAD)\b/i',
+                $context,
+                $match,
+            ) !== 1) {
             return null;
         }
 
@@ -495,10 +504,10 @@ final class ApplicationErrorLogReader
     private function extractPath(string $context): ?string
     {
         if (preg_match(
-            '/["\']?(?:url|request_uri|path)["\']?\s*[:=]\s*["\']?([^\r\n"\']{1,2048})/i',
-            $context,
-            $match,
-        ) !== 1) {
+                '/["\']?(?:url|request_uri|path)["\']?\s*[:=]\s*["\']?([^\r\n"\']{1,2048})/i',
+                $context,
+                $match,
+            ) !== 1) {
             return null;
         }
 
@@ -509,7 +518,7 @@ final class ApplicationErrorLogReader
         }
 
         $path = $this->redactSecrets($path);
-        $path = (string) (preg_replace('/[\x00-\x1F\x7F]+/u', '', $path) ?? $path);
+        $path = preg_replace('/[\x00-\x1F\x7F]+/u', '', $path) ?? $path;
 
         return $this->truncate($path, 200);
     }
@@ -517,10 +526,10 @@ final class ApplicationErrorLogReader
     private function extractCorrelationId(string $context): ?string
     {
         if (preg_match(
-            '/["\']?(?:request_id|correlation_id|trace_id|x-correlation-id)["\']?\s*[:=]\s*["\']?([A-Za-z0-9._-]{1,100})/i',
-            $context,
-            $match,
-        ) !== 1) {
+                '/["\']?(?:request_id|correlation_id|trace_id|x-correlation-id)["\']?\s*[:=]\s*["\']?([A-Za-z0-9._-]{1,100})/i',
+                $context,
+                $match,
+            ) !== 1) {
             return null;
         }
 
