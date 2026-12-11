@@ -20,7 +20,7 @@ final class ApplicationErrorLogReader
 
     private const int MAX_DAILY_FILES = 7;
 
-    private const string HEADER_PATTERN = '/^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\] (\w+)\.(\w+): (.*)$/D';
+    private const string HEADER_PATTERN = '/^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})] (\w+)\.(\w+): (.*)$/D';
 
     /**
      * @return array{
@@ -79,7 +79,8 @@ final class ApplicationErrorLogReader
             array_push($entries, ...$parsed['entries']);
         }
 
-        usort($entries, fn(array $first, array $second): int => strcmp($second['timestamp'], $first['timestamp']));
+        usort($entries, static fn(array $first, array $second): int => strcmp($second['timestamp'], $first['timestamp']),
+        );
 
         return [
             'available' => true,
@@ -88,12 +89,29 @@ final class ApplicationErrorLogReader
         ];
     }
 
+    private function safeChannelName(string $channel): string
+    {
+        return preg_match('/^[A-Za-z0-9._-]{1,64}$/D', $channel) === 1 ? $channel : 'unknown';
+    }
+
     /**
-     * @param mixed $activeChannel
+     * @return array{available: false, channel: string, entries: array{}}
+     */
+    private function unavailable(string $channel): array
+    {
+        return ['available' => false, 'channel' => $this->safeChannelName($channel), 'entries' => []];
+    }
+
+    /**
+     * @param  mixed  $activeChannel
      * @return array{channel: string, paths: list<string>, available: bool}
      */
-    private function selectSource(mixed $activeChannel, ?CarbonImmutable $from, ?CarbonImmutable $to, DateTimeZone $timezone): array
-    {
+    private function selectSource(
+        mixed $activeChannel,
+        ?CarbonImmutable $from,
+        ?CarbonImmutable $to,
+        DateTimeZone $timezone,
+    ): array {
         if (!is_string($activeChannel)) {
             return ['channel' => 'unknown', 'paths' => [], 'available' => false];
         }
@@ -140,8 +158,8 @@ final class ApplicationErrorLogReader
     }
 
     /**
-     * @param array<string, mixed> $channelConfig
-     * @param array<string, mixed> $channels
+     * @param  array<string, mixed>  $channelConfig
+     * @param  array<string, mixed>  $channels
      * @return array{channel: string, paths: list<string>, available: bool}
      */
     private function selectFileChannel(
@@ -169,16 +187,20 @@ final class ApplicationErrorLogReader
         }
 
         $recentPaths = $this->dailyPaths($path, null, null, $timezone);
-        $available = collect($recentPaths)->contains(fn(string $candidate): bool => is_file($candidate) && is_readable($candidate));
+        $available = collect($recentPaths)->contains(
+            fn(string $candidate): bool => is_file($candidate) && is_readable($candidate),
+        );
 
         if (!$available) {
             return ['channel' => $this->safeChannelName($channelName), 'paths' => [], 'available' => false];
         }
 
-        $paths = array_values(array_filter(
-            $this->dailyPaths($path, $from, $to, $timezone),
-            fn(string $candidate): bool => is_file($candidate) && is_readable($candidate),
-        ));
+        $paths = array_values(
+            array_filter(
+                $this->dailyPaths($path, $from, $to, $timezone),
+                fn(string $candidate): bool => is_file($candidate) && is_readable($candidate),
+            ),
+        );
 
         return [
             'channel' => $this->safeChannelName($channelName),
@@ -188,29 +210,14 @@ final class ApplicationErrorLogReader
     }
 
     /**
-     * @param array<int, mixed> $members
-     * @param array<string, mixed> $channels
-     */
-    private function unavailableStackChannel(string $activeChannel, array $members, array $channels): string
-    {
-        foreach ($members as $member) {
-            if (!is_string($member) || !is_array($channels[$member] ?? null)) {
-                continue;
-            }
-
-            if (!in_array($channels[$member]['driver'] ?? null, ['single', 'daily'], true)) {
-                return $this->safeChannelName($member);
-            }
-        }
-
-        return $this->safeChannelName($activeChannel);
-    }
-
-    /**
      * @return list<string>
      */
-    private function dailyPaths(string $configuredPath, ?CarbonImmutable $from, ?CarbonImmutable $to, DateTimeZone $timezone): array
-    {
+    private function dailyPaths(
+        string $configuredPath,
+        ?CarbonImmutable $from,
+        ?CarbonImmutable $to,
+        DateTimeZone $timezone,
+    ): array {
         $today = CarbonImmutable::now($timezone->getName())->startOfDay();
         $firstDate = $today->subDays(self::MAX_DAILY_FILES - 1);
         $lastDate = $today;
@@ -248,6 +255,25 @@ final class ApplicationErrorLogReader
         }
 
         return $paths;
+    }
+
+    /**
+     * @param  array<int, mixed>  $members
+     * @param  array<string, mixed>  $channels
+     */
+    private function unavailableStackChannel(string $activeChannel, array $members, array $channels): string
+    {
+        foreach ($members as $member) {
+            if (!is_string($member) || !is_array($channels[$member] ?? null)) {
+                continue;
+            }
+
+            if (!in_array($channels[$member]['driver'] ?? null, ['single', 'daily'], true)) {
+                return $this->safeChannelName($member);
+            }
+        }
+
+        return $this->safeChannelName($activeChannel);
     }
 
     /**
@@ -360,7 +386,9 @@ final class ApplicationErrorLogReader
             } else {
                 $contextMetadata['method'] = $this->extractMethod($line) ?? $contextMetadata['method'];
                 $contextMetadata['path'] = $this->extractPath($line) ?? $contextMetadata['path'];
-                $contextMetadata['correlation_id'] = $this->extractCorrelationId($line) ?? $contextMetadata['correlation_id'];
+                $contextMetadata['correlation_id'] = $this->extractCorrelationId(
+                    $line,
+                ) ?? $contextMetadata['correlation_id'];
             }
 
             if ($lineBreak === false) {
@@ -374,8 +402,8 @@ final class ApplicationErrorLogReader
     }
 
     /**
-     * @param array<int, string> $header
-     * @param array{method: ?string, path: ?string, correlation_id: ?string} $contextMetadata
+     * @param  array<int, string>  $header
+     * @param  array{method: ?string, path: ?string, correlation_id: ?string}  $contextMetadata
      * @return array{
      *     timestamp: string,
      *     level: string,
@@ -418,60 +446,28 @@ final class ApplicationErrorLogReader
 
     private function safeMessage(string $message): string
     {
-        $message = preg_replace('/\s*\{.*$/u', '', $message) ?? $message;
-        $message = preg_replace('/(^|\s)(?:form[_ -]?data|request[_ -]?(?:data|body)|input|payload|body)\s*[:=]\s*.*$/iu', '$1[REDACTED]', $message) ?? $message;
+        $message = (string) (preg_replace('/\s*\{.*$/u', '', $message) ?? $message);
+        $message = (string) (preg_replace(
+            '/(^|\s)(?:form[_ -]?data|request[_ -]?(?:data|body)|input|payload|body)\s*[:=]\s*.*$/iu',
+            '$1[REDACTED]',
+            $message,
+        ) ?? $message);
         $message = $this->redactSecrets($message);
-        $message = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $message) ?? $message;
-        $message = trim(preg_replace('/\s+/u', ' ', $message) ?? $message);
+        $message = (string) (preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $message) ?? $message);
+        $message = trim((string) (preg_replace('/\s+/u', ' ', $message) ?? $message));
 
         return $this->truncate($message, 500);
     }
 
     private function redactSecrets(string $value): string
     {
-        $value = preg_replace(
+        $value = (string) (preg_replace(
             '/(["\']?(?:password|passwd|passphrase|token|access[_-]?token|refresh[_-]?token|api[_-]?key|secret|authorization|cookie|set-cookie|csrf|_token)["\']?\s*[:=]\s*)(?:"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|[^,;}\]]+)/i',
             '$1[REDACTED]',
             $value,
-        ) ?? $value;
+        ) ?? $value);
 
-        return preg_replace('/\bBearer\s+[A-Za-z0-9._~+\/-]+=*/i', 'Bearer [REDACTED]', $value) ?? $value;
-    }
-
-    private function extractMethod(string $context): ?string
-    {
-        if (preg_match('/["\']?(?:method|request_method)["\']?\s*[:=]\s*["\']?(GET|POST|PUT|PATCH|DELETE|OPTIONS|HEAD)\b/i', $context, $match) !== 1) {
-            return null;
-        }
-
-        return strtoupper($match[1]);
-    }
-
-    private function extractPath(string $context): ?string
-    {
-        if (preg_match('/["\']?(?:url|request_uri|path)["\']?\s*[:=]\s*["\']?([^\r\n"\']{1,2048})/i', $context, $match) !== 1) {
-            return null;
-        }
-
-        $path = parse_url(trim($match[1]), PHP_URL_PATH);
-
-        if (!is_string($path) || $path === '') {
-            return null;
-        }
-
-        $path = $this->redactSecrets($path);
-        $path = preg_replace('/[\x00-\x1F\x7F]+/u', '', $path) ?? $path;
-
-        return $this->truncate($path, 200);
-    }
-
-    private function extractCorrelationId(string $context): ?string
-    {
-        if (preg_match('/["\']?(?:request_id|correlation_id|trace_id|x-correlation-id)["\']?\s*[:=]\s*["\']?([A-Za-z0-9._-]{1,100})/i', $context, $match) !== 1) {
-            return null;
-        }
-
-        return $match[1];
+        return (string) (preg_replace('/\bBearer\s+[A-Za-z0-9._~+\/-]+=*/i', 'Bearer [REDACTED]', $value) ?? $value);
     }
 
     private function truncate(string $value, int $maximumLength): string
@@ -483,16 +479,51 @@ final class ApplicationErrorLogReader
         return Str::substr($value, 0, $maximumLength - 1) . '…';
     }
 
-    private function safeChannelName(string $channel): string
+    private function extractMethod(string $context): ?string
     {
-        return preg_match('/^[A-Za-z0-9._-]{1,64}$/D', $channel) === 1 ? $channel : 'unknown';
+        if (preg_match(
+            '/["\']?(?:method|request_method)["\']?\s*[:=]\s*["\']?(GET|POST|PUT|PATCH|DELETE|OPTIONS|HEAD)\b/i',
+            $context,
+            $match,
+        ) !== 1) {
+            return null;
+        }
+
+        return strtoupper($match[1]);
     }
 
-    /**
-     * @return array{available: false, channel: string, entries: array{}}
-     */
-    private function unavailable(string $channel): array
+    private function extractPath(string $context): ?string
     {
-        return ['available' => false, 'channel' => $this->safeChannelName($channel), 'entries' => []];
+        if (preg_match(
+            '/["\']?(?:url|request_uri|path)["\']?\s*[:=]\s*["\']?([^\r\n"\']{1,2048})/i',
+            $context,
+            $match,
+        ) !== 1) {
+            return null;
+        }
+
+        $path = parse_url(trim($match[1]), PHP_URL_PATH);
+
+        if (!is_string($path) || $path === '') {
+            return null;
+        }
+
+        $path = $this->redactSecrets($path);
+        $path = (string) (preg_replace('/[\x00-\x1F\x7F]+/u', '', $path) ?? $path);
+
+        return $this->truncate($path, 200);
+    }
+
+    private function extractCorrelationId(string $context): ?string
+    {
+        if (preg_match(
+            '/["\']?(?:request_id|correlation_id|trace_id|x-correlation-id)["\']?\s*[:=]\s*["\']?([A-Za-z0-9._-]{1,100})/i',
+            $context,
+            $match,
+        ) !== 1) {
+            return null;
+        }
+
+        return $match[1];
     }
 }

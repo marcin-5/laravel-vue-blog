@@ -2,7 +2,6 @@
 
 use App\Services\Admin\ApplicationErrorLogReader;
 use Carbon\CarbonImmutable;
-use Closure;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
@@ -33,7 +32,7 @@ function writeAdminErrorLog(string $path, string $contents): void
 }
 
 it('normalizes error records and groups continuation lines without exposing the stack trace', function () {
-    withAdminErrorLogDirectory(function (string $directory): void {
+    withAdminErrorLogDirectory(static function (string $directory): void {
         $path = $directory . '/laravel.log';
         writeAdminErrorLog($path, implode("\n", [
             '[2026-12-11 10:00:00] local.ERROR: Could not process request',
@@ -51,7 +50,8 @@ it('normalizes error records and groups continuation lines without exposing the 
 
         $result = app(ApplicationErrorLogReader::class)->read();
 
-        expect($result['available'])->toBeTrue()
+        expect($result['available'])
+            ->toBeTrue()
             ->and($result['channel'])->toBe('single')
             ->and($result['entries'])->toHaveCount(2)
             ->and($result['entries'][0])->toMatchArray([
@@ -68,14 +68,16 @@ it('normalizes error records and groups continuation lines without exposing the 
 });
 
 it('redacts credentials and truncates messages and request paths before returning entries', function () {
-    withAdminErrorLogDirectory(function (string $directory): void {
+    withAdminErrorLogDirectory(static function (string $directory): void {
         $path = $directory . '/laravel.log';
         $longPath = '/' . str_repeat('segment', 35);
-        writeAdminErrorLog($path, sprintf(
+        str_repeat('é', 600)
+            |> (static fn($x) => sprintf(
             "[2026-12-11 10:00:00] local.ERROR: Authentication failed password=\"super-secret\", token=\"token-secret\", cookie=\"session-secret\" %s, request_body={\"password\":\"form-secret\"}\n{\"method\":\"GET\",\"url\":\"%s?access_token=query-secret\",\"correlation_id\":\"trace-456\"}\n",
-            str_repeat('é', 600),
+            $x,
             $longPath,
-        ));
+        ))
+            |> (static fn($x) => writeAdminErrorLog($path, $x));
         configureAdminErrorLogChannels('single', [
             'single' => ['driver' => 'single', 'path' => $path],
         ]);
@@ -83,22 +85,28 @@ it('redacts credentials and truncates messages and request paths before returnin
         $result = app(ApplicationErrorLogReader::class)->read();
         $entry = $result['entries'][0];
 
-        expect($entry['message'])->toContain('[REDACTED]')
-            ->and($entry['message'])->not->toContain('super-secret')
-            ->and($entry['message'])->not->toContain('token-secret')
-            ->and($entry['message'])->not->toContain('session-secret')
-            ->and($entry['message'])->not->toContain('form-secret')
+        expect($entry['message'])
+            ->toContain('[REDACTED]')
+            ->and($entry['message'])->not
+            ->toContain('super-secret')
+            ->and($entry['message'])->not
+            ->toContain('token-secret')
+            ->and($entry['message'])->not
+            ->toContain('session-secret')
+            ->and($entry['message'])->not
+            ->toContain('form-secret')
             ->and(mb_strlen($entry['message']))->toBeLessThanOrEqual(500)
             ->and(mb_substr($entry['message'], -1))->toBe('…')
             ->and(mb_strlen($entry['path']))->toBeLessThanOrEqual(200)
             ->and(mb_substr($entry['path'], -1))->toBe('…')
-            ->and($entry['path'])->not->toContain('?')
+            ->and($entry['path'])->not
+            ->toContain('?')
             ->and($entry['correlation_id'])->toBe('trace-456');
     });
 });
 
 it('reads only the latest five daily tails when the global byte budget is exhausted', function () {
-    withAdminErrorLogDirectory(function (string $directory): void {
+    withAdminErrorLogDirectory(static function (string $directory): void {
         $basePath = $directory . '/laravel.log';
         $today = CarbonImmutable::parse('2026-12-11')->startOfDay();
         foreach (range(0, 5) as $daysAgo) {
@@ -114,7 +122,8 @@ it('reads only the latest five daily tails when the global byte budget is exhaus
 
         $result = app(ApplicationErrorLogReader::class)->read();
 
-        expect($result['available'])->toBeTrue()
+        expect($result['available'])
+            ->toBeTrue()
             ->and($result['entries'])->toHaveCount(5)
             ->and(collect($result['entries'])->pluck('message')->all())->toBe([
                 'marker-0',
@@ -127,7 +136,7 @@ it('reads only the latest five daily tails when the global byte budget is exhaus
 });
 
 it('limits daily rotation to seven files and keeps the entry timestamp independent of its filename', function () {
-    withAdminErrorLogDirectory(function (string $directory): void {
+    withAdminErrorLogDirectory(static function (string $directory): void {
         $basePath = $directory . '/laravel.log';
         $today = CarbonImmutable::parse('2026-12-11')->startOfDay();
         test()->travelTo('2026-12-11 12:00:00');
@@ -145,14 +154,15 @@ it('limits daily rotation to seven files and keeps the entry timestamp independe
         ]);
         $result = app(ApplicationErrorLogReader::class)->read();
 
-        expect($result['entries'])->toHaveCount(7)
+        expect($result['entries'])
+            ->toHaveCount(7)
             ->and($result['entries'][0]['timestamp'])->toBe('2026-12-10 00:00:00')
             ->and(collect($result['entries'])->pluck('message')->all())->not->toContain('file-7');
     });
 });
 
 it('narrows daily file candidates to the selected date range in the application timezone', function () {
-    withAdminErrorLogDirectory(function (string $directory): void {
+    withAdminErrorLogDirectory(static function (string $directory): void {
         $timezone = 'America/Los_Angeles';
         $basePath = $directory . '/laravel.log';
         config(['app.timezone' => $timezone]);
@@ -173,13 +183,14 @@ it('narrows daily file candidates to the selected date range in the application 
             CarbonImmutable::parse('2026-12-10', $timezone),
         );
 
-        expect($result['entries'])->toHaveCount(1)
+        expect($result['entries'])
+            ->toHaveCount(1)
             ->and($result['entries'][0]['message'])->toBe('entry-2026-12-10');
     });
 });
 
 it('stops after five hundred input records before filtering out other levels', function () {
-    withAdminErrorLogDirectory(function (string $directory): void {
+    withAdminErrorLogDirectory(static function (string $directory): void {
         $path = $directory . '/laravel.log';
         $records = ['[2026-12-10 23:59:59] local.ERROR: older error'];
 
@@ -199,7 +210,7 @@ it('stops after five hundred input records before filtering out other levels', f
 });
 
 it('returns only the latest five hundred entries from a single log file', function () {
-    withAdminErrorLogDirectory(function (string $directory): void {
+    withAdminErrorLogDirectory(static function (string $directory): void {
         $path = $directory . '/laravel.log';
         $records = [];
 
@@ -214,14 +225,15 @@ it('returns only the latest five hundred entries from a single log file', functi
 
         $result = app(ApplicationErrorLogReader::class)->read();
 
-        expect($result['entries'])->toHaveCount(500)
+        expect($result['entries'])
+            ->toHaveCount(500)
             ->and($result['entries'][0]['message'])->toBe('item-509')
             ->and($result['entries'][499]['message'])->toBe('item-10');
     });
 });
 
 it('skips an incomplete line at the beginning of a bounded tail', function () {
-    withAdminErrorLogDirectory(function (string $directory): void {
+    withAdminErrorLogDirectory(static function (string $directory): void {
         $path = $directory . '/laravel.log';
         $partialRecord = "[2026-12-10 00:00:00] local.ERROR: incomplete\n";
         $contents = $partialRecord . str_repeat('x', 2 * 1024 * 1024 + 128) . "\n";
@@ -233,13 +245,14 @@ it('skips an incomplete line at the beginning of a bounded tail', function () {
 
         $result = app(ApplicationErrorLogReader::class)->read();
 
-        expect($result['entries'])->toHaveCount(1)
+        expect($result['entries'])
+            ->toHaveCount(1)
             ->and($result['entries'][0]['message'])->toBe('complete');
     });
 });
 
 it('selects the first existing file member in a stack without merging sources', function () {
-    withAdminErrorLogDirectory(function (string $directory): void {
+    withAdminErrorLogDirectory(static function (string $directory): void {
         $dailyPath = $directory . '/laravel.log';
         test()->travelTo('2026-12-11 12:00:00');
         writeAdminErrorLog($directory . '/laravel-2026-12-11.log', '[2026-12-11 00:00:00] local.CRITICAL: daily-entry');
@@ -251,14 +264,15 @@ it('selects the first existing file member in a stack without merging sources', 
 
         $result = app(ApplicationErrorLogReader::class)->read();
 
-        expect($result['channel'])->toBe('daily')
+        expect($result['channel'])
+            ->toBe('daily')
             ->and($result['entries'])->toHaveCount(1)
             ->and($result['entries'][0]['message'])->toBe('daily-entry');
     });
 });
 
 it('does not select a later stack member after the first existing file source', function () {
-    withAdminErrorLogDirectory(function (string $directory): void {
+    withAdminErrorLogDirectory(static function (string $directory): void {
         $singlePath = $directory . '/single.log';
         $dailyPath = $directory . '/laravel.log';
         test()->travelTo('2026-12-11 12:00:00');
@@ -272,14 +286,18 @@ it('does not select a later stack member after the first existing file source', 
 
         $result = app(ApplicationErrorLogReader::class)->read();
 
-        expect($result['channel'])->toBe('single')
+        expect($result['channel'])
+            ->toBe('single')
             ->and($result['entries'])->toHaveCount(1)
             ->and($result['entries'][0]['message'])->toBe('single-entry');
     });
 });
 
 it('reports unsupported and missing sources as unavailable without leaking file details', function () {
-    withAdminErrorLogDirectory(function (string $directory): void {
+    withAdminErrorLogDirectory(
+    /**
+     * @throws JsonException
+     */ static function (string $directory): void {
         configureAdminErrorLogChannels('stderr', [
             'stderr' => ['driver' => 'monolog', 'handler' => 'stderr'],
         ]);
@@ -295,15 +313,17 @@ it('reports unsupported and missing sources as unavailable without leaking file 
         ]);
         $invalid = app(ApplicationErrorLogReader::class)->read();
 
-        expect($unsupported)->toMatchArray(['available' => false, 'channel' => 'stderr', 'entries' => []])
+        expect($unsupported)
+            ->toMatchArray(['available' => false, 'channel' => 'stderr', 'entries' => []])
             ->and($missing)->toMatchArray(['available' => false, 'channel' => 'single', 'entries' => []])
             ->and($invalid)->toMatchArray(['available' => false, 'channel' => 'single', 'entries' => []])
             ->and(json_encode([$unsupported, $missing, $invalid], JSON_THROW_ON_ERROR))->not->toContain($directory);
-    });
+    },
+    );
 });
 
 it('reports an unsupported stack member by its safe channel name when no file is available', function () {
-    withAdminErrorLogDirectory(function (string $directory): void {
+    withAdminErrorLogDirectory(static function (string $directory): void {
         configureAdminErrorLogChannels('stack', [
             'stack' => ['driver' => 'stack', 'channels' => ['single', 'stderr']],
             'single' => ['driver' => 'single', 'path' => $directory . '/missing.log'],
@@ -317,7 +337,7 @@ it('reports an unsupported stack member by its safe channel name when no file is
 });
 
 it('returns an available empty result for an empty configured file', function () {
-    withAdminErrorLogDirectory(function (string $directory): void {
+    withAdminErrorLogDirectory(static function (string $directory): void {
         $path = $directory . '/laravel.log';
         writeAdminErrorLog($path, '');
         configureAdminErrorLogChannels('single', [
