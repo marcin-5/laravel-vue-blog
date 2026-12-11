@@ -151,7 +151,7 @@ async function copyFailure(failure: FailedIndexNowJob): Promise<void> {
                     >
                         {{ t('admin.logs.indexnow_failure_count', { count: displayedFailureCount }) }}
                     </h2>
-                    <h2 v-else id="indexnow-failures-heading" class="text-sm font-semibold" role="status">
+                    <h2 v-else id="indexnow-failures-heading" class="text-sm font-semibold" role="tab">
                         {{ t('admin.logs.indexnow_cleared', { count: clearCompletedCount }) }}
                     </h2>
                 </div>

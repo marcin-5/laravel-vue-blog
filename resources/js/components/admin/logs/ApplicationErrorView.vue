@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import ApplicationErrorFilters from '@/components/admin/ApplicationErrorFilters.vue';
-import ApplicationErrorTable from '@/components/admin/ApplicationErrorTable.vue';
+import ApplicationErrorFilters from '@/components/admin/logs/ApplicationErrorFilters.vue';
+import ApplicationErrorTable from '@/components/admin/logs/ApplicationErrorTable.vue';
 import { Link } from '@inertiajs/vue3';
 import type { ApplicationErrorFilters as ErrorFilters, ApplicationErrorLogSource, PaginatedApplicationErrors } from '@/types/admin.types';
 import { useI18n } from 'vue-i18n';

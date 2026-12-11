@@ -1,16 +1,13 @@
+import IndexNowLogs from '@/components/admin/logs/IndexNowLogs.vue';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
-import { clear as clearLogs } from '@/routes/admin/logs';
 import type { ApplicationErrorsPage, PaginatedSubmissions } from '@/types/admin.types';
-import { flushPromises, mount } from '@vue/test-utils';
+import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Logs from '../Logs.vue';
 
 const mocks = vi.hoisted(() => ({
-    post: vi.fn(),
     get: vi.fn(),
-    reload: vi.fn(),
-    httpState: { period: '' },
 }));
 
 vi.mock('@inertiajs/vue3', async () => {
@@ -19,19 +16,13 @@ vi.mock('@inertiajs/vue3', async () => {
     return {
         Head: { template: '<span />' },
         Link: { props: ['href'], template: '<a :href="href"><slot /></a>' },
-        router: { get: mocks.get, reload: mocks.reload },
-        useHttp: (data: { period?: string } = {}) => {
-            const state = reactive({ period: data.period ?? 'month', post: mocks.post });
-            mocks.httpState = state;
-
-            return state;
-        },
+        router: { get: mocks.get },
+        useHttp: (data: { period?: string } = {}) => reactive({ period: data.period ?? 'month' }),
     };
 });
 
 vi.mock('@/layouts/AppLayout.vue', () => ({ default: { template: '<main><slot /></main>' } }));
-vi.mock('@/components/admin/IndexNowFailures.vue', () => ({ default: { template: '<div />' } }));
-vi.mock('@/components/ui/button', () => ({ Button: { template: '<button><slot /></button>' } }));
+vi.mock('@/components/admin/logs/IndexNowFailures.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('@/components/ui/select', async () => {
     const { defineComponent } = await import('vue');
 
@@ -55,7 +46,6 @@ vi.mock('@/components/ui/select', async () => {
         SelectValue: defineComponent({ template: '<span><slot /></span>' }),
     };
 });
-vi.mock('@lucide/vue', () => ({ LoaderCircle: { template: '<span />' } }));
 vi.mock('vue-i18n', () => ({
     useI18n: () => ({
         t: (key: string, values?: Record<string, unknown>) => {
@@ -129,23 +119,6 @@ describe('Logs.vue', () => {
         vi.unstubAllGlobals();
     });
 
-    it('clears only after confirmation and sends the selected retention period', async () => {
-        const confirm = vi.fn(() => true);
-        vi.stubGlobal('confirm', confirm);
-        mocks.post.mockResolvedValue({ cleared: 2 });
-
-        const wrapper = mountLogsPage();
-        wrapper.findAllComponents(Select)[2].vm.$emit('update:modelValue', 'week');
-        await wrapper.get('[data-testid="logs-clear-submissions"]').trigger('click');
-        await flushPromises();
-
-        expect(confirm).toHaveBeenCalledWith('admin.logs.clear_confirm:admin.logs.retention_periods.week');
-        expect(mocks.httpState.period).toBe('week');
-        expect(mocks.post).toHaveBeenCalledWith(clearLogs.url());
-        expect(mocks.reload).toHaveBeenCalledWith();
-        expect(wrapper.get('[role="status"]').text()).toContain('admin.logs.clear_success:2');
-    });
-
     it('updates filters from select values and keeps page size numeric', () => {
         const wrapper = mountLogsPage();
         const selects = wrapper.findAllComponents(Select);
@@ -167,31 +140,16 @@ describe('Logs.vue', () => {
         );
     });
 
-    it('does not send a clear request when confirmation is cancelled', async () => {
-        vi.stubGlobal(
-            'confirm',
-            vi.fn(() => false),
-        );
+    it('switches between the IndexNow and application error views by type', () => {
+        const indexNowPage = mountLogsPage('indexnow');
 
-        const wrapper = mountLogsPage();
-        await wrapper.get('[data-testid="logs-clear-submissions"]').trigger('click');
+        expect(indexNowPage.findComponent(IndexNowLogs).exists()).toBe(true);
+        expect(indexNowPage.find('[data-testid="application-error-view"]').exists()).toBe(false);
 
-        expect(mocks.post).not.toHaveBeenCalled();
-        expect(wrapper.find('[role="alert"]').exists()).toBe(false);
-    });
+        const applicationErrorPage = mountLogsPage('app-errors', defaultApplicationErrors);
 
-    it('shows an error when clearing submissions fails', async () => {
-        vi.stubGlobal(
-            'confirm',
-            vi.fn(() => true),
-        );
-        mocks.post.mockRejectedValue(new Error('Request failed'));
-
-        const wrapper = mountLogsPage();
-        await wrapper.get('[data-testid="logs-clear-submissions"]').trigger('click');
-        await flushPromises();
-
-        expect(wrapper.get('[role="alert"]').text()).toContain('admin.logs.clear_failed');
+        expect(applicationErrorPage.findComponent(IndexNowLogs).exists()).toBe(false);
+        expect(applicationErrorPage.find('[data-testid="application-error-view"]').exists()).toBe(true);
     });
 
     it('renders the limited application error view with both severity levels selected by default', () => {
