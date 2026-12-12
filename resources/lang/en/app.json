@@ -154,6 +154,7 @@
             "clear_success": "Older submissions cleared: {count} (period: {period}).",
             "indexnow_failure_count": "{count} failed IndexNow job(s)",
             "indexnow_latest_failures": "Showing up to 10 latest failures.",
+            "indexnow_preview_help": "Redacted preview. Full exception: SSH → failed_jobs (UUID: {uuid}) or Sentry.",
             "indexnow_more": "More",
             "indexnow_hide_failures": "Hide details",
             "indexnow_loading": "Loading failure details...",
@@ -169,7 +170,7 @@
             "indexnow_cleared": "Cleared {count} failed IndexNow job(s).",
             "indexnow_copy": "Copy to clipboard",
             "indexnow_copied": "Copied",
-            "indexnow_copy_failed": "Could not copy the stack trace."
+            "indexnow_copy_failed": "Could not copy the exception preview."
         },
         "stats": {
             "title": "Statistics",

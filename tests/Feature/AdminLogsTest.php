@@ -634,6 +634,14 @@ test('only admins can access failed IndexNow job details', function () {
 test('admin can load the latest bounded IndexNow failure details without job payloads', function () {
     $admin = User::factory()->create(['role' => UserRole::Admin->value]);
     $failureUuids = [];
+    $exceptions = [
+        12 => 'IndexNow exception password=private-password, Bearer private-bearer, token=private-token, api_key=private-api-key, secret=private-secret, csrf_token=private-csrf, _token=private-form-token, session_id=private-session, sessionid=private-session, email=user@example.com, ipv4=192.168.1.5, ipv6=2001:db8::1',
+        11 => 'Cookie: session=private-cookie; another=private-cookie',
+        10 => 'Set-Cookie: session=private-set-cookie; Secure',
+        9 => 'form_data={"email":"private@example.com","password":"form-password"}',
+        8 => 'request_body={"token":"private-body-token"}',
+        7 => 'Authorization: Bearer private-authorization-token',
+    ];
 
     foreach (range(1, 12) as $number) {
         $uuid = (string) Str::uuid();
@@ -644,7 +652,7 @@ test('admin can load the latest bounded IndexNow failure details without job pay
             'connection' => 'redis',
             'queue' => 'default',
             'payload' => indexNowFailedJobPayload(IndexNowSubmitJob::class),
-            'exception' => "IndexNow exception $number",
+            'exception' => $exceptions[$number] ?? "IndexNow exception $number",
             'failed_at' => now()->subSeconds(13 - $number),
         ]);
     }
@@ -658,15 +666,32 @@ test('admin can load the latest bounded IndexNow failure details without job pay
         'failed_at' => now(),
     ]);
 
-    $this
+    $response = $this
         ->actingAs($admin)
         ->getJson(route('admin.logs.indexnow-failures'))
         ->assertOk()
         ->assertJsonCount(10, 'failures')
         ->assertJsonPath('failures.0.uuid', $failureUuids[12])
-        ->assertJsonPath('failures.0.exception', 'IndexNow exception 12')
-        ->assertJsonMissingPath('failures.0.payload')
+        ->assertJsonPath(
+            'failures.0.exceptionPreview',
+            'IndexNow exception password=[REDACTED], Bearer [REDACTED], token=[REDACTED], api_key=[REDACTED], secret=[REDACTED], csrf_token=[REDACTED], _token=[REDACTED], session_id=[REDACTED], sessionid=[REDACTED], email=u***@example.com, ipv4=192.168.***.5, ipv6=2001:***:1',
+        )
+        ->assertJsonPath('failures.1.exceptionPreview', 'Cookie: [REDACTED]')
+        ->assertJsonPath('failures.2.exceptionPreview', 'Set-Cookie: [REDACTED]')
+        ->assertJsonPath('failures.3.exceptionPreview', 'form_data=[REDACTED]')
+        ->assertJsonPath('failures.4.exceptionPreview', 'request_body=[REDACTED]')
+        ->assertJsonPath('failures.5.exceptionPreview', 'Authorization: [REDACTED]')
+        ->assertJsonPath('failures.9.uuid', $failureUuids[3])
         ->assertJsonMissing(['exception' => 'Unrelated job exception']);
+
+    $failures = $response->json('failures');
+
+    expect($failures[0]['failed_at'])->toBeString();
+
+    foreach ($failures as $failure) {
+        expect(array_keys($failure))
+            ->toBe(['uuid', 'failed_at', 'exceptionPreview']);
+    }
 });
 
 test('missing and non-IndexNow failed job UUIDs return not found', function () {

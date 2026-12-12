@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useHttp } from '@inertiajs/vue3';
-import { AlertTriangle, Check, ChevronDown, Copy, LoaderCircle, RotateCcw } from '@lucide/vue';
+import { AlertTriangle, Check, ChevronDown, Copy, Info, LoaderCircle, RotateCcw } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { shallowRef, watch } from 'vue';
 import { clear as clearIndexNowFailures, retry as retryIndexNowFailure } from '@/routes/admin/logs/indexnow-failures';
@@ -11,7 +12,7 @@ import { index as indexAdminLogs } from '@/routes/admin/logs';
 interface FailedIndexNowJob {
     uuid: string;
     failed_at: string;
-    exception: string;
+    exceptionPreview: string;
 }
 
 interface FailureResponse {
@@ -124,7 +125,7 @@ async function copyFailure(failure: FailedIndexNowJob): Promise<void> {
     copyFailedUuid.value = null;
 
     try {
-        await navigator.clipboard.writeText(failure.exception);
+        await navigator.clipboard.writeText(failure.exceptionPreview);
         copiedUuid.value = failure.uuid;
     } catch {
         copyFailedUuid.value = failure.uuid;
@@ -237,10 +238,30 @@ async function copyFailure(failure: FailedIndexNowJob): Promise<void> {
                                     </Button>
                                 </div>
                             </div>
-                            <pre
-                                :data-testid="`indexnow-exception-${failure.uuid}`"
-                                class="max-h-64 overflow-auto rounded-md bg-muted/60 p-3 font-mono text-xs leading-relaxed wrap-break-word whitespace-pre-wrap"
-                                >{{ failure.exception }}</pre>
+                            <div class="flex items-start gap-2">
+                                <pre
+                                    :data-testid="`indexnow-preview-${failure.uuid}`"
+                                    class="max-h-64 min-w-0 flex-1 overflow-auto rounded-md bg-muted/60 p-3 font-mono text-xs leading-relaxed wrap-break-word whitespace-pre-wrap"
+                                    >{{ failure.exceptionPreview }}</pre>
+                                <TooltipProvider>
+                                    <Tooltip>
+                                        <TooltipTrigger as-child>
+                                            <button
+                                                :aria-label="t('admin.logs.indexnow_preview_help', { uuid: failure.uuid })"
+                                                class="mt-2 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                                type="button"
+                                            >
+                                                <Info aria-hidden="true" class="h-4 w-4" />
+                                            </button>
+                                        </TooltipTrigger>
+                                        <TooltipContent class="max-w-sm">
+                                            <p class="max-w-sm text-xs" data-testid="indexnow-preview-tooltip">
+                                                {{ t('admin.logs.indexnow_preview_help', { uuid: failure.uuid }) }}
+                                            </p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </TooltipProvider>
+                            </div>
                             <p v-if="copiedUuid === failure.uuid" class="mt-2 text-xs text-green-700 dark:text-green-400" role="status">
                                 {{ t('admin.logs.indexnow_copied') }}
                             </p>

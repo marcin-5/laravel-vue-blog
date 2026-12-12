@@ -155,6 +155,7 @@
             "clear_success": "Liczba usuniętych zgłoszeń (starszych niż {period}): {count}.",
             "indexnow_failure_count": "Nieudane zadania IndexNow: {count}",
             "indexnow_latest_failures": "Wyświetlono maksymalnie 10 najnowszych błędów.",
+            "indexnow_preview_help": "Podgląd zredagowany. Pełny wyjątek: SSH → failed_jobs (UUID: {uuid}) lub Sentry.",
             "indexnow_more": "Więcej",
             "indexnow_hide_failures": "Ukryj szczegóły",
             "indexnow_loading": "Pobieranie szczegółów błędów...",
@@ -170,7 +171,7 @@
             "indexnow_cleared": "Wyczyszczono błędne zadania IndexNow: {count}.",
             "indexnow_copy": "Kopiuj do schowka",
             "indexnow_copied": "Skopiowano",
-            "indexnow_copy_failed": "Nie udało się skopiować stack trace."
+            "indexnow_copy_failed": "Nie udało się skopiować podglądu wyjątku."
         },
         "stats": {
             "title": "Statystyki",

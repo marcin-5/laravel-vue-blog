@@ -23,18 +23,25 @@ vi.mock('@/routes/admin/logs/indexnow-failures', () => ({
     retry: { url: vi.fn(({ uuid }: { uuid: string }) => `/admin/logs/indexnow-failures/${uuid}/retry`) },
 }));
 
+vi.mock('@/components/ui/tooltip', () => ({
+    Tooltip: { template: '<div><slot /></div>' },
+    TooltipContent: { template: '<div role="tooltip"><slot /></div>' },
+    TooltipProvider: { template: '<div><slot /></div>' },
+    TooltipTrigger: { template: '<div><slot /></div>' },
+}));
+
 vi.mock('vue-i18n', () => ({
     useI18n: () => ({
-        t: (key: string, values?: Record<string, unknown>) => (values ? `${key}:${values.count ?? values.cleared}` : key),
+        t: (key: string, values?: Record<string, unknown>) => (values ? `${key}:${values.count ?? values.cleared ?? values.uuid}` : key),
     }),
 }));
 
 const failure = {
     uuid: 'b048f9de-a82d-40d4-a336-bdbe51ddadc2',
     failed_at: '2026-11-27T23:20:43.000000Z',
-    exception: 'Permission denied while creating the IndexNow key file.',
+    exceptionPreview: 'Permission denied while creating the IndexNow key file.',
 };
-const longException = 'IndexNowSubmitJob stack frame\n'.repeat(1000);
+const rawException = 'IndexNowSubmitJob stack frame with private-token\n'.repeat(1000);
 const originalClipboard = navigator.clipboard;
 
 describe('IndexNowFailures.vue', () => {
@@ -74,7 +81,7 @@ describe('IndexNowFailures.vue', () => {
         resolveRequest({ failures: [failure] });
         await flushPromises();
 
-        expect(wrapper.text()).toContain(failure.exception);
+        expect(wrapper.text()).toContain(failure.exceptionPreview);
     });
 
     it('shows an error when failure details cannot be loaded', async () => {
@@ -98,7 +105,7 @@ describe('IndexNowFailures.vue', () => {
         await flushPromises();
 
         expect(mocks.post).toHaveBeenCalledWith(`/admin/logs/indexnow-failures/${failure.uuid}/retry`);
-        expect(wrapper.text()).not.toContain(failure.exception);
+        expect(wrapper.text()).not.toContain(failure.exceptionPreview);
         expect(wrapper.get('[data-testid="indexnow-failure-count"]').text()).toContain(':1');
     });
 
@@ -113,7 +120,7 @@ describe('IndexNowFailures.vue', () => {
         await flushPromises();
 
         expect(wrapper.text()).toContain('admin.logs.indexnow_retry_failed');
-        expect(wrapper.text()).toContain(failure.exception);
+        expect(wrapper.text()).toContain(failure.exceptionPreview);
     });
 
     it('clears only IndexNow failure logs after confirmation', async () => {
@@ -158,21 +165,25 @@ describe('IndexNowFailures.vue', () => {
         expect(wrapper.find('[data-testid="indexnow-failure-signal"]').exists()).toBe(true);
     });
 
-    it('copies the stack trace and constrains its display height', async () => {
+    it('renders and copies only the exception preview and shows the diagnostic tooltip', async () => {
         const clipboardWriteText = vi.fn().mockResolvedValue(undefined);
         Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: clipboardWriteText } });
-        mocks.get.mockResolvedValue({ failures: [{ ...failure, exception: longException }] });
+        mocks.get.mockResolvedValue({ failures: [{ ...failure, exception: rawException }] });
 
         const wrapper = mount(IndexNowFailures, { props: { failureCount: 1 } });
         await wrapper.get('[data-testid="indexnow-failures-toggle"]').trigger('click');
         await flushPromises();
         await wrapper.get(`[data-testid="indexnow-copy-${failure.uuid}"]`).trigger('click');
 
-        expect(clipboardWriteText).toHaveBeenCalledWith(longException);
+        expect(clipboardWriteText).toHaveBeenCalledWith(failure.exceptionPreview);
         expect(wrapper.text()).toContain('admin.logs.indexnow_copied');
-        const exception = wrapper.get(`[data-testid="indexnow-exception-${failure.uuid}"]`);
-        expect(exception.text().trimEnd()).toBe(longException.trimEnd());
-        expect(exception.classes()).toContain('max-h-64');
-        expect(exception.classes()).toContain('overflow-auto');
+        expect(wrapper.text()).toContain(failure.exceptionPreview);
+        expect(wrapper.text()).not.toContain(rawException);
+        expect(wrapper.get('[data-testid="indexnow-preview-tooltip"]').text()).toBe(`admin.logs.indexnow_preview_help:${failure.uuid}`);
+
+        const preview = wrapper.get(`[data-testid="indexnow-preview-${failure.uuid}"]`);
+        expect(preview.text().trimEnd()).toBe(failure.exceptionPreview);
+        expect(preview.classes()).toContain('max-h-64');
+        expect(preview.classes()).toContain('overflow-auto');
     });
 });

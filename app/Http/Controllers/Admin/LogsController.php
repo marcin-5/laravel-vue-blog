@@ -7,7 +7,7 @@ use App\Jobs\IndexNowSubmitJob;
 use App\Models\IndexNowSubmission;
 use App\Services\Admin\ApplicationErrorLogReader;
 use App\Services\IndexNowFailureRetryService;
-use App\Support\Admin\SensitiveTextRedactor;
+use App\Support\Admin\ExceptionPreviewBuilder;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -32,7 +32,7 @@ class LogsController extends Controller
     public function index(
         Request $request,
         ApplicationErrorLogReader $errorLogReader,
-        SensitiveTextRedactor $textRedactor,
+        ExceptionPreviewBuilder $exceptionPreviewBuilder,
     ): Response {
         $rules = [
             'type' => ['sometimes', 'string', Rule::in(['indexnow', 'app-errors', 'failed-jobs'])],
@@ -105,7 +105,7 @@ class LogsController extends Controller
                 $perPage,
                 $failedJobsAvailable,
                 $failedJobsQueues,
-                $textRedactor,
+                $exceptionPreviewBuilder,
             );
         }
 
@@ -201,7 +201,7 @@ class LogsController extends Controller
         int $perPage,
         bool $available,
         array $queues,
-        SensitiveTextRedactor $textRedactor,
+        ExceptionPreviewBuilder $exceptionPreviewBuilder,
     ): array {
         $queue = $validated['queue'] ?? null;
 
@@ -242,7 +242,7 @@ class LogsController extends Controller
         $logs->setCollection(
             $logs
                 ->getCollection()
-                ->map(function (object $failedJob) use ($textRedactor): ?array {
+                ->map(function (object $failedJob) use ($exceptionPreviewBuilder): ?array {
                     try {
                         $payload = json_decode($failedJob->payload, true, 512, JSON_THROW_ON_ERROR);
                     } catch (JsonException) {
@@ -263,7 +263,7 @@ class LogsController extends Controller
                         'queue' => $failedJob->queue,
                         'connection' => $failedJob->connection,
                         'failed_at' => $failedJob->failed_at,
-                        'exceptionPreview' => $this->exceptionPreview($failedJob->exception, $textRedactor),
+                        'exceptionPreview' => $exceptionPreviewBuilder->build($failedJob->exception),
                     ];
                 })
                 ->filter()
@@ -278,16 +278,7 @@ class LogsController extends Controller
         ];
     }
 
-    private function exceptionPreview(string $exception, SensitiveTextRedactor $textRedactor): string
-    {
-        $firstLine = preg_split('/\r\n|\r|\n/', $exception, 2)[0] ?? '';
-        $firstLine = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $firstLine) ?? $firstLine;
-        $firstLine = trim(preg_replace('/\s+/u', ' ', $firstLine) ?? $firstLine);
-
-        return $textRedactor->truncate($textRedactor->redact($firstLine), 500);
-    }
-
-    public function indexNowFailures(): JsonResponse
+    public function indexNowFailures(ExceptionPreviewBuilder $exceptionPreviewBuilder): JsonResponse
     {
         $failures = DB::table('failed_jobs')
             ->select(['uuid', 'failed_at', 'exception'])
@@ -295,7 +286,12 @@ class LogsController extends Controller
             ->orderByDesc('failed_at')
             ->orderByDesc('id')
             ->limit(self::INDEX_NOW_FAILURES_LIMIT)
-            ->get();
+            ->get()
+            ->map(fn(object $failure): array => [
+                'uuid' => $failure->uuid,
+                'failed_at' => $failure->failed_at,
+                'exceptionPreview' => $exceptionPreviewBuilder->build($failure->exception),
+            ]);
 
         return response()->json(['failures' => $failures]);
     }
