@@ -1,7 +1,8 @@
 import IndexNowLogs from '@/components/admin/logs/IndexNowLogs.vue';
+import FailedJobsView from '@/components/admin/logs/FailedJobsView.vue';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
-import type { ApplicationErrorsPage, PaginatedSubmissions } from '@/types/admin.types';
+import type { ApplicationErrorsPage, FailedJobsPage, PaginatedSubmissions } from '@/types/admin.types';
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Logs from '../Logs.vue';
@@ -93,7 +94,30 @@ const defaultApplicationErrors: ApplicationErrorsPage = {
     },
 };
 
-function mountLogsPage(type = 'indexnow', appErrors?: ApplicationErrorsPage) {
+const defaultFailedJobs: FailedJobsPage = {
+    available: true,
+    filters: { queue: null },
+    queues: ['default'],
+    logs: {
+        data: [
+            {
+                uuid: 'failed-job-uuid',
+                displayName: 'App\\Jobs\\ExampleJob',
+                queue: 'default',
+                connection: 'redis',
+                failed_at: '2026-12-11 13:15:00',
+                exceptionPreview: 'RuntimeException: safe preview',
+            },
+        ],
+        current_page: 1,
+        last_page: 1,
+        total: 1,
+        prev_page_url: null,
+        next_page_url: null,
+    },
+};
+
+function mountLogsPage(type = 'indexnow', appErrors?: ApplicationErrorsPage, failedJobs?: FailedJobsPage) {
     return mount(Logs, {
         props: {
             logs: emptySubmissions,
@@ -103,9 +127,11 @@ function mountLogsPage(type = 'indexnow', appErrors?: ApplicationErrorsPage) {
             logTypes: [
                 { value: 'indexnow', label: 'IndexNow' },
                 { value: 'app-errors', label: 'Application errors' },
+                { value: 'failed-jobs', label: 'Failed jobs' },
             ],
             indexNowFailureCount: 0,
             appErrors,
+            failedJobs,
         },
     });
 }
@@ -150,6 +176,24 @@ describe('Logs.vue', () => {
 
         expect(applicationErrorPage.findComponent(IndexNowLogs).exists()).toBe(false);
         expect(applicationErrorPage.find('[data-testid="application-error-view"]').exists()).toBe(true);
+    });
+
+    it('renders the failed jobs view and preserves its queue when changing page size', () => {
+        const filteredFailedJobs: FailedJobsPage = {
+            ...defaultFailedJobs,
+            filters: { queue: 'mail' },
+        };
+        const wrapper = mountLogsPage('failed-jobs', undefined, filteredFailedJobs);
+
+        expect(wrapper.findComponent(FailedJobsView).exists()).toBe(true);
+
+        wrapper.findAllComponents(Select)[1].vm.$emit('update:modelValue', '10');
+
+        expect(mocks.get).toHaveBeenCalledWith(
+            expect.any(String),
+            { type: 'failed-jobs', per_page: 10, queue: 'mail' },
+            expect.objectContaining({ preserveState: true, preserveScroll: true, replace: true }),
+        );
     });
 
     it('renders the limited application error view with both severity levels selected by default', () => {

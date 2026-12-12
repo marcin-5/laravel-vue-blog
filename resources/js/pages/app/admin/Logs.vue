@@ -2,10 +2,11 @@
 import { index as logsIndex } from '@/routes/admin/logs';
 import AppLayout from '@/layouts/AppLayout.vue';
 import ApplicationErrorView from '@/components/admin/logs/ApplicationErrorView.vue';
+import FailedJobsView from '@/components/admin/logs/FailedJobsView.vue';
 import IndexNowLogs from '@/components/admin/logs/IndexNowLogs.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { BreadcrumbItem } from '@/types';
-import type { ApplicationErrorFilters, ApplicationErrorsPage, LogType, PaginatedSubmissions } from '@/types/admin.types';
+import type { ApplicationErrorFilters, ApplicationErrorsPage, FailedJobsPage, LogType, PaginatedSubmissions } from '@/types/admin.types';
 import { Head, router } from '@inertiajs/vue3';
 import type { AcceptableValue } from 'reka-ui';
 import { useI18n } from 'vue-i18n';
@@ -18,6 +19,7 @@ const props = defineProps<{
     logTypes: LogType[];
     indexNowFailureCount: number;
     appErrors?: ApplicationErrorsPage;
+    failedJobs?: FailedJobsPage;
 }>();
 
 const { t } = useI18n();
@@ -35,6 +37,21 @@ function updateTypeFilter(value: AcceptableValue): void {
 
 function updatePerPageFilter(value: AcceptableValue): void {
     if (typeof value === 'string') {
+        if (props.type === 'failed-jobs' && props.failedJobs) {
+            const filters: Record<string, string | number> = {
+                type: 'failed-jobs',
+                per_page: Number(value),
+            };
+
+            if (props.failedJobs.filters.queue !== null) {
+                filters.queue = props.failedJobs.filters.queue;
+            }
+
+            updateFilters(filters);
+
+            return;
+        }
+
         if (props.type === 'app-errors' && props.appErrors) {
             updateFilters({
                 type: 'app-errors',
@@ -63,6 +80,19 @@ function updateApplicationErrorFilters(filters: ApplicationErrorFilters): void {
         to: filters.date_mode === 'custom' ? (filters.to ?? '') : '',
         level: filters.level,
     });
+}
+
+function updateFailedJobFilters(queue: string | null): void {
+    const filters: Record<string, string | number> = {
+        type: 'failed-jobs',
+        per_page: props.perPage,
+    };
+
+    if (queue !== null) {
+        filters.queue = queue;
+    }
+
+    updateFilters(filters);
 }
 </script>
 
@@ -105,6 +135,12 @@ function updateApplicationErrorFilters(filters: ApplicationErrorFilters): void {
                 :logs="props.appErrors.logs"
                 :source="props.appErrors.source"
                 @filters-changed="updateApplicationErrorFilters"
+            />
+
+            <FailedJobsView
+                v-if="props.type === 'failed-jobs' && props.failedJobs"
+                :page="props.failedJobs"
+                @filters-changed="updateFailedJobFilters"
             />
 
             <IndexNowLogs v-if="props.type === 'indexnow'" :logs="props.logs" :failure-count="props.indexNowFailureCount" />

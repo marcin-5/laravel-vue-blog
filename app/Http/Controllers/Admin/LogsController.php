@@ -7,14 +7,17 @@ use App\Jobs\IndexNowSubmitJob;
 use App\Models\IndexNowSubmission;
 use App\Services\Admin\ApplicationErrorLogReader;
 use App\Services\IndexNowFailureRetryService;
+use App\Support\Admin\SensitiveTextRedactor;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use JsonException;
 
 class LogsController extends Controller
 {
@@ -26,12 +29,32 @@ class LogsController extends Controller
 
     private const int INDEX_NOW_FAILURES_LIMIT = 10;
 
-    public function index(Request $request, ApplicationErrorLogReader $errorLogReader): Response
-    {
+    public function index(
+        Request $request,
+        ApplicationErrorLogReader $errorLogReader,
+        SensitiveTextRedactor $textRedactor,
+    ): Response {
         $rules = [
-            'type' => ['sometimes', 'string', Rule::in(['indexnow', 'app-errors'])],
+            'type' => ['sometimes', 'string', Rule::in(['indexnow', 'app-errors', 'failed-jobs'])],
             'per_page' => ['sometimes', 'integer', Rule::in(self::PER_PAGE_OPTIONS)],
         ];
+
+        $failedJobsAvailable = Schema::hasTable('failed_jobs');
+        $failedJobsQueues = [];
+
+        if ($request->query('type') === 'failed-jobs') {
+            if ($failedJobsAvailable) {
+                $failedJobsQueues = DB::table('failed_jobs')
+                    ->select('queue')
+                    ->distinct()
+                    ->orderBy('queue')
+                    ->pluck('queue')
+                    ->all();
+                $rules['queue'] = ['sometimes', 'string', Rule::in($failedJobsQueues)];
+            } else {
+                $rules['queue'] = ['sometimes', 'string'];
+            }
+        }
 
         if ($request->query('type') === 'app-errors') {
             $rules['date_mode'] = ['sometimes', 'string', Rule::in(['preset', 'custom'])];
@@ -47,6 +70,7 @@ class LogsController extends Controller
 
         $validated = $request->validate($rules);
         $perPage = (int) ($validated['per_page'] ?? 25);
+        $type = $validated['type'] ?? 'indexnow';
 
         $logs = IndexNowSubmission::query()
             ->with(['blog:id,name', 'post:id,title'])
@@ -55,23 +79,34 @@ class LogsController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
-        $type = $validated['type'] ?? 'indexnow';
         $props = [
             'logs' => $logs,
             'type' => $type,
             'perPage' => $perPage,
             'perPageOptions' => self::PER_PAGE_OPTIONS,
-            'indexNowFailureCount' => DB::table('failed_jobs')
-                ->where('payload', 'like', '%IndexNowSubmitJob%')
-                ->count(),
+            'indexNowFailureCount' => $failedJobsAvailable
+                ? DB::table('failed_jobs')->where('payload', 'like', '%IndexNowSubmitJob%')->count()
+                : 0,
             'logTypes' => [
                 ['value' => 'indexnow', 'label' => 'IndexNow'],
                 ['value' => 'app-errors', 'label' => 'Application errors'],
+                ['value' => 'failed-jobs', 'label' => 'Failed jobs'],
             ],
         ];
 
         if ($type === 'app-errors') {
             $props['appErrors'] = $this->applicationErrorsProps($request, $validated, $perPage, $errorLogReader);
+        }
+
+        if ($type === 'failed-jobs') {
+            $props['failedJobs'] = $this->failedJobsProps(
+                $request,
+                $validated,
+                $perPage,
+                $failedJobsAvailable,
+                $failedJobsQueues,
+                $textRedactor,
+            );
         }
 
         return Inertia::render('app/admin/Logs', $props);
@@ -92,7 +127,9 @@ class LogsController extends Controller
         ApplicationErrorLogReader $errorLogReader,
     ): array {
         $timezone = config('app.timezone', 'UTC');
-        $dateMode = $validated['date_mode'] ?? ($request->filled('from') || $request->filled('to') ? 'custom' : 'preset');
+        $dateMode = $validated['date_mode'] ?? ($request->filled('from') || $request->filled(
+            'to',
+        ) ? 'custom' : 'preset');
         $days = (int) ($validated['days'] ?? 1);
 
         if ($dateMode === 'preset') {
@@ -146,6 +183,108 @@ class LogsController extends Controller
             ],
             'logs' => $logs,
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @param  list<string>  $queues
+     * @return array{
+     *     available: bool,
+     *     filters: array{queue: ?string},
+     *     queues: list<string>,
+     *     logs: LengthAwarePaginator
+     * }
+     */
+    private function failedJobsProps(
+        Request $request,
+        array $validated,
+        int $perPage,
+        bool $available,
+        array $queues,
+        SensitiveTextRedactor $textRedactor,
+    ): array {
+        $queue = $validated['queue'] ?? null;
+
+        if (!$available) {
+            return [
+                'available' => false,
+                'filters' => ['queue' => is_string($queue) ? $queue : null],
+                'queues' => [],
+                'logs' => new LengthAwarePaginator(
+                    [],
+                    0,
+                    $perPage,
+                    LengthAwarePaginator::resolveCurrentPage(),
+                    ['path' => $request->url()],
+                )->withQueryString(),
+            ];
+        }
+
+        $query = DB::table('failed_jobs')->select([
+            'uuid',
+            'connection',
+            'queue',
+            'payload',
+            'exception',
+            'failed_at',
+        ]);
+
+        if (is_string($queue)) {
+            $query->where('queue', $queue);
+        }
+
+        $logs = $query
+            ->orderByDesc('failed_at')
+            ->orderByDesc('id')
+            ->paginate($perPage)
+            ->withQueryString();
+
+        $logs->setCollection(
+            $logs
+                ->getCollection()
+                ->map(function (object $failedJob) use ($textRedactor): ?array {
+                    try {
+                        $payload = json_decode($failedJob->payload, true, 512, JSON_THROW_ON_ERROR);
+                    } catch (JsonException) {
+                        return null;
+                    }
+
+                    if (!is_array($payload)) {
+                        return null;
+                    }
+
+                    $displayName = data_get($payload, 'displayName')
+                        ?? data_get($payload, 'job')
+                        ?? '[unknown job]';
+
+                    return [
+                        'uuid' => $failedJob->uuid,
+                        'displayName' => is_string($displayName) ? $displayName : '[unknown job]',
+                        'queue' => $failedJob->queue,
+                        'connection' => $failedJob->connection,
+                        'failed_at' => $failedJob->failed_at,
+                        'exceptionPreview' => $this->exceptionPreview($failedJob->exception, $textRedactor),
+                    ];
+                })
+                ->filter()
+                ->values(),
+        );
+
+        return [
+            'available' => true,
+            'filters' => ['queue' => is_string($queue) ? $queue : null],
+            'queues' => $queues,
+            'logs' => $logs,
+        ];
+    }
+
+    private function exceptionPreview(string $exception, SensitiveTextRedactor $textRedactor): string
+    {
+        $firstLine = preg_split('/\r\n|\r|\n/', $exception, 2)[0] ?? '';
+        $firstLine = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $firstLine) ?? $firstLine;
+        $firstLine = trim(preg_replace('/\s+/u', ' ', $firstLine) ?? $firstLine);
+
+        return $textRedactor->truncate($textRedactor->redact($firstLine), 500);
     }
 
     public function indexNowFailures(): JsonResponse

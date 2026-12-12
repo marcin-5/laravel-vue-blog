@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services\Admin;
 
+use App\Support\Admin\SensitiveTextRedactor;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use DateTimeZone;
-use Illuminate\Support\Str;
 use Throwable;
 
 final class ApplicationErrorLogReader
@@ -21,6 +21,8 @@ final class ApplicationErrorLogReader
     private const int MAX_DAILY_FILES = 7;
 
     private const string HEADER_PATTERN = '/^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})] (\w+)\.(\w+): (.*)$/D';
+
+    public function __construct(private readonly SensitiveTextRedactor $textRedactor) {}
 
     /**
      * @return array{
@@ -163,8 +165,11 @@ final class ApplicationErrorLogReader
     }
 
     /**
+     * @param  string  $channelName
      * @param  array<string, mixed>  $channelConfig
-     * @param  array<string, mixed>  $channels
+     * @param  CarbonImmutable|null  $from
+     * @param  CarbonImmutable|null  $to
+     * @param  DateTimeZone  $timezone
      * @return array{channel: string, paths: list<string>, available: bool}
      */
     private function selectFileChannel(
@@ -461,40 +466,20 @@ final class ApplicationErrorLogReader
             $message = $redactedMessage;
         }
 
-        $message = $this->redactSecrets($message);
+        $message = $this->textRedactor->redact($message);
         $message = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $message) ?? $message;
         $message = trim((preg_replace('/\s+/u', ' ', $message) ?? $message));
 
-        return $this->truncate($message, 500);
-    }
-
-    private function redactSecrets(string $value): string
-    {
-        $value = preg_replace(
-            '/(["\']?(?:password|passwd|passphrase|token|access[_-]?token|refresh[_-]?token|api[_-]?key|secret|authorization|cookie|set-cookie|csrf|_token)["\']?\s*[:=]\s*)(?:"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|[^,;}\]]+)/i',
-            '$1[REDACTED]',
-            $value,
-        ) ?? $value;
-
-        return preg_replace('/\bBearer\s+[A-Za-z0-9._~+\/-]+=*/i', 'Bearer [REDACTED]', $value) ?? $value;
-    }
-
-    private function truncate(string $value, int $maximumLength): string
-    {
-        if (Str::length($value) <= $maximumLength) {
-            return $value;
-        }
-
-        return Str::substr($value, 0, $maximumLength - 1) . '…';
+        return $this->textRedactor->truncate($message, 500);
     }
 
     private function extractMethod(string $context): ?string
     {
         if (preg_match(
-                '/["\']?(?:method|request_method)["\']?\s*[:=]\s*["\']?(GET|POST|PUT|PATCH|DELETE|OPTIONS|HEAD)\b/i',
-                $context,
-                $match,
-            ) !== 1) {
+            '/["\']?(?:method|request_method)["\']?\s*[:=]\s*["\']?(GET|POST|PUT|PATCH|DELETE|OPTIONS|HEAD)\b/i',
+            $context,
+            $match,
+        ) !== 1) {
             return null;
         }
 
@@ -504,10 +489,10 @@ final class ApplicationErrorLogReader
     private function extractPath(string $context): ?string
     {
         if (preg_match(
-                '/["\']?(?:url|request_uri|path)["\']?\s*[:=]\s*["\']?([^\r\n"\']{1,2048})/i',
-                $context,
-                $match,
-            ) !== 1) {
+            '/["\']?(?:url|request_uri|path)["\']?\s*[:=]\s*["\']?([^\r\n"\']{1,2048})/i',
+            $context,
+            $match,
+        ) !== 1) {
             return null;
         }
 
@@ -517,19 +502,19 @@ final class ApplicationErrorLogReader
             return null;
         }
 
-        $path = $this->redactSecrets($path);
+        $path = $this->textRedactor->redact($path);
         $path = preg_replace('/[\x00-\x1F\x7F]+/u', '', $path) ?? $path;
 
-        return $this->truncate($path, 200);
+        return $this->textRedactor->truncate($path, 200);
     }
 
     private function extractCorrelationId(string $context): ?string
     {
         if (preg_match(
-                '/["\']?(?:request_id|correlation_id|trace_id|x-correlation-id)["\']?\s*[:=]\s*["\']?([A-Za-z0-9._-]{1,100})/i',
-                $context,
-                $match,
-            ) !== 1) {
+            '/["\']?(?:request_id|correlation_id|trace_id|x-correlation-id)["\']?\s*[:=]\s*["\']?([A-Za-z0-9._-]{1,100})/i',
+            $context,
+            $match,
+        ) !== 1) {
             return null;
         }
 

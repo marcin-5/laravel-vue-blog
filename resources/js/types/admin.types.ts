@@ -71,6 +71,31 @@ export interface ApplicationErrorsPage {
     logs: PaginatedApplicationErrors;
 }
 
+export interface FailedJobLogEntry {
+    uuid: string;
+    displayName: string;
+    queue: string;
+    connection: string;
+    failed_at: string;
+    exceptionPreview: string;
+}
+
+export interface PaginatedFailedJobs {
+    data: FailedJobLogEntry[];
+    current_page: number;
+    last_page: number;
+    total: number;
+    prev_page_url: string | null;
+    next_page_url: string | null;
+}
+
+export interface FailedJobsPage {
+    available: boolean;
+    filters: { queue: string | null };
+    queues: string[];
+    logs: PaginatedFailedJobs;
+}
+
 export interface LogType {
     value: string;
     label: string;

@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -28,6 +29,17 @@ test('only admins can open the logs page', function () {
         ->actingAs($user)
         ->get(route('admin.logs.index', ['type' => 'app-errors']))
         ->assertForbidden();
+
+    $this
+        ->actingAs($user)
+        ->get(route('admin.logs.index', ['type' => 'failed-jobs']))
+        ->assertForbidden();
+});
+
+test('guests cannot view general failed jobs', function () {
+    $this
+        ->get(route('admin.logs.index', ['type' => 'failed-jobs']))
+        ->assertRedirect(route('login'));
 });
 
 test('admin sees newest submissions with related blog and post details', function () {
@@ -75,6 +87,7 @@ test('admin sees newest submissions with related blog and post details', functio
 
 test('admin can view normalized application errors without changing IndexNow props', function () {
     $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+    $this->travelTo('2026-12-11 13:30:00');
 
     withAdminLogsFeatureDirectory(function (string $directory) use ($admin): void {
         $path = $directory . '/laravel.log';
@@ -229,6 +242,7 @@ test('date filters include the whole day in the application timezone', function 
 
 test('severity filters can select either error level', function (string $level, string $expectedLevel) {
     $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+    $this->travelTo('2026-12-11 13:30:00');
 
     withAdminLogsFeatureDirectory(function (string $directory) use ($admin, $level, $expectedLevel): void {
         $path = $directory . '/laravel.log';
@@ -370,6 +384,193 @@ test('admin cannot select an unsupported page size', function () {
         ->actingAs($admin)
         ->get(route('admin.logs.index', ['per_page' => 20]))
         ->assertSessionHasErrors('per_page');
+});
+
+test('admin can view safe failed job details and fallback job names', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+    $displayNameUuid = insertAdminFailedJob(
+        'default',
+        ['displayName' => 'App\\Jobs\\MailJob', 'job' => 'Illuminate\\Queue\\CallQueuedHandler@call', 'private' => 'payload-secret'],
+        "RuntimeException: password=secret123, Bearer bearer-secret\n#0 /private/stack-secret.php(10): Handler->run()",
+        '2026-12-11 13:20:00',
+    );
+    $jobFallbackUuid = insertAdminFailedJob(
+        'default',
+        ['job' => 'App\\Jobs\\FallbackJob'],
+        'TypeError: fallback job failed',
+        '2026-12-11 13:15:00',
+    );
+    $unknownJobUuid = insertAdminFailedJob(
+        'default',
+        [],
+        'LogicException: unknown job failed',
+        '2026-12-11 13:10:00',
+    );
+    $longExceptionUuid = insertAdminFailedJob(
+        'default',
+        ['displayName' => 'App\\Jobs\\LongFailureJob'],
+        'RuntimeException: ' . str_repeat('x', 600) . "\n#0 /private/long-stack-secret.php(10)",
+        '2026-12-11 13:05:00',
+    );
+
+    $response = $this
+        ->actingAs($admin)
+        ->get(route('admin.logs.index', ['type' => 'failed-jobs']));
+
+    $response
+        ->assertOk()
+        ->assertInertia(fn(Assert $page) => $page
+            ->where('type', 'failed-jobs')
+            ->where('failedJobs.available', true)
+            ->where('failedJobs.logs.total', 4)
+            ->where('failedJobs.logs.data.0.uuid', $displayNameUuid)
+            ->where('failedJobs.logs.data.0.displayName', 'App\\Jobs\\MailJob')
+            ->where('failedJobs.logs.data.0.queue', 'default')
+            ->where('failedJobs.logs.data.0.connection', 'redis')
+            ->where('failedJobs.logs.data.0.failed_at', '2026-12-11 13:20:00')
+            ->where('failedJobs.logs.data.0.exceptionPreview', 'RuntimeException: password=[REDACTED], Bearer [REDACTED]')
+            ->where('failedJobs.logs.data.1.uuid', $jobFallbackUuid)
+            ->where('failedJobs.logs.data.1.displayName', 'App\\Jobs\\FallbackJob')
+            ->where('failedJobs.logs.data.2.uuid', $unknownJobUuid)
+            ->where('failedJobs.logs.data.2.displayName', '[unknown job]')
+            ->where('failedJobs.logs.data.3.uuid', $longExceptionUuid)
+            ->where(
+                'failedJobs.logs.data.3.exceptionPreview',
+                fn(string $preview): bool => mb_strlen($preview) === 500 && mb_substr($preview, -1) === '…',
+            )
+            ->missing('failedJobs.logs.data.0.exception')
+            ->missing('failedJobs.logs.data.0.payload'),
+        );
+
+    $response
+        ->assertDontSee('secret123')
+        ->assertDontSee('bearer-secret')
+        ->assertDontSee('stack-secret')
+        ->assertDontSee('long-stack-secret')
+        ->assertDontSee('payload-secret');
+});
+
+test('failed jobs can be filtered and paginated while preserving query parameters', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+    $this->travelTo('2026-12-11 13:30:00');
+
+    foreach (range(0, 10) as $number) {
+        insertAdminFailedJob(
+            'mail',
+            ['displayName' => "App\\Jobs\\MailJob{$number}"],
+            "RuntimeException: failed {$number}",
+            now()->subMinutes($number)->toDateTimeString(),
+        );
+    }
+
+    insertAdminFailedJob(
+        'default',
+        ['displayName' => 'App\\Jobs\\DefaultJob'],
+        'RuntimeException: default queue failure',
+        now()->toDateTimeString(),
+    );
+
+    $this
+        ->actingAs($admin)
+        ->get(route('admin.logs.index', [
+            'type' => 'failed-jobs',
+            'queue' => 'mail',
+            'per_page' => 10,
+            'page' => 2,
+        ]))
+        ->assertOk()
+        ->assertInertia(fn(Assert $page) => $page
+            ->where('failedJobs.filters.queue', 'mail')
+            ->where('failedJobs.queues', ['default', 'mail'])
+            ->where('failedJobs.logs.total', 11)
+            ->where('failedJobs.logs.current_page', 2)
+            ->where('failedJobs.logs.per_page', 10)
+            ->where('failedJobs.logs.data', fn(Collection $data): bool => $data->count() === 1)
+            ->where('failedJobs.logs.data.0.displayName', 'App\\Jobs\\MailJob10')
+            ->where(
+                'failedJobs.logs.prev_page_url',
+                fn(string $url): bool => str_contains($url, 'type=failed-jobs')
+                    && str_contains($url, 'queue=mail')
+                    && str_contains($url, 'per_page=10'),
+            ),
+        );
+});
+
+test('failed job queue filter rejects values that are not available', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+    insertAdminFailedJob(
+        'default',
+        ['displayName' => 'App\\Jobs\\DefaultJob'],
+        'RuntimeException: default queue failure',
+        now()->toDateTimeString(),
+    );
+
+    $this
+        ->actingAs($admin)
+        ->get(route('admin.logs.index', ['type' => 'failed-jobs', 'queue' => 'missing']))
+        ->assertSessionHasErrors('queue');
+});
+
+test('empty failed jobs list has no queue options', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+
+    $this
+        ->actingAs($admin)
+        ->get(route('admin.logs.index', ['type' => 'failed-jobs']))
+        ->assertOk()
+        ->assertInertia(fn(Assert $page) => $page
+            ->where('failedJobs.available', true)
+            ->where('failedJobs.queues', [])
+            ->where('failedJobs.logs.total', 0)
+            ->where('failedJobs.logs.data', []),
+        );
+});
+
+test('failed jobs with invalid payloads are skipped without changing the total', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+    insertAdminFailedJob(
+        'default',
+        ['displayName' => 'App\\Jobs\\ReadableJob'],
+        'RuntimeException: readable failure',
+        '2026-12-11 13:20:00',
+    );
+
+    DB::table('failed_jobs')->insert([
+        'uuid' => (string) Str::uuid(),
+        'connection' => 'redis',
+        'queue' => 'default',
+        'payload' => 'not-json',
+        'exception' => 'Invalid payload exception',
+        'failed_at' => '2026-12-11 13:25:00',
+    ]);
+
+    $this
+        ->actingAs($admin)
+        ->get(route('admin.logs.index', ['type' => 'failed-jobs']))
+        ->assertOk()
+        ->assertInertia(fn(Assert $page) => $page
+            ->where('failedJobs.available', true)
+            ->where('failedJobs.logs.total', 2)
+            ->where('failedJobs.logs.data', fn(Collection $data): bool => $data->count() === 1)
+            ->where('failedJobs.logs.data.0.displayName', 'App\\Jobs\\ReadableJob'),
+        );
+});
+
+test('failed jobs page is unavailable when the failed jobs table is missing', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+    Schema::drop('failed_jobs');
+
+    $this
+        ->actingAs($admin)
+        ->get(route('admin.logs.index', ['type' => 'failed-jobs']))
+        ->assertOk()
+        ->assertInertia(fn(Assert $page) => $page
+            ->where('indexNowFailureCount', 0)
+            ->where('failedJobs.available', false)
+            ->where('failedJobs.queues', [])
+            ->where('failedJobs.logs.total', 0)
+            ->where('failedJobs.logs.data', []),
+        );
 });
 
 test('admin sees the count of failed IndexNow jobs without exception details in page props', function () {
@@ -687,4 +888,23 @@ function indexNowFailedJobPayload(string $jobClass, ?object $job = null): string
             'command' => serialize($job ?? new stdClass),
         ],
     ], JSON_THROW_ON_ERROR);
+}
+
+/**
+ * @param  array<string, mixed>  $payload
+ */
+function insertAdminFailedJob(string $queue, array $payload, string $exception, string $failedAt): string
+{
+    $uuid = (string) Str::uuid();
+
+    DB::table('failed_jobs')->insert([
+        'uuid' => $uuid,
+        'connection' => 'redis',
+        'queue' => $queue,
+        'payload' => json_encode($payload, JSON_THROW_ON_ERROR),
+        'exception' => $exception,
+        'failed_at' => $failedAt,
+    ]);
+
+    return $uuid;
 }
