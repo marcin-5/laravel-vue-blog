@@ -38,4 +38,5 @@ describe('useFontSetPreference', () => {
 
         expect(preference.value).toBe(true);
     });
+
 });

@@ -9,7 +9,7 @@ export function useFontSetPreference(ownerType: MaybeRefOrGetter<FontSetOwnerTyp
     watch(
         storageKey,
         (key) => {
-            preference.value = typeof localStorage !== 'undefined' && localStorage.getItem(key) === 'true';
+            preference.value = typeof window !== 'undefined' && window.localStorage.getItem(key) === 'true';
         },
         { immediate: true, flush: 'sync' },
     );
@@ -17,8 +17,8 @@ export function useFontSetPreference(ownerType: MaybeRefOrGetter<FontSetOwnerTyp
     watch(
         preference,
         (value) => {
-            if (typeof localStorage !== 'undefined') {
-                localStorage.setItem(storageKey.value, String(value));
+            if (typeof window !== 'undefined') {
+                window.localStorage.setItem(storageKey.value, String(value));
             }
         },
         { flush: 'sync' },
