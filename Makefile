@@ -218,7 +218,7 @@ QUEUE_PAUSE_STATE_FILE ?= /tmp/laravel-blog-$(DOCKER_PROJECT_NAME_PROD)-queues-p
         prod-prune prod-versions prod-check-assets prod-logs-queue prod-logs-app \
         prod-health-runtime prod-health-queue prod-queue-diag \
         prod-queue-failed prod-queue-clear-failed prod-queue-pause-all \
-        prod-queue-continue-all prod-indexnow prod-indexnow-retry prod-indexnow-history prod-indexnow-logs prod-diagnose prod-post-urls
+        prod-queue-continue-all prod-artisan prod-indexnow prod-indexnow-retry prod-indexnow-history prod-indexnow-logs prod-diagnose prod-post-urls
 
 prod-up: ## Start production services
 	$(DOCKER_COMPOSE_PROD) up -d
@@ -240,6 +240,12 @@ prod-logs-queue: ## Tail only queue container logs
 
 prod-logs-app: ## Tail only app container logs
 	$(DOCKER_COMPOSE_PROD) logs -f app
+
+prod-artisan: ## Run a production Artisan command (CMD="stats:initialize-metadata")
+	@if [ -z "$(strip $(CMD))" ]; then \
+		echo "❌ Specify a command: make prod-artisan CMD=\"stats:initialize-metadata\"" >&2; exit 1; \
+	fi
+	$(DOCKER_COMPOSE_PROD) exec -T app php artisan $(CMD)
 
 # `--locale` may be omitted when the blog slug is unique across locales; use it when the slug is shared.
 prod-indexnow: ## 🚀 Run IndexNow command in production (Examples: make prod-indexnow ARGS="blog-slug --locale=pl" or ARGS="blog-slug/about --locale=en")

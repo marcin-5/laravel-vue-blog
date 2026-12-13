@@ -28,7 +28,7 @@ function createPageView(string $viewableType, int $viewableId, array $extra = []
         'viewable_type' => $viewableType,
         'viewable_id' => $viewableId,
         'ip_address' => '127.0.0.1',
-        'session_id' => 'sess_' . uniqid(),
+        'session_id' => 'sess_' . uniqid('', true),
         'user_agent' => 'test',
     ], $extra));
 }
@@ -67,7 +67,7 @@ it('aggregates blog views and post views with default sorting and limits', funct
     }
 
     $service = app(StatsService::class);
-    $criteria = new StatsCriteria(range: StatsRange::Week, limit: 10);
+    $criteria = new StatsCriteria(range: StatsRange::Lifetime, limit: 10);
 
     $results = $service->blogViews($criteria);
 
@@ -108,7 +108,7 @@ it('filters blog stats by blogger and blog and applies name sorting', function (
 
     $service = app(StatsService::class);
     $criteria = new StatsCriteria(
-        range: StatsRange::Week,
+        range: StatsRange::Lifetime,
         bloggerId: $owner1->id,
         blogId: $blog1->id,
         limit: null,
@@ -168,14 +168,14 @@ it('limits number of returned blogs to at least one when size is small positive'
     }
 
     $service = app(StatsService::class);
-    $criteria = new StatsCriteria(range: StatsRange::Week, limit: 1);
+    $criteria = new StatsCriteria(range: StatsRange::Lifetime, limit: 1);
 
     $results = $service->blogViews($criteria);
 
     expect($results)->toHaveCount(1);
 });
 
-it('aggregates post views with blogger, blog, range and sorting', function () {
+it('aggregates post views with blogger and blog filters using lifetime totals and sorting', function () {
     Carbon::setTestNow('2025-01-15 12:00:00');
 
     [$owner, $blog] = createBlogWithOwner();
@@ -205,7 +205,7 @@ it('aggregates post views with blogger, blog, range and sorting', function () {
 
     $service = app(StatsService::class);
     $criteria = new StatsCriteria(
-        range: StatsRange::Week,
+        range: StatsRange::Lifetime,
         bloggerId: $owner->id,
         blogId: $blog->id,
         limit: 10,
@@ -214,14 +214,14 @@ it('aggregates post views with blogger, blog, range and sorting', function () {
 
     $results = $service->postViews($criteria);
 
-    // Only posts from blogger's blog and within range should be counted
+    // Only posts from the selected blogger's blog should be counted.
     expect($results)->toHaveCount(2);
 
     $first = $results[0];
     $second = $results[1];
 
     expect($first['post_id'])->toBe($post1->id)
-        ->and($first['views'])->toBe(2)
+        ->and($first['views'])->toBe(3)
         ->and($second['post_id'])->toBe($post2->id)
         ->and($second['views'])->toBe(1);
 });
@@ -244,7 +244,7 @@ it('applies title sorting and respects post limit', function () {
 
     $service = app(StatsService::class);
     $criteria = new StatsCriteria(
-        range: StatsRange::Week,
+        range: StatsRange::Lifetime,
         blogId: $blog->id,
         limit: 2,
         sort: StatsSort::TitleAsc,
@@ -271,12 +271,12 @@ it('sorts posts by their most recent view', function () {
 
     $service = app(StatsService::class);
     $descending = $service->postViews(new StatsCriteria(
-        range: StatsRange::Week,
+        range: StatsRange::Lifetime,
         blogId: $blog->id,
         sort: StatsSort::LastViewedDesc,
     ));
     $ascending = $service->postViews(new StatsCriteria(
-        range: StatsRange::Week,
+        range: StatsRange::Lifetime,
         blogId: $blog->id,
         sort: StatsSort::LastViewedAsc,
     ));
@@ -312,7 +312,7 @@ it('correctly counts post views when blog has multiple blog views', function () 
     }
 
     $service = app(StatsService::class);
-    $criteria = new StatsCriteria(range: StatsRange::Week);
+    $criteria = new StatsCriteria(range: StatsRange::Lifetime);
 
     $results = $service->blogViews($criteria);
 

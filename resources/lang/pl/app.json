@@ -836,6 +836,9 @@
             "last_viewed_desc": "Ostatnio wyświetlone ↓",
             "last_viewed_asc": "Ostatnio wyświetlone ↑"
         },
+        "period": "Wybrany okres",
+        "total": "Ogółem",
+        "no_period_data": "Brak danych dla tego okresu",
         "no_data": "Brak danych",
         "no_referrer": "Brak źródła"
     }

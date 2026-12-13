@@ -42,8 +42,18 @@ trait HandlesStatsFilters
      * @return array{
      *     blogFilters: array{range: string, sort: string, size: int, blogger_id: ?int, blog_id: ?int, group_by: string, visitor_type: string},
      *     postFilters: array{range: string, sort: string, size: int, blogger_id: ?int, blog_id: ?int, group_by: string, visitor_type: string},
-     *     blogs: Collection<int, array{blog_id: int, name: string, owner_id: int, owner_name: string, views: int, unique_views: int, post_views: int, unique_post_views: int, markdown_views: int}>,
-     *     posts: Collection<int, array{post_id: int, title: string, views: int, unique_views: int, bot_views: int, anonymous_views: int, markdown_views: int}>
+     *     blogs: Collection<int, array{
+     *         blog_id: int, name: string, owner_id: int, owner_name: string,
+     *         views: ?int, total_views: int, unique_views: ?int, total_unique_views: int,
+     *         post_views: ?int, total_post_views: int, unique_post_views: ?int,
+     *         total_unique_post_views: int, markdown_views: ?int, total_markdown_views: int
+     *     }>,
+     *     posts: Collection<int, array{
+     *         post_id: int, title: string, views: ?int, total_views: int,
+     *         unique_views: ?int, total_unique_views: int, bot_views: ?int,
+     *         total_bot_views: int, anonymous_views: ?int, total_anonymous_views: int,
+     *         markdown_views: ?int, total_markdown_views: int
+     *     }>
      * }
      */
     protected function getBlogPostStatsData(Request $request, ?int $forceBloggerId = null): array

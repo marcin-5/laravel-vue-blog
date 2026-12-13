@@ -60,7 +60,7 @@ it('actually increments redis when job is handled', function () {
 
     PageView::query()->delete();
 
-    new StorePageView($data)->handle();
+    app()->call([new StorePageView($data), 'handle']);
 
     expect(PageView::count())->toBe(1);
 });
@@ -76,10 +76,10 @@ it('does not count same user twice even if cache is cleared (database level uniq
 
     PageView::query()->delete();
 
-    new StorePageView($data)->handle();
+    app()->call([new StorePageView($data), 'handle']);
     expect(PageView::count())->toBe(1);
 
     // Handle again
-    new StorePageView($data)->handle();
+    app()->call([new StorePageView($data), 'handle']);
     expect(PageView::count())->toBe(1); // Should not increase
 });

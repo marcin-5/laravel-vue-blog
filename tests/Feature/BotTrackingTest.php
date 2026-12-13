@@ -19,10 +19,11 @@ it('tracks page views for bots in separate table', function () {
         'locale' => 'pl',
     ]);
     $post = Post::factory()->for($blog)->create();
-    $url = "http://{$blog->slug}." . config('app.domain') . "/{$post->slug}";
+    $url = "http://$blog->slug." . config('app.domain') . "/$post->slug";
 
     // Request from a normal user
-    $this->withUnencryptedCookie('cookie_consent', 'accepted')
+    $this
+        ->withUnencryptedCookie('cookie_consent', 'accepted')
         ->withCookie('visitor_id', 'test-visitor-id')
         ->get($url, [
             'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
@@ -33,20 +34,23 @@ it('tracks page views for bots in separate table', function () {
 
     // Request from a bot (Googlebot)
     $botUserAgent = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
-    $this->withCookie('visitor_id', 'test-visitor-id')
+    $this
+        ->withCookie('visitor_id', 'test-visitor-id')
         ->get($url, [
             'User-Agent' => $botUserAgent,
         ]);
 
     // Should still be 1 StorePageView, but 1 StoreBotView should be pushed
     Queue::assertPushed(StorePageView::class, 1);
-    Queue::assertPushed(StoreBotView::class, function (StoreBotView $job) use ($post, $botUserAgent) {
+    Queue::assertPushed(StoreBotView::class, static function (StoreBotView $job) use ($post, $botUserAgent) {
         $reflection = new ReflectionProperty($job, 'data');
         $data = $reflection->getValue($job);
 
         return $data['viewable_type'] === $post->getMorphClass()
             && $data['viewable_id'] === $post->getKey()
-            && $data['user_agent'] === $botUserAgent;
+            && $data['user_agent'] === $botUserAgent
+            && Illuminate\Support\Str::isUuid($data['idempotency_key'])
+            && $data['occurred_at'] instanceof DateTimeInterface;
     });
 });
 
@@ -84,7 +88,8 @@ it('correctly updates bot views in database', function () {
     ]));
 
     $botView = BotView::first();
-    expect($botView->hits)->toBe(2)
+    expect($botView->hits)
+        ->toBe(2)
         ->and($botView->last_seen_at->gt($lastSeenAt))->toBeTrue();
 
     // Visit from another bot

@@ -22,6 +22,7 @@ export interface StatsTableColumn<TRow extends object> {
     visible?: boolean;
     hasInfo?: boolean;
     isDate?: boolean;
+    secondaryKey?: keyof TRow & string;
     format?: (row: TRow) => string;
 }
 

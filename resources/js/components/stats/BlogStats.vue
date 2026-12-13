@@ -20,9 +20,9 @@ const { t } = useI18n();
 const columns = computed<StatsTableColumn<BlogRow>[]>(() => [
     { key: 'name', label: t('stats.columns.blog') },
     { key: 'owner_name', label: t('stats.columns.blogger'), visible: props.showBloggerColumn },
-    { key: 'views', label: t('stats.columns.blog_views') },
-    { key: 'post_views', label: t('stats.columns.post_views') },
-    { key: 'markdown_views', label: t('stats.columns.markdown_views') },
+    { key: 'views', secondaryKey: 'total_views', label: t('stats.columns.blog_views') },
+    { key: 'post_views', secondaryKey: 'total_post_views', label: t('stats.columns.post_views') },
+    { key: 'markdown_views', secondaryKey: 'total_markdown_views', label: t('stats.columns.markdown_views') },
 ]);
 </script>
 

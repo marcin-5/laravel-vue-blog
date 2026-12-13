@@ -65,7 +65,7 @@ it('counts unique blog and post views in blogViews', function () {
 
     $service = app(StatsService::class);
     $criteria = new StatsCriteria(
-        range: StatsRange::Week,
+        range: StatsRange::Lifetime,
         bloggerId: null,
         blogId: null,
         limit: null,

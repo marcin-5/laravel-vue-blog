@@ -7,12 +7,13 @@ namespace App\Services;
 use App\Jobs\StoreAnonymousView;
 use App\Jobs\StoreBotView;
 use App\Jobs\StorePageView;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Database\ClassMorphViolationException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 use Psr\SimpleCache\InvalidArgumentException;
 
@@ -32,31 +33,36 @@ readonly class PageViewTracker
         private CacheRepository $cache,
         private FingerprintGenerator $fingerprintGenerator,
         private BotDetector $botDetector,
-    ) {
-    }
+    ) {}
 
     /**
      * @throws ClassMorphViolationException|InvalidArgumentException
      */
     public function track(Model $viewable, Request $request): void
     {
+        $occurredAt = now();
+
         if ($this->botDetector->isBot($request)) {
             StoreBotView::dispatch([
                 'viewable_type' => $viewable->getMorphClass(),
                 'viewable_id' => $viewable->getKey(),
                 'user_agent' => (string) $request->header('User-Agent', ''),
+                'idempotency_key' => (string) Str::uuid(),
+                'occurred_at' => $occurredAt,
             ]);
 
             return;
         }
 
-        $referrerData = $this->recentReferrerData($request);
+        $referrerData = $this->recentReferrerData($request, $occurredAt);
         $consent = $request->cookie('cookie_consent');
         if (!$consent || $consent === 'rejected') {
             StoreAnonymousView::dispatch([
                 'viewable_type' => $viewable->getMorphClass(),
                 'viewable_id' => $viewable->getKey(),
                 'user_agent' => (string) $request->header('User-Agent', ''),
+                'idempotency_key' => (string) Str::uuid(),
+                'occurred_at' => $occurredAt,
                 ...$referrerData,
             ]);
 
@@ -75,7 +81,42 @@ readonly class PageViewTracker
     }
 
     /**
-     * @param array{referrer_origin: ?string, visited_at: Carbon} $referrerData
+     * @return array{referrer_origin: ?string, visited_at: CarbonInterface}
+     */
+    private function recentReferrerData(Request $request, CarbonInterface $occurredAt): array
+    {
+        $referer = $request->header('referer');
+
+        return [
+            'referrer_origin' => $this->normalizeReferrerOrigin(is_string($referer) ? $referer : null),
+            'visited_at' => $occurredAt,
+        ];
+    }
+
+    private function normalizeReferrerOrigin(?string $referer): ?string
+    {
+        if ($referer === null || filter_var($referer, FILTER_VALIDATE_URL) === false) {
+            return null;
+        }
+
+        $urlParts = parse_url($referer);
+        if (!is_array($urlParts)) {
+            return null;
+        }
+
+        $scheme = strtolower($urlParts['scheme'] ?? '');
+        $host = strtolower($urlParts['host'] ?? '');
+        if ($host === '' || !in_array($scheme, ['http', 'https'], true)) {
+            return null;
+        }
+
+        $port = $urlParts['port'] ?? null;
+
+        return $scheme . '://' . $host . ($port === null ? '' : ':' . $port);
+    }
+
+    /**
+     * @param  array{referrer_origin: ?string, visited_at: CarbonInterface}  $referrerData
      *
      * @throws InvalidArgumentException
      */
@@ -122,42 +163,9 @@ readonly class PageViewTracker
             'ip_address' => $request->ip(),
             'user_agent' => (string) $request->header('User-Agent', ''),
             'fingerprint' => $fingerprint,
+            'idempotency_key' => (string) Str::uuid(),
+            'occurred_at' => $referrerData['visited_at'],
             ...$referrerData,
         ]);
-    }
-
-    /**
-     * @return array{referrer_origin: ?string, visited_at: Carbon}
-     */
-    private function recentReferrerData(Request $request): array
-    {
-        $referer = $request->header('referer');
-
-        return [
-            'referrer_origin' => $this->normalizeReferrerOrigin(is_string($referer) ? $referer : null),
-            'visited_at' => now(),
-        ];
-    }
-
-    private function normalizeReferrerOrigin(?string $referer): ?string
-    {
-        if ($referer === null || filter_var($referer, FILTER_VALIDATE_URL) === false) {
-            return null;
-        }
-
-        $urlParts = parse_url($referer);
-        if (!is_array($urlParts)) {
-            return null;
-        }
-
-        $scheme = strtolower($urlParts['scheme'] ?? '');
-        $host = strtolower($urlParts['host'] ?? '');
-        if (!in_array($scheme, ['http', 'https'], true) || $host === '') {
-            return null;
-        }
-
-        $port = $urlParts['port'] ?? null;
-
-        return $scheme . '://' . $host . ($port === null ? '' : ':' . $port);
     }
 }

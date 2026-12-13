@@ -118,10 +118,12 @@ class AdminStatsVisibilityTest extends TestCase
                 ->component('app/blogger/Stats')
                 ->has('blogPostStats.blogs', 1)
                 ->where('blogPostStats.blogs.0.name', 'Admin Blog')
-                ->where('blogPostStats.blogs.0.views', 1)
+                ->where('blogPostStats.blogs.0.views', null)
+                ->where('blogPostStats.blogs.0.total_views', 1)
                 ->has('blogPostStats.posts', 1)
                 ->where('blogPostStats.posts.0.title', 'Admin Post')
-                ->where('blogPostStats.posts.0.views', 1)
+                ->where('blogPostStats.posts.0.views', null)
+                ->where('blogPostStats.posts.0.total_views', 1)
                 ->missing('audienceStats'),
             );
     }

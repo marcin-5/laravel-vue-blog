@@ -30,6 +30,7 @@ class TrackMarkdownRequestsTest extends TestCase
             'viewable_id' => $blog->id,
             'hits' => 1,
         ]);
+        $this->assertDatabaseCount('markdown_view_events', 1);
 
         // Second request (should increase hits)
         $this->get(getBlogUrl($blog), [
@@ -41,5 +42,6 @@ class TrackMarkdownRequestsTest extends TestCase
             'viewable_id' => $blog->id,
             'hits' => 2,
         ]);
+        $this->assertDatabaseCount('markdown_view_events', 2);
     }
 }

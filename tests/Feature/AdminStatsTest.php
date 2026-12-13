@@ -13,14 +13,18 @@ use App\Queries\Stats\BlogViewsQuery;
 use App\Queries\Stats\PostViewsQuery;
 use App\Queries\Stats\VisitorViewsQuery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
+use Mockery;
 use Tests\TestCase;
+use Throwable;
 
 class AdminStatsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_can_see_post_stats_without_selecting_blog()
+    public function test_admin_can_see_post_stats_without_selecting_blog(): void
     {
         $admin = User::factory()->create(['role' => UserRole::Admin->value]);
         $blogger = User::factory()->create(['role' => UserRole::Blogger->value]);
@@ -53,15 +57,17 @@ class AdminStatsTest extends TestCase
                 ->component('app/admin/Stats')
                 ->has('blogPostStats.posts', 1)
                 ->where('blogPostStats.posts.0.title', 'Top Post')
-                ->where('blogPostStats.posts.0.views', 1)
-                ->where('blogPostStats.posts.0.markdown_views', 5)
+                ->where('blogPostStats.posts.0.views', null)
+                ->where('blogPostStats.posts.0.total_views', 1)
+                ->where('blogPostStats.posts.0.markdown_views', null)
+                ->where('blogPostStats.posts.0.total_markdown_views', 5)
                 ->missing('audienceStats')
                 ->has('translations')
                 ->where('translations.messages.blogger.stats.timeline_title', 'Posts Timeline'),
             );
     }
 
-    public function test_admin_can_filter_posts_independently()
+    public function test_admin_can_filter_posts_independently(): void
     {
         $admin = User::factory()->create(['role' => UserRole::Admin->value]);
         $blogger = User::factory()->create(['role' => UserRole::Blogger->value]);
@@ -76,6 +82,23 @@ class AdminStatsTest extends TestCase
             'session_id' => 'sess_old',
             'user_agent' => 'test',
             'created_at' => now()->subDays(10),
+        ]);
+
+        $completeFrom = now()->subMonth();
+        $occurredAt = now()->subDays(10);
+        DB::table('statistics_metadata')->insert([
+            'id' => 1,
+            'complete_from' => $completeFrom,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('page_view_events')->insert([
+            'viewable_type' => $post->getMorphClass(),
+            'viewable_id' => $post->id,
+            'viewer_key_hash' => hash('sha256', 'V:old-period-visitor'),
+            'idempotency_key' => (string) Str::uuid(),
+            'created_at' => $occurredAt,
+            'updated_at' => $occurredAt,
         ]);
 
         // Default request (range=week) -> should see 0 posts
@@ -102,7 +125,7 @@ class AdminStatsTest extends TestCase
             );
     }
 
-    public function test_default_items_size_is_five_for_both_sections()
+    public function test_default_items_size_is_five_for_both_sections(): void
     {
         $admin = User::factory()->create(['role' => UserRole::Admin->value]);
 
@@ -121,7 +144,8 @@ class AdminStatsTest extends TestCase
     {
         $admin = User::factory()->create(['role' => UserRole::Admin->value]);
 
-        $this->actingAs($admin)
+        $this
+            ->actingAs($admin)
             ->get(route('admin.stats.index', ['size' => 'abc', 'posts_size' => 'abc']))
             ->assertOk()
             ->assertInertia(fn(Assert $page) => $page
@@ -134,7 +158,8 @@ class AdminStatsTest extends TestCase
     {
         $admin = User::factory()->create(['role' => UserRole::Admin->value]);
 
-        $this->actingAs($admin)
+        $this
+            ->actingAs($admin)
             ->get(route('admin.stats.index', ['sort' => ['x'], 'posts_sort' => ['x']]))
             ->assertOk()
             ->assertInertia(fn(Assert $page) => $page
@@ -143,7 +168,7 @@ class AdminStatsTest extends TestCase
             );
     }
 
-    public function test_explicit_all_items_size_zero_is_preserved()
+    public function test_explicit_all_items_size_zero_is_preserved(): void
     {
         $admin = User::factory()->create(['role' => UserRole::Admin->value]);
 
@@ -163,6 +188,9 @@ class AdminStatsTest extends TestCase
             );
     }
 
+    /**
+     * @throws Throwable
+     */
     public function test_admin_full_request_with_audience_screen_returns_only_audience_stats(): void
     {
         $admin = User::factory()->create(['role' => UserRole::Admin->value]);
@@ -170,17 +198,18 @@ class AdminStatsTest extends TestCase
             'origin' => 'https://search.example',
             'visited_at' => '2025-01-02 03:04:05',
         ]);
-        $blogViewsQuery = \Mockery::mock(BlogViewsQuery::class);
+        $blogViewsQuery = Mockery::mock(BlogViewsQuery::class);
         $blogViewsQuery->shouldNotReceive('handle');
-        $postViewsQuery = \Mockery::mock(PostViewsQuery::class);
+        $postViewsQuery = Mockery::mock(PostViewsQuery::class);
         $postViewsQuery->shouldNotReceive('handle');
-        $visitorViewsQuery = \Mockery::mock(VisitorViewsQuery::class);
+        $visitorViewsQuery = Mockery::mock(VisitorViewsQuery::class);
         $visitorViewsQuery->shouldReceive('handle')->twice()->andReturn(collect());
         $this->app->instance(BlogViewsQuery::class, $blogViewsQuery);
         $this->app->instance(PostViewsQuery::class, $postViewsQuery);
         $this->app->instance(VisitorViewsQuery::class, $visitorViewsQuery);
 
-        $this->actingAs($admin)
+        $this
+            ->actingAs($admin)
             ->get(route('admin.stats.index', ['screen' => 'audience']))
             ->assertOk()
             ->assertInertia(fn(Assert $page) => $page
@@ -193,6 +222,9 @@ class AdminStatsTest extends TestCase
             );
     }
 
+    /**
+     * @throws Throwable
+     */
     public function test_admin_partial_audience_reload_does_not_calculate_blog_or_post_stats(): void
     {
         $admin = User::factory()->create(['role' => UserRole::Admin->value]);
@@ -200,18 +232,19 @@ class AdminStatsTest extends TestCase
             'origin' => null,
             'visited_at' => '2025-01-02 03:04:05',
         ]);
-        $blogViewsQuery = \Mockery::mock(BlogViewsQuery::class);
+        $blogViewsQuery = Mockery::mock(BlogViewsQuery::class);
         $blogViewsQuery->shouldNotReceive('handle');
-        $postViewsQuery = \Mockery::mock(PostViewsQuery::class);
+        $postViewsQuery = Mockery::mock(PostViewsQuery::class);
         $postViewsQuery->shouldNotReceive('handle');
-        $visitorViewsQuery = \Mockery::mock(VisitorViewsQuery::class);
+        $visitorViewsQuery = Mockery::mock(VisitorViewsQuery::class);
         $visitorViewsQuery->shouldReceive('handle')->twice()->andReturn(collect());
         $this->app->instance(BlogViewsQuery::class, $blogViewsQuery);
         $this->app->instance(PostViewsQuery::class, $postViewsQuery);
         $this->app->instance(VisitorViewsQuery::class, $visitorViewsQuery);
         config(['app.asset_url' => 'https://assets.test']);
 
-        $this->actingAs($admin)
+        $this
+            ->actingAs($admin)
             ->withHeaders([
                 'X-Inertia' => 'true',
                 'X-Inertia-Partial-Component' => 'app/admin/Stats',

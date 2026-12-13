@@ -47,7 +47,7 @@ it('includes bot and anonymous views in post stats', function () {
 
     $service = app(StatsService::class);
     $criteria = new StatsCriteria(
-        range: StatsRange::Week,
+        range: StatsRange::Lifetime,
         bloggerId: null,
         blogId: $blog->id,
         limit: null,

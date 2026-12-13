@@ -16,10 +16,10 @@ const { t } = useI18n();
 
 const columns = computed<StatsTableColumn<PostRow>[]>(() => [
     { key: 'title', label: t('stats.columns.title') },
-    { key: 'views', label: t('stats.columns.consent_views') },
-    { key: 'bot_views', label: t('stats.columns.bot_views') },
-    { key: 'anonymous_views', label: t('stats.columns.anonymous_views') },
-    { key: 'markdown_views', label: t('stats.columns.markdown_views') },
+    { key: 'views', secondaryKey: 'total_views', label: t('stats.columns.consent_views') },
+    { key: 'bot_views', secondaryKey: 'total_bot_views', label: t('stats.columns.bot_views') },
+    { key: 'anonymous_views', secondaryKey: 'total_anonymous_views', label: t('stats.columns.anonymous_views') },
+    { key: 'markdown_views', secondaryKey: 'total_markdown_views', label: t('stats.columns.markdown_views') },
 ]);
 </script>
 
