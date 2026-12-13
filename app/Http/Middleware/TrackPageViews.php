@@ -36,6 +36,10 @@ readonly class TrackPageViews
             return $response;
         }
 
+        if ($request->headers->has('X-Inertia-Partial-Component')) {
+            return $response;
+        }
+
         if (!$route) {
             return $response;
         }

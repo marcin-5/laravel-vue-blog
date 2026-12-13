@@ -87,3 +87,18 @@ it('tracks anonymously if no cookie consent', function () {
     $cookie = $response->getCookie('visitor_id');
     expect($cookie)->toBeNull();
 });
+
+it('does not count deferred statistics requests as additional page views', function () {
+    config(['app.asset_url' => 'https://assets.test']);
+
+    $this->get($this->url)->assertOk();
+
+    $this->withHeaders([
+        'X-Inertia' => 'true',
+        'X-Inertia-Partial-Component' => 'public/blog/Post',
+        'X-Inertia-Partial-Data' => 'viewStats',
+        'X-Inertia-Version' => hash('xxh128', config('app.asset_url')),
+    ])->get($this->url)->assertOk();
+
+    Queue::assertPushed(StoreAnonymousView::class, 1);
+});
