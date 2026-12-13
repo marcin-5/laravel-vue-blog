@@ -60,9 +60,9 @@ function handleInput(event: Event) {
             v-else-if="props.type === 'textarea'"
             :id="props.id"
             :class="['block w-full rounded-md border px-3 py-2', props.inputClass]"
+            :model-value="modelValue ?? ''"
             :placeholder="props.placeholder"
             :rows="props.autoSize ? undefined : props.rows"
-            :value="modelValue ?? ''"
             @input="handleInput"
         />
         <slot v-else />
