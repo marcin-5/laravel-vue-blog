@@ -102,3 +102,19 @@ it('does not count deferred statistics requests as additional page views', funct
 
     Queue::assertPushed(StoreAnonymousView::class, 1);
 });
+
+it('does not count deferred blog statistics requests as additional page views', function () {
+    config(['app.asset_url' => 'https://assets.test']);
+    $blogUrl = getBlogUrl($this->blog);
+
+    $this->get($blogUrl)->assertOk();
+
+    $this->withHeaders([
+        'X-Inertia' => 'true',
+        'X-Inertia-Partial-Component' => 'public/blog/Landing',
+        'X-Inertia-Partial-Data' => 'viewStats',
+        'X-Inertia-Version' => hash('xxh128', config('app.asset_url')),
+    ])->get($blogUrl)->assertOk();
+
+    Queue::assertPushed(StoreAnonymousView::class, 1);
+});
