@@ -78,7 +78,7 @@ const form = defineModel<InertiaForm<PostFormData>>('form', { required: true });
         />
 
         <PostTagsSelector
-            v-if="form.tags?.length > 0 && !props.groupId && !form.group_id && props.tagsBlogId"
+            v-if="!props.groupId && !form.group_id && props.tagsBlogId"
             v-model="form.tags"
             :blog-id="props.tagsBlogId"
             :id-prefix="props.idPrefix"
