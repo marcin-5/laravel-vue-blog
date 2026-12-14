@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import TagForm from '@/components/blogger/TagForm.vue';
-import TagLandingPageEditor from '@/components/blogger/TagLandingPageEditor.vue';
-import TagList from '@/components/blogger/TagList.vue';
+import TagForm from '@/components/app/blogger/TagForm.vue';
+import TagLandingPageEditor from '@/components/app/blogger/TagLandingPageEditor.vue';
+import TagList from '@/components/app/blogger/TagList.vue';
 import { Button } from '@/components/ui/button';
-import { useBloggerFormTranslations } from '@/composables/useBloggerFormTranslations';
+import { useBloggerFormTranslations } from '@/composables/app/blogger/useBloggerFormTranslations';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { destroy, index, store, update } from '@/routes/blogger/tags';

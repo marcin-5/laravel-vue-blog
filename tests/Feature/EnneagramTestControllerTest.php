@@ -22,7 +22,7 @@ it('enables requested debug capabilities with valid URL keys', function () {
 
     $response->assertStatus(200);
     $response->assertInertia(fn(Assert $page) => $page
-        ->component('public/EnneagramTest/Index')
+        ->component('enneagram/Index')
         ->where('debugHints', true)
         ->where('debugScores', true)
         ->where('enneagramDomain', $domain)
@@ -128,7 +128,7 @@ it('loads the enneagram test page with English locale for secondary domain', fun
 
     $response->assertStatus(200);
     $response->assertInertia(fn(Assert $page) => $page
-        ->component('public/EnneagramTest/Index')
+        ->component('enneagram/Index')
         ->where('initialLocale', 'en'),
     );
 });
@@ -151,7 +151,7 @@ it('passes initialTheme from unencrypted cookie when valid', function () {
 
     $response->assertStatus(200);
     $response->assertInertia(fn(Assert $page) => $page
-        ->component('public/EnneagramTest/Index')
+        ->component('enneagram/Index')
         ->where('initialTheme', 'theme-dark-forest'),
     );
 });
@@ -174,7 +174,7 @@ it('falls back to default theme when cookie contains invalid theme', function ()
 
     $response->assertStatus(200);
     $response->assertInertia(fn(Assert $page) => $page
-        ->component('public/EnneagramTest/Index')
+        ->component('enneagram/Index')
         ->where('initialTheme', 'theme-light-standard'),
     );
 });

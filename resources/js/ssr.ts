@@ -7,7 +7,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { App, DefineComponent } from 'vue';
 import { createSSRApp, h, Suspense } from 'vue';
 import { createI18n } from 'vue-i18n';
-import AppFontScope from './components/AppFontScope.vue';
+import AppFontScope from './components/shared/AppFontScope.vue';
 import type { AppPageProps, Translations } from './types';
 
 // Constants for default values to avoid magic strings and duplication

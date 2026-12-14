@@ -1,4 +1,4 @@
-import BlogForm from '@/components/blogger/BlogForm.vue';
+import BlogForm from '@/components/app/blogger/BlogForm.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { useForm } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
@@ -48,11 +48,11 @@ vi.mock('@/components/ui/button', () => ({
     Button: { name: 'Button', template: '<button><slot /></button>' },
 }));
 
-vi.mock('@/composables/useToast', () => ({
+vi.mock('@/composables/shared/useToast', () => ({
     useToast: () => ({ toast: mocks.toast }),
 }));
 
-vi.mock('@/components/blogger/BlogForm.vue', () => ({
+vi.mock('@/components/app/blogger/BlogForm.vue', () => ({
     default: {
         name: 'BlogForm',
         props: ['blog', 'categories', 'form', 'isEdit'],

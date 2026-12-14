@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 
-import DeleteUser from '@/components/DeleteUser.vue';
-import HeadingSmall from '@/components/HeadingSmall.vue';
-import InputError from '@/components/InputError.vue';
+import DeleteUser from '@/components/app/settings/DeleteUser.vue';
+import HeadingSmall from '@/components/app/settings/HeadingSmall.vue';
+import InputError from '@/components/shared/forms/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';

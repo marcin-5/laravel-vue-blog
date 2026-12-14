@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { create as createContentGroup } from '@/routes/blogger/groups/content';
 import { Button } from '@/components/ui/button';
-import GroupList from '@/pages/app/blogger/components/GroupList.vue';
+import GroupList from '@/components/app/blogger/GroupList.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { dashboard } from '@/routes';

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { useToast } from '@/composables/useToast';
+import { useToast } from '@/composables/shared/useToast';
 import { Toast, ToastClose, ToastDescription, ToastProvider, ToastTitle, ToastViewport } from '@/components/ui/toast';
 
 const { toasts } = useToast()

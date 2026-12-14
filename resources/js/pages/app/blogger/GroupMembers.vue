@@ -1,14 +1,14 @@
 <script lang="ts" setup>
-import AddGroupMemberForm from '@/pages/app/blogger/components/AddGroupMemberForm.vue';
-import GroupMembersFilters from '@/pages/app/blogger/components/GroupMembersFilters.vue';
-import GroupMembersPagination from '@/pages/app/blogger/components/GroupMembersPagination.vue';
-import GroupMembersTable from '@/pages/app/blogger/components/GroupMembersTable.vue';
+import AddGroupMemberForm from '@/components/app/blogger/AddGroupMemberForm.vue';
+import GroupMembersFilters from '@/components/app/blogger/GroupMembersFilters.vue';
+import GroupMembersPagination from '@/components/app/blogger/GroupMembersPagination.vue';
+import GroupMembersTable from '@/components/app/blogger/GroupMembersTable.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { dashboard } from '@/routes';
 import { index as groupMembersIndex } from '@/routes/blogger/groups/members';
 import type { BreadcrumbItem, Pagination } from '@/types';
 import type { GroupMember, GroupMemberFilters, GroupOwner, GroupRole, SimpleGroup } from '@/types/group-members.types';
-import { useGroupMembers } from '@/composables/useGroupMembers';
+import { useGroupMembers } from '@/composables/app/blogger/useGroupMembers';
 import { shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import ThemeManagementForm from '@/components/blogger/ThemeManagementForm.vue';
+import ThemeManagementForm from '@/components/app/blogger/ThemeManagementForm.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head } from '@inertiajs/vue3';
 import type { BreadcrumbItem } from '@/types';

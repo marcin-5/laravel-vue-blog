@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import AppLogoIcon from '@/components/shared/brand/AppLogoIcon.vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { home } from '@/routes';
 

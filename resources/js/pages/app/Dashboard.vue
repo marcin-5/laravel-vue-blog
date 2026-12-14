@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import { dashboard } from '@/routes';
-import AdminDashboard from '@/components/admin/AdminDashboard.vue';
+import AdminDashboard from '@/components/app/admin/AdminDashboard.vue';
 import UserDashboard from '@/components/app/UserDashboard.vue';
-import BloggerDashboard from '@/components/blogger/BloggerDashboard.vue';
-import { useDashboardView } from '@/composables/useDashboardView';
+import BloggerDashboard from '@/components/app/blogger/BloggerDashboard.vue';
+import { useDashboardView } from '@/composables/app/dashboard/useDashboardView';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { type NewsletterSubscription } from '@/types/admin.types';

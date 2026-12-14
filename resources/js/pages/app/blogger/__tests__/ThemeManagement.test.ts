@@ -1,4 +1,4 @@
-import ThemeManagementForm from '@/components/blogger/ThemeManagementForm.vue';
+import ThemeManagementForm from '@/components/app/blogger/ThemeManagementForm.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { ThemeManagementEntity } from '@/types/blog.types';
 import { Head } from '@inertiajs/vue3';
@@ -16,7 +16,7 @@ vi.mock('@inertiajs/vue3', () => ({
     Head: { name: 'Head', props: ['title'], template: '<span />' },
 }));
 
-vi.mock('@/components/blogger/ThemeManagementForm.vue', () => ({
+vi.mock('@/components/app/blogger/ThemeManagementForm.vue', () => ({
     default: {
         name: 'ThemeManagementForm',
         props: ['entityType', 'entities', 'selectedEntity', 'title'],

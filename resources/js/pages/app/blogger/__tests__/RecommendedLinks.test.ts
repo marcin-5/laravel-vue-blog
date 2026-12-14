@@ -31,7 +31,7 @@ vi.mock('@/layouts/AppLayout.vue', () => ({
     default: { template: '<div><slot /></div>' },
 }));
 
-vi.mock('@/components/blogger/RecommendedLinkSections.vue', () => ({
+vi.mock('@/components/app/blogger/RecommendedLinkSections.vue', () => ({
     default: { template: '<div />' },
 }));
 

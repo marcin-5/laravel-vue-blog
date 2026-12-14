@@ -136,7 +136,7 @@
     },
     // Keep IDE path resolution enabled for the affected tests without including the full test suite.
     "files": [
-        "resources/js/components/blogger/__tests__/BlogListItem.test.ts",
+        "resources/js/components/app/blogger/__tests__/BlogListItem.test.ts",
         "resources/js/pages/app/blogger/__tests__/Blogs.test.ts",
         "resources/js/pages/app/blogger/__tests__/BlogEditor.test.ts",
         "resources/js/pages/app/blogger/__tests__/GroupEditor.test.ts"

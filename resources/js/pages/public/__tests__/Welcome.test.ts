@@ -8,11 +8,11 @@ const { clearFilter, navigateCategory } = vi.hoisted(() => ({
     navigateCategory: vi.fn(),
 }));
 
-vi.mock('@/components/AppLogo.vue', () => ({
+vi.mock('@/components/shared/brand/AppLogo.vue', () => ({
     default: { name: 'AppLogo', template: '<div class="app-logo" />' },
 }));
 
-vi.mock('@/components/blog/CategoriesFilter.vue', () => ({
+vi.mock('@/components/public/blog/CategoriesFilter.vue', () => ({
     default: {
         name: 'CategoriesFilter',
         props: ['categories', 'clearLabel', 'selectedIds'],
@@ -21,7 +21,7 @@ vi.mock('@/components/blog/CategoriesFilter.vue', () => ({
     },
 }));
 
-vi.mock('@/components/blog/BlogsGrid.vue', () => ({
+vi.mock('@/components/public/blog/BlogsGrid.vue', () => ({
     default: {
         name: 'BlogsGrid',
         props: ['blogs'],
@@ -29,11 +29,11 @@ vi.mock('@/components/blog/BlogsGrid.vue', () => ({
     },
 }));
 
-vi.mock('@/components/blog/NoBlogs.vue', () => ({
+vi.mock('@/components/public/blog/NoBlogs.vue', () => ({
     default: { name: 'NoBlogs', template: '<div class="no-blogs" />' },
 }));
 
-vi.mock('@/components/blog/UserGroupsList.vue', () => ({
+vi.mock('@/components/public/blog/UserGroupsList.vue', () => ({
     default: { name: 'UserGroupsList', template: '<div class="user-groups-list" />' },
 }));
 
@@ -41,7 +41,7 @@ vi.mock('@/layouts/PublicHomeLayout.vue', () => ({
     default: { name: 'PublicHomeLayout', template: '<main><slot /></main>' },
 }));
 
-vi.mock('@/composables/useWelcomeCategoryFilter', () => ({
+vi.mock('@/composables/public/home/useWelcomeCategoryFilter', () => ({
     useWelcomeCategoryFilter: () => ({
         clearFilter,
         toggleCategory: navigateCategory,

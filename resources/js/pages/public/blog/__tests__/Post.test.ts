@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import Post from '../Post.vue';
 
-vi.mock('@/components/blog/PublicBlogShell.vue', () => ({
+vi.mock('@/components/public/blog/PublicBlogShell.vue', () => ({
     default: {
         name: 'PublicBlogShell',
         props: ['blog', 'chrome', 'listing', 'contentSpacingClass', 'middleDividerClass'],
@@ -18,19 +18,19 @@ vi.mock('@/components/blog/PublicBlogShell.vue', () => ({
     },
 }));
 
-vi.mock('@/components/blog/PostHeader.vue', () => ({
+vi.mock('@/components/shared/blog/PostHeader.vue', () => ({
     default: { name: 'PostHeader', props: ['post', 'viewStats', 'locale', 'seo'], template: '<header class="post-header" />' },
 }));
 
-vi.mock('@/components/blog/PostContent.vue', () => ({
+vi.mock('@/components/shared/blog/PostContent.vue', () => ({
     default: { name: 'PostContent', props: ['author', 'content'], template: '<div class="post-content" v-html="content" />' },
 }));
 
-vi.mock('@/components/blog/PostExtensions.vue', () => ({
+vi.mock('@/components/shared/blog/PostExtensions.vue', () => ({
     default: { name: 'PostExtensions', props: ['extensions'], template: '<div class="post-extensions" />' },
 }));
 
-vi.mock('@/components/comments/PostComments.vue', () => ({
+vi.mock('@/components/shared/comments/PostComments.vue', () => ({
     default: {
         name: 'PostComments',
         props: ['postId', 'threads', 'allowComments', 'commentsMaxDepth'],
@@ -38,23 +38,23 @@ vi.mock('@/components/comments/PostComments.vue', () => ({
     },
 }));
 
-vi.mock('@/components/blog/PostRelatedPosts.vue', () => ({
+vi.mock('@/components/public/blog/PostRelatedPosts.vue', () => ({
     default: { name: 'PostRelatedPosts', props: ['items'], template: '<div class="related-posts" />' },
 }));
 
-vi.mock('@/components/blog/PostExternalLinks.vue', () => ({
+vi.mock('@/components/public/blog/PostExternalLinks.vue', () => ({
     default: { name: 'PostExternalLinks', props: ['items'], template: '<div class="external-links" />' },
 }));
 
-vi.mock('@/components/blog/BlogPostNav.vue', () => ({
+vi.mock('@/components/shared/blog/BlogPostNav.vue', () => ({
     default: { name: 'BlogPostNav', props: ['navigation', 'activeTag'], template: '<div class="post-nav" />' },
 }));
 
-vi.mock('@/components/blog/PostBackLink.vue', () => ({
+vi.mock('@/components/public/blog/PostBackLink.vue', () => ({
     default: { name: 'PostBackLink', template: '<div class="post-back-link" />' },
 }));
 
-vi.mock('@/components/blog/BorderDivider.vue', () => ({
+vi.mock('@/components/shared/blog/BorderDivider.vue', () => ({
     default: { name: 'BorderDivider', template: '<hr class="divider" />' },
 }));
 

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import AppLogo from '@/components/AppLogo.vue';
+import AppLogo from '@/components/shared/brand/AppLogo.vue';
 import PublicHomeLayout from '@/layouts/PublicHomeLayout.vue';
 
 defineProps<{

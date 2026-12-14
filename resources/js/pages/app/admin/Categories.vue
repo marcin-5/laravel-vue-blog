@@ -3,8 +3,8 @@ const supportedLocales = ['en', 'pl'] as const;
 </script>
 
 <script lang="ts" setup>
-import CategoryForm from '@/components/admin/CategoryForm.vue';
-import CategoryList from '@/components/admin/CategoryList.vue';
+import CategoryForm from '@/components/app/admin/CategoryForm.vue';
+import CategoryList from '@/components/app/admin/CategoryList.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { index as categoriesIndex } from '@/routes/admin/categories';

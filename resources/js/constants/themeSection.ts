@@ -1,5 +1,5 @@
 import FONT_OPTIONS_DATA from '../../data/font-options.json';
-import type { ThemeTranslations } from '@/composables/useThemeSection';
+import type { ThemeTranslations } from '@/composables/app/blogger/useThemeSection';
 
 export type ScaleKey = '--header-scale' | '--body-scale' | '--motto-scale' | '--excerpt-scale' | '--footer-scale';
 export type AlternativeScaleKey = '--header-scale-alternative' | '--body-scale-alternative';

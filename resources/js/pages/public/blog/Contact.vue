@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import BlogHeader from '@/components/blog/BlogHeader.vue';
-import PublicBlogShell from '@/components/blog/PublicBlogShell.vue';
-import ContactForm from '@/components/ContactForm.vue';
+import BlogHeader from '@/components/public/blog/BlogHeader.vue';
+import PublicBlogShell from '@/components/public/blog/PublicBlogShell.vue';
+import ContactForm from '@/components/public/contact/ContactForm.vue';
 import type { PublicBlogContactPageProps } from '@/types/blog.types';
 import { useI18n } from 'vue-i18n';
 

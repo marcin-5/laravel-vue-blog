@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import BlogForm from '@/components/blogger/BlogForm.vue';
+import BlogForm from '@/components/app/blogger/BlogForm.vue';
 import { Button } from '@/components/ui/button';
-import { useBlogFormLogic } from '@/composables/useBlogFormLogic';
-import { useToast } from '@/composables/useToast';
+import { useBlogFormLogic } from '@/composables/app/blogger/useBlogFormLogic';
+import { useToast } from '@/composables/shared/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import type { Category, EditableBlog } from '@/types/blog.types';

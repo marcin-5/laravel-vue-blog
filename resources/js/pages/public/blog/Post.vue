@@ -1,14 +1,14 @@
 <script lang="ts" setup>
-import BlogPostNav from '@/components/blog/BlogPostNav.vue';
-import BorderDivider from '@/components/blog/BorderDivider.vue';
-import PostComments from '@/components/comments/PostComments.vue';
-import PostBackLink from '@/components/blog/PostBackLink.vue';
-import PostContent from '@/components/blog/PostContent.vue';
-import PostExtensions from '@/components/blog/PostExtensions.vue';
-import PostExternalLinks from '@/components/blog/PostExternalLinks.vue';
-import PostHeader from '@/components/blog/PostHeader.vue';
-import PostRelatedPosts from '@/components/blog/PostRelatedPosts.vue';
-import PublicBlogShell from '@/components/blog/PublicBlogShell.vue';
+import BlogPostNav from '@/components/shared/blog/BlogPostNav.vue';
+import BorderDivider from '@/components/shared/blog/BorderDivider.vue';
+import PostComments from '@/components/shared/comments/PostComments.vue';
+import PostBackLink from '@/components/public/blog/PostBackLink.vue';
+import PostContent from '@/components/shared/blog/PostContent.vue';
+import PostExtensions from '@/components/shared/blog/PostExtensions.vue';
+import PostExternalLinks from '@/components/public/blog/PostExternalLinks.vue';
+import PostHeader from '@/components/shared/blog/PostHeader.vue';
+import PostRelatedPosts from '@/components/public/blog/PostRelatedPosts.vue';
+import PublicBlogShell from '@/components/public/blog/PublicBlogShell.vue';
 import type { PublicBlogPostPageProps } from '@/types/blog.types';
 import { computed } from 'vue';
 

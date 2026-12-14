@@ -26,11 +26,11 @@ vi.mock('@/layouts/AppLayout.vue', () => ({
     default: { template: '<div><slot /></div>' },
 }));
 
-vi.mock('@/components/blogger/RecommendedLinkCategoryForm.vue', () => ({
+vi.mock('@/components/app/blogger/RecommendedLinkCategoryForm.vue', () => ({
     default: { template: '<div />' },
 }));
 
-vi.mock('@/components/blogger/RecommendedLinkCategoryList.vue', () => ({
+vi.mock('@/components/app/blogger/RecommendedLinkCategoryList.vue', () => ({
     default: {
         name: 'RecommendedLinkCategoryList',
         props: ['categories', 'processing'],
@@ -39,7 +39,7 @@ vi.mock('@/components/blogger/RecommendedLinkCategoryList.vue', () => ({
     },
 }));
 
-vi.mock('@/composables/useToast', () => ({
+vi.mock('@/composables/shared/useToast', () => ({
     useToast: () => ({ toast: mocks.toast }),
 }));
 

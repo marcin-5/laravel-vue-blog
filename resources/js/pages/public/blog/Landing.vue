@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import BlogHeader from '@/components/blog/BlogHeader.vue';
-import PublicBlogShell from '@/components/blog/PublicBlogShell.vue';
-import ScrollToPostsLink from '@/components/blog/ScrollToPostsLink.vue';
+import BlogHeader from '@/components/public/blog/BlogHeader.vue';
+import PublicBlogShell from '@/components/public/blog/PublicBlogShell.vue';
+import ScrollToPostsLink from '@/components/public/blog/ScrollToPostsLink.vue';
 import type { PublicBlogLandingPageProps } from '@/types/blog.types';
 import { handleContentClick } from '@/utils/domUtils';
 import { hasContent } from '@/utils/stringUtils';

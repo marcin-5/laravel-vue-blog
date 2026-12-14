@@ -12,11 +12,11 @@ import { dashboard } from '@/routes';
 import { index as blogConversationsIndex, show as showBlogConversation } from '@/routes/blog-private-conversations';
 import { index as groupConversationsIndex, show as showGroupConversation } from '@/routes/group-private-conversations';
 import { useI18n } from 'vue-i18n';
-import PrivateConversationDetails from './components/PrivateConversationDetails.vue';
-import PrivateConversationList from './components/PrivateConversationList.vue';
-import PrivateConversationPagination from './components/PrivateConversationPagination.vue';
-import PrivateMessagesFilters from './components/PrivateMessagesFilters.vue';
-import { usePrivateMessages } from '@/composables/usePrivateMessages';
+import PrivateConversationDetails from '@/components/app/messages/PrivateConversationDetails.vue';
+import PrivateConversationList from '@/components/app/messages/PrivateConversationList.vue';
+import PrivateConversationPagination from '@/components/app/messages/PrivateConversationPagination.vue';
+import PrivateMessagesFilters from '@/components/app/messages/PrivateMessagesFilters.vue';
+import { usePrivateMessages } from '@/composables/app/messages/usePrivateMessages';
 
 interface Props {
     conversations: PrivateConversation[];

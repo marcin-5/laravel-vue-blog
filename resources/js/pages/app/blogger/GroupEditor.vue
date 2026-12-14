@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import GroupForm from '@/components/blogger/GroupForm.vue';
+import GroupForm from '@/components/app/blogger/GroupForm.vue';
 import { Button } from '@/components/ui/button';
 import { populateFormFromGroup } from '@/utils/blogFormUtils';
-import { useToast } from '@/composables/useToast';
+import { useToast } from '@/composables/shared/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import type { AdminGroup as Group, GroupFormData } from '@/types/blog.types';

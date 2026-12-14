@@ -1,10 +1,10 @@
 <script lang="ts" setup>
-import BloggerManagementPanel from '@/components/blogger/BloggerManagementPanel.vue';
-import CreateSection from '@/components/blogger/CreateSection.vue';
+import BloggerManagementPanel from '@/components/app/blogger/BloggerManagementPanel.vue';
+import CreateSection from '@/components/app/blogger/CreateSection.vue';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import BlogList from '@/pages/app/blogger/components/BlogList.vue';
-import BlogVerificationList from '@/components/admin/BlogVerificationList.vue';
+import BlogList from '@/components/app/blogger/BlogList.vue';
+import BlogVerificationList from '@/components/app/admin/BlogVerificationList.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BlogVerificationRow } from '@/types/admin.types';
 import type { BreadcrumbItem } from '@/types';

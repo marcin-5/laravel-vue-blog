@@ -22,16 +22,16 @@ import '@fontsource/cinzel-decorative/900.css';
 import '@fontsource/cinzel/700.css';
 import '../css/app.css';
 
-import AppFontScope from '@/components/AppFontScope.vue';
-import { initializeVisitorId } from '@/composables/useVisitorId';
+import AppFontScope from '@/components/shared/AppFontScope.vue';
+import { initializeVisitorId } from '@/composables/shared/useVisitorId';
 import { createInertiaApp, router } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { Page, PageProps } from '@inertiajs/core';
 import type { AppPageProps, Translations } from '@/types';
 import type { DefineComponent } from 'vue';
 import { createApp, h, Suspense } from 'vue';
-import { initializeTheme } from './composables/useAppearance';
-import { initializeFontSize } from './composables/useFontSize';
+import { initializeTheme } from './composables/shared/appearance/useAppearance';
+import { initializeFontSize } from './composables/shared/appearance/useFontSize';
 import { i18n, setLocale } from './i18n';
 
 // Move theme and font-size initialization before app creation to prevent FOUC

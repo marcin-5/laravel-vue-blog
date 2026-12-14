@@ -1,4 +1,4 @@
-import PostForm from '@/components/blogger/PostForm.vue';
+import PostForm from '@/components/app/blogger/PostForm.vue';
 import { useForm } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -47,11 +47,11 @@ vi.mock('@/components/ui/button', () => ({
     Button: { name: 'Button', template: '<button><slot /></button>' },
 }));
 
-vi.mock('@/composables/useToast', () => ({
+vi.mock('@/composables/shared/useToast', () => ({
     useToast: () => ({ toast: mocks.toast }),
 }));
 
-vi.mock('@/components/blogger/PostForm.vue', () => ({
+vi.mock('@/components/app/blogger/PostForm.vue', () => ({
     default: {
         name: 'PostForm',
         props: ['blogId', 'form', 'groupId', 'idPrefix', 'isEdit', 'post'],

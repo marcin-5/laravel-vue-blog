@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import RecommendedLinkCategoryForm from '@/components/blogger/RecommendedLinkCategoryForm.vue';
-import RecommendedLinkCategoryList from '@/components/blogger/RecommendedLinkCategoryList.vue';
+import RecommendedLinkCategoryForm from '@/components/app/blogger/RecommendedLinkCategoryForm.vue';
+import RecommendedLinkCategoryList from '@/components/app/blogger/RecommendedLinkCategoryList.vue';
 import { Button } from '@/components/ui/button';
-import { useToast } from '@/composables/useToast';
+import { useToast } from '@/composables/shared/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { index as linksIndex } from '@/routes/blogger/recommended-links';

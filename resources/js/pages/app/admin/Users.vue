@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import UserCreateForm from '@/components/admin/UserCreateForm.vue';
-import UserList from '@/components/admin/UserList.vue';
+import UserCreateForm from '@/components/app/admin/UserCreateForm.vue';
+import UserList from '@/components/app/admin/UserList.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { Role, UserRow } from '@/types/admin.types';
 import { type BreadcrumbItem } from '@/types';

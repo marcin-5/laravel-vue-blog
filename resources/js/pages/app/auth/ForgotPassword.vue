@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import TextLink from '@/components/TextLink.vue';
+import TextLink from '@/components/app/auth/TextLink.vue';
 import { Button } from '@/components/ui/button';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
@@ -7,7 +7,7 @@ import { LoaderCircle } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { email as sendResetEmail } from '@/routes/password';
 import { login } from '@/routes';
-import AuthFormField from './components/AuthFormField.vue';
+import AuthFormField from '@/components/app/auth/AuthFormField.vue';
 
 const { t } = useI18n();
 

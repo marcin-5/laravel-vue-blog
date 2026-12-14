@@ -1,10 +1,10 @@
 <script lang="ts" setup>
-import AppLogo from '@/components/AppLogo.vue';
-import BlogsGrid from '@/components/blog/BlogsGrid.vue';
-import CategoriesFilter from '@/components/blog/CategoriesFilter.vue';
-import NoBlogs from '@/components/blog/NoBlogs.vue';
-import UserGroupsList from '@/components/blog/UserGroupsList.vue';
-import { useWelcomeCategoryFilter } from '@/composables/useWelcomeCategoryFilter';
+import AppLogo from '@/components/shared/brand/AppLogo.vue';
+import BlogsGrid from '@/components/public/blog/BlogsGrid.vue';
+import CategoriesFilter from '@/components/public/blog/CategoriesFilter.vue';
+import NoBlogs from '@/components/public/blog/NoBlogs.vue';
+import UserGroupsList from '@/components/public/blog/UserGroupsList.vue';
+import { useWelcomeCategoryFilter } from '@/composables/public/home/useWelcomeCategoryFilter';
 import PublicHomeLayout from '@/layouts/PublicHomeLayout.vue';
 import type { BlogItem, CategoryItem } from '@/types/blog.types';
 import { about, contact } from '@/routes';

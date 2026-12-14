@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import BlogHeader from '@/components/blog/BlogHeader.vue';
-import PublicBlogShell from '@/components/blog/PublicBlogShell.vue';
+import BlogHeader from '@/components/public/blog/BlogHeader.vue';
+import PublicBlogShell from '@/components/public/blog/PublicBlogShell.vue';
 import type { PublicBlogRecommendedLinksPageProps } from '@/types/blog.types';
 import { useI18n } from 'vue-i18n';
-import PostBackLink from '@/components/blog/PostBackLink.vue';
+import PostBackLink from '@/components/public/blog/PostBackLink.vue';
 
 const props = defineProps<PublicBlogRecommendedLinksPageProps>();
 

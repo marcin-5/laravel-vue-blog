@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import { index as logsIndex } from '@/routes/admin/logs';
 import AppLayout from '@/layouts/AppLayout.vue';
-import ApplicationErrorView from '@/components/admin/logs/ApplicationErrorView.vue';
-import FailedJobsView from '@/components/admin/logs/FailedJobsView.vue';
-import IndexNowLogs from '@/components/admin/logs/IndexNowLogs.vue';
+import ApplicationErrorView from '@/components/app/admin/logs/ApplicationErrorView.vue';
+import FailedJobsView from '@/components/app/admin/logs/FailedJobsView.vue';
+import IndexNowLogs from '@/components/app/admin/logs/IndexNowLogs.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { BreadcrumbItem } from '@/types';
 import type { ApplicationErrorFilters, ApplicationErrorsPage, FailedJobsPage, LogType, PaginatedSubmissions } from '@/types/admin.types';

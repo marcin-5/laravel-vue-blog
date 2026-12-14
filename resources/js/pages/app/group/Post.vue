@@ -1,13 +1,13 @@
 <script lang="ts" setup>
-import BlogBreadcrumbs from '@/components/blog/BlogBreadcrumbs.vue';
-import BlogLayout from '@/components/blog/BlogLayout.vue';
-import BlogPostNav from '@/components/blog/BlogPostNav.vue';
-import BlogPostsList from '@/components/blog/BlogPostsList.vue';
-import BorderDivider from '@/components/blog/BorderDivider.vue';
-import PostComments from '@/components/comments/PostComments.vue';
-import PostContent from '@/components/blog/PostContent.vue';
-import PostExtensions from '@/components/blog/PostExtensions.vue';
-import PostHeader from '@/components/blog/PostHeader.vue';
+import BlogBreadcrumbs from '@/components/shared/blog/BlogBreadcrumbs.vue';
+import BlogLayout from '@/components/shared/blog/BlogLayout.vue';
+import BlogPostNav from '@/components/shared/blog/BlogPostNav.vue';
+import BlogPostsList from '@/components/shared/blog/BlogPostsList.vue';
+import BorderDivider from '@/components/shared/blog/BorderDivider.vue';
+import PostComments from '@/components/shared/comments/PostComments.vue';
+import PostContent from '@/components/shared/blog/PostContent.vue';
+import PostExtensions from '@/components/shared/blog/PostExtensions.vue';
+import PostHeader from '@/components/shared/blog/PostHeader.vue';
 import type { BlogTheme, Navigation, PostDetails, PostItem } from '@/types/blog.types';
 import { Head } from '@inertiajs/vue3';
 import { Pagination } from '@/types';

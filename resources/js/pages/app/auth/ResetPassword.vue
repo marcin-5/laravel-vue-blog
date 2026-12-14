@@ -6,7 +6,7 @@ import { LoaderCircle } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { store as resetPassword } from '@/routes/password';
 import type { ResetPasswordProps } from '@/types/auth.types';
-import AuthFormField from './components/AuthFormField.vue';
+import AuthFormField from '@/components/app/auth/AuthFormField.vue';
 
 const { t } = useI18n();
 

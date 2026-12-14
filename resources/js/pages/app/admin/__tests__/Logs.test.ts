@@ -1,5 +1,5 @@
-import IndexNowLogs from '@/components/admin/logs/IndexNowLogs.vue';
-import FailedJobsView from '@/components/admin/logs/FailedJobsView.vue';
+import IndexNowLogs from '@/components/app/admin/logs/IndexNowLogs.vue';
+import FailedJobsView from '@/components/app/admin/logs/FailedJobsView.vue';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import type { ApplicationErrorsPage, FailedJobsPage, PaginatedSubmissions } from '@/types/admin.types';
@@ -23,7 +23,7 @@ vi.mock('@inertiajs/vue3', async () => {
 });
 
 vi.mock('@/layouts/AppLayout.vue', () => ({ default: { template: '<main><slot /></main>' } }));
-vi.mock('@/components/admin/logs/IndexNowFailures.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('@/components/app/admin/logs/IndexNowFailures.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('@/components/ui/select', async () => {
     const { defineComponent } = await import('vue');
 

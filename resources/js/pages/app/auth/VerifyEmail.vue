@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import TextLink from '@/components/TextLink.vue';
+import TextLink from '@/components/app/auth/TextLink.vue';
 import { Button } from '@/components/ui/button';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';

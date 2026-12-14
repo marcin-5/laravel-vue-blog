@@ -1,4 +1,4 @@
-import GroupForm from '@/components/blogger/GroupForm.vue';
+import GroupForm from '@/components/app/blogger/GroupForm.vue';
 import { useForm } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -28,7 +28,7 @@ vi.mock('@inertiajs/vue3', () => ({
     }),
 }));
 
-vi.mock('@/composables/useToast', () => ({
+vi.mock('@/composables/shared/useToast', () => ({
     useToast: () => ({ toast: formMocks.toast }),
 }));
 
@@ -51,7 +51,7 @@ vi.mock('@/components/ui/button', () => ({
     Button: { name: 'Button', template: '<button><slot /></button>' },
 }));
 
-vi.mock('@/components/blogger/GroupForm.vue', () => ({
+vi.mock('@/components/app/blogger/GroupForm.vue', () => ({
     default: {
         name: 'GroupForm',
         props: ['form', 'group', 'isEdit'],

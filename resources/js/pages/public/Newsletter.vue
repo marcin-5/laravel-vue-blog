@@ -1,12 +1,12 @@
 <script lang="ts" setup>
-import NewsletterScheduleEditor from '@/components/newsletter/NewsletterScheduleEditor.vue';
+import NewsletterScheduleEditor from '@/components/public/newsletter/NewsletterScheduleEditor.vue';
 import PublicHomeLayout from '@/layouts/PublicHomeLayout.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useNewsletterForm } from '@/composables/useNewsletterForm';
+import { useNewsletterForm } from '@/composables/public/newsletter/useNewsletterForm';
 import type { ExistingSubscription, NewsletterBlog, NewsletterConfig, NewsletterTranslate } from '@/types/newsletter.types';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import CookieConsent from '@/components/CookieConsent.vue';
+import CookieConsent from '@/components/shared/consent/CookieConsent.vue';
 import AuthLayout from '@/layouts/auth/AuthSimpleLayout.vue';
 
 defineProps<{

@@ -25,8 +25,8 @@ vi.mock('@inertiajs/vue3', () => ({
 }));
 
 vi.mock('@/i18n', () => ({ setLocale: vi.fn() }));
-vi.mock('@/components/AppearanceTabs.vue', () => ({ default: { template: '<div />' } }));
-vi.mock('@/components/HeadingSmall.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('@/components/app/settings/AppearanceTabs.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('@/components/app/settings/HeadingSmall.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('@/layouts/AppLayout.vue', () => ({ default: { template: '<div><slot /></div>' } }));
 vi.mock('@/layouts/settings/Layout.vue', () => ({ default: { template: '<div><slot /></div>' } }));
 vi.mock('@/components/ui/select', () => ({

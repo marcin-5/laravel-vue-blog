@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import Landing from '../Landing.vue';
 
-vi.mock('@/components/blog/PublicBlogShell.vue', () => ({
+vi.mock('@/components/public/blog/PublicBlogShell.vue', () => ({
     default: {
         name: 'PublicBlogShell',
         props: ['blog', 'chrome', 'listing', 'contentSpacingClass', 'middleDividerClass'],
@@ -18,11 +18,11 @@ vi.mock('@/components/blog/PublicBlogShell.vue', () => ({
     },
 }));
 
-vi.mock('@/components/blog/BlogHeader.vue', () => ({
+vi.mock('@/components/public/blog/BlogHeader.vue', () => ({
     default: { name: 'BlogHeader', props: ['blog', 'viewStats'], template: '<header class="blog-header" />' },
 }));
 
-vi.mock('@/components/blog/ScrollToPostsLink.vue', () => ({
+vi.mock('@/components/public/blog/ScrollToPostsLink.vue', () => ({
     default: { name: 'ScrollToPostsLink', template: '<a class="scroll-to-posts" />' },
 }));
 

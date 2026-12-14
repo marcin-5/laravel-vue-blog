@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import InputError from '@/components/InputError.vue';
-import RecommendedLinkSections from '@/components/blogger/RecommendedLinkSections.vue';
+import InputError from '@/components/shared/forms/InputError.vue';
+import RecommendedLinkSections from '@/components/app/blogger/RecommendedLinkSections.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';

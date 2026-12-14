@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import AppContent from '@/components/AppContent.vue';
-import AppShell from '@/components/AppShell.vue';
-import AppSidebar from '@/components/AppSidebar.vue';
-import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
-import HeadSEO from '@/components/HeadSEO.vue';
+import AppContent from '@/components/app/layout/AppContent.vue';
+import AppShell from '@/components/app/layout/AppShell.vue';
+import AppSidebar from '@/components/app/layout/AppSidebar.vue';
+import AppSidebarHeader from '@/components/app/layout/AppSidebarHeader.vue';
+import HeadSEO from '@/components/shared/seo/HeadSEO.vue';
 import type { BreadcrumbItemType } from '@/types';
 
 interface Props {

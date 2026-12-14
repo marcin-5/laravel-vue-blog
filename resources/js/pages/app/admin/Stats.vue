@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import StatsPage from '@/components/stats/StatsPage.vue';
+import StatsPage from '@/components/app/stats/StatsPage.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { mapStatsPageProps, type StatsPageConfig, type StatsPageInertiaProps } from '@/types/stats';

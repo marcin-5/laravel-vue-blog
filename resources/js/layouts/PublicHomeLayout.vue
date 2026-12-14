@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import PublicNavbar from '@/components/PublicNavbar.vue';
-import FontPreloadHints from '@/components/FontPreloadHints.vue';
-import HeadSEO from '@/components/HeadSEO.vue';
+import PublicNavbar from '@/components/public/navigation/PublicNavbar.vue';
+import FontPreloadHints from '@/components/public/seo/FontPreloadHints.vue';
+import HeadSEO from '@/components/shared/seo/HeadSEO.vue';
 import { PUBLIC_HOME_CRITICAL_FONT_FAMILIES, PUBLIC_HOME_SLOGAN_FONT_FAMILY } from '@/constants/fontPreloadAssets';
 import { Toaster } from '@/components/ui/toast';
 import type { AppPageProps } from '@/types';

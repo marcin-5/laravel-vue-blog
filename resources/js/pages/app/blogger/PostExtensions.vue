@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import InputError from '@/components/InputError.vue';
-import PostExtensionAttachForm from '@/components/blogger/PostExtensionAttachForm.vue';
-import PostExtensionList from '@/components/blogger/PostExtensionList.vue';
+import InputError from '@/components/shared/forms/InputError.vue';
+import PostExtensionAttachForm from '@/components/app/blogger/PostExtensionAttachForm.vue';
+import PostExtensionList from '@/components/app/blogger/PostExtensionList.vue';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';

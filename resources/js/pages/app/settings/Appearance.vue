@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import AppearanceTabs from '@/components/AppearanceTabs.vue';
-import HeadingSmall from '@/components/HeadingSmall.vue';
+import AppearanceTabs from '@/components/app/settings/AppearanceTabs.vue';
+import HeadingSmall from '@/components/app/settings/HeadingSmall.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { setLocale as setI18nLocale } from '@/i18n';
 import AppLayout from '@/layouts/AppLayout.vue';

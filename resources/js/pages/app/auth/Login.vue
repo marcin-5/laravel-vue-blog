@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import TextLink from '@/components/TextLink.vue';
+import TextLink from '@/components/app/auth/TextLink.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -10,7 +10,7 @@ import { useI18n } from 'vue-i18n';
 import { dashboard, login, register } from '@/routes';
 import { request as passwordRequest } from '@/routes/password';
 import type { LoginProps } from '@/types/auth.types';
-import AuthFormField from './components/AuthFormField.vue';
+import AuthFormField from '@/components/app/auth/AuthFormField.vue';
 
 const { t } = useI18n();
 

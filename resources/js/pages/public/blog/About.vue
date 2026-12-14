@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import BlogHeader from '@/components/blog/BlogHeader.vue';
-import PublicBlogShell from '@/components/blog/PublicBlogShell.vue';
+import BlogHeader from '@/components/public/blog/BlogHeader.vue';
+import PublicBlogShell from '@/components/public/blog/PublicBlogShell.vue';
 import type { PublicBlogStaticPageProps } from '@/types/blog.types';
 import { handleContentClick } from '@/utils/domUtils';
 import { hasContent } from '@/utils/stringUtils';

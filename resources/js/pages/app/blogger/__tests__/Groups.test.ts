@@ -1,5 +1,5 @@
-import GroupListItem from '@/components/blogger/GroupListItem.vue';
-import GroupList from '@/pages/app/blogger/components/GroupList.vue';
+import GroupListItem from '@/components/app/blogger/GroupListItem.vue';
+import GroupList from '@/components/app/blogger/GroupList.vue';
 import type { AdminGroup } from '@/types/blog.types';
 import { router } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
@@ -30,20 +30,20 @@ vi.mock('@inertiajs/vue3', () => ({
 vi.mock('@/layouts/AppLayout.vue', () => ({
     default: { name: 'AppLayout', template: '<div><slot /></div>' },
 }));
-vi.mock('@/components/blogger/CreateEntitySection.vue', () => ({
+vi.mock('@/components/app/blogger/CreateEntitySection.vue', () => ({
     default: { template: '<div />' },
 }));
-vi.mock('@/components/blogger/GroupForm.vue', () => ({
+vi.mock('@/components/app/blogger/GroupForm.vue', () => ({
     default: { name: 'GroupForm', template: '<div>GroupForm</div>' },
 }));
-vi.mock('@/components/blogger/GroupListItem.vue', () => ({
+vi.mock('@/components/app/blogger/GroupListItem.vue', () => ({
     default: { name: 'GroupListItem', template: '<div>GroupListItem</div>' },
 }));
 vi.mock('@/components/ui/button', () => ({
     Button: { name: 'Button', inheritAttrs: false, template: '<button v-bind="$attrs"><slot /></button>' },
 }));
 
-vi.mock('@/composables/usePostForm', () => ({
+vi.mock('@/composables/app/blogger/usePostForm', () => ({
     usePostForm: () => ({
         creatingExtensionForId: { value: null },
         editingExtensionId: { value: null },
@@ -58,7 +58,7 @@ vi.mock('@/composables/usePostForm', () => ({
     }),
 }));
 
-vi.mock('@/composables/useUIState', () => ({
+vi.mock('@/composables/app/blogger/useUIState', () => ({
     useUIState: () => ({
         expandedPostsForId: { value: null },
         togglePosts: vi.fn(),

@@ -1,7 +1,7 @@
-import AddGroupMemberForm from '@/pages/app/blogger/components/AddGroupMemberForm.vue';
-import GroupMembersFilters from '@/pages/app/blogger/components/GroupMembersFilters.vue';
-import GroupMembersPagination from '@/pages/app/blogger/components/GroupMembersPagination.vue';
-import GroupMembersTable from '@/pages/app/blogger/components/GroupMembersTable.vue';
+import AddGroupMemberForm from '@/components/app/blogger/AddGroupMemberForm.vue';
+import GroupMembersFilters from '@/components/app/blogger/GroupMembersFilters.vue';
+import GroupMembersPagination from '@/components/app/blogger/GroupMembersPagination.vue';
+import GroupMembersTable from '@/components/app/blogger/GroupMembersTable.vue';
 import type { GroupMember } from '@/types/group-members.types';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
@@ -16,7 +16,7 @@ vi.mock('vue-i18n', () => ({
     useI18n: () => ({ t: (key: string) => key }),
 }));
 
-vi.mock('@/composables/useGroupMembers', () => ({
+vi.mock('@/composables/app/blogger/useGroupMembers', () => ({
     useGroupMembers: mocks.useGroupMembers,
 }));
 

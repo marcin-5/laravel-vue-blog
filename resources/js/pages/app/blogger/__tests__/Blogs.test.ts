@@ -1,6 +1,6 @@
-import BlogListItem from '@/components/blogger/BlogListItem.vue';
-import CreateSection from '@/components/blogger/CreateSection.vue';
-import BlogList from '@/pages/app/blogger/components/BlogList.vue';
+import BlogListItem from '@/components/app/blogger/BlogListItem.vue';
+import CreateSection from '@/components/app/blogger/CreateSection.vue';
+import BlogList from '@/components/app/blogger/BlogList.vue';
 import type { AdminBlog } from '@/types/blog.types';
 import { create as createBlogRoute } from '@/routes/blogs';
 import { router } from '@inertiajs/vue3';
@@ -24,11 +24,11 @@ vi.mock('@/layouts/AppLayout.vue', () => ({
     default: { name: 'AppLayout', template: '<div><slot /></div>' },
 }));
 
-vi.mock('@/components/blogger/BlogListItem.vue', () => ({
+vi.mock('@/components/app/blogger/BlogListItem.vue', () => ({
     default: { name: 'BlogListItem', template: '<div>BlogListItem</div>' },
 }));
 
-vi.mock('@/components/blogger/CreateSection.vue', () => ({
+vi.mock('@/components/app/blogger/CreateSection.vue', () => ({
     default: {
         name: 'CreateSection',
         props: ['canCreate', 'title', 'showCreate'],
