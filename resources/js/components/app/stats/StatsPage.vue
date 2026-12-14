@@ -1,8 +1,9 @@
 <script lang="ts" setup>
+import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useStatsPage } from '@/composables/app/stats/useStatsPage';
 import type { StatsPageProps } from '@/types/stats';
-import { LoaderCircle } from '@lucide/vue';
+import { LoaderCircle, RotateCw } from '@lucide/vue';
 import type { AcceptableValue } from 'reka-ui';
 import { useI18n } from 'vue-i18n';
 import AudienceStatsScreen from './AudienceStatsScreen.vue';
@@ -22,6 +23,7 @@ const {
     activeScreen,
     isLoadingScreen,
     selectStatsScreen,
+    refreshStatsScreen,
 } = useStatsPage(props);
 
 function updateScreen(value: AcceptableValue | undefined): void {
@@ -45,6 +47,11 @@ function updateScreen(value: AcceptableValue | undefined): void {
                     <SelectItem value="audience">{{ t('stats.screens.audience') }}</SelectItem>
                 </SelectContent>
             </Select>
+            <Button data-test="refresh-stats" :disabled="isLoadingScreen" size="sm" type="button" variant="outline" @click="refreshStatsScreen">
+                <LoaderCircle v-if="isLoadingScreen" aria-hidden="true" class="size-4 animate-spin" />
+                <RotateCw v-else aria-hidden="true" class="size-4" />
+                {{ isLoadingScreen ? t('stats.screens.refreshing') : t('stats.screens.refresh') }}
+            </Button>
             <span v-if="isLoadingScreen" class="sr-only" role="status">{{ t('stats.screens.loading') }}</span>
         </div>
 
@@ -68,6 +75,7 @@ function updateScreen(value: AcceptableValue | undefined): void {
                 :visitors-from-special="props.data.visitorsFromSpecial ?? []"
                 :recent-referrers="props.data.recentReferrers ?? []"
                 :show-recent-referrers="props.config.showRecentReferrers"
+                :storage-key-prefix="props.config.storageKeyPrefix"
                 :visitor-filter-config="visitorFilterConfig"
                 :special-visitor-filter-config="specialVisitorFilterConfig"
             />

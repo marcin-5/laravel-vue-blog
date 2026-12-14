@@ -766,7 +766,9 @@
             "label": "Ekran statystyk",
             "blog_posts": "Blogi i wpisy",
             "audience": "Odbiorcy",
-            "loading": "Ładowanie statystyk"
+            "loading": "Ładowanie statystyk",
+            "refresh": "Odśwież",
+            "refreshing": "Odświeżanie..."
         },
         "sections": {
             "blog_views": "Wyświetlenia blogów",

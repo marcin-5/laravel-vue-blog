@@ -6,14 +6,16 @@ import { mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick } from 'vue';
 
-const { routerGet, routerReplace } = vi.hoisted(() => ({
+const { routerGet, routerReload, routerReplace } = vi.hoisted(() => ({
     routerGet: vi.fn(),
+    routerReload: vi.fn(),
     routerReplace: vi.fn(),
 }));
 
 vi.mock('@inertiajs/vue3', () => ({
     router: {
         get: routerGet,
+        reload: routerReload,
         replace: routerReplace,
     },
 }));
@@ -144,6 +146,10 @@ function lastVisitOptions(): { onSuccess?: () => void; onFinish?: () => void } {
     return routerGet.mock.calls.at(-1)?.[2] as { onSuccess?: () => void; onFinish?: () => void };
 }
 
+function lastReloadOptions(): { only?: string[]; onFinish?: () => void } {
+    return routerReload.mock.calls.at(-1)?.[0] as { only?: string[]; onFinish?: () => void };
+}
+
 async function loadScreenProps(wrapper: VueWrapper, screen: StatsScreen): Promise<void> {
     const loadedScreens = { 'blog-posts': true, audience: true };
 
@@ -169,6 +175,7 @@ describe('StatsPage', () => {
         window.localStorage.clear();
         window.history.replaceState({}, '', '/');
         routerGet.mockClear();
+        routerReload.mockClear();
         routerReplace.mockClear();
     });
 
@@ -185,6 +192,35 @@ describe('StatsPage', () => {
         expect(routerGet).not.toHaveBeenCalled();
         expect(wrapper.findComponent(BlogStatsStub).props('data')).toEqual(pageProps.data.blogs);
         expect(wrapper.findComponent(BlogStatsStub).props('filterConfig')).toMatchObject({ showBlogFilter: false });
+    });
+
+    it('refreshes only the blog and post stats and exposes the loading state', async () => {
+        const wrapper = mountStatsPage();
+        const refreshButton = wrapper.find('[data-test="refresh-stats"]');
+
+        await refreshButton.trigger('click');
+
+        expect(routerReload).toHaveBeenCalledOnce();
+        expect(lastReloadOptions().only).toEqual(['blogPostStats']);
+        expect(refreshButton.attributes('disabled')).toBeDefined();
+
+        lastReloadOptions().onFinish?.();
+        await nextTick();
+
+        expect(refreshButton.attributes('disabled')).toBeUndefined();
+    });
+
+    it('refreshes only audience stats when the audience screen is active', async () => {
+        const wrapper = mountStatsPage({
+            ...pageProps,
+            initialScreen: 'audience',
+            loadedScreens: { 'blog-posts': false, audience: true },
+        });
+
+        await wrapper.find('[data-test="refresh-stats"]').trigger('click');
+
+        expect(routerReload).toHaveBeenCalledOnce();
+        expect(lastReloadOptions().only).toEqual(['audienceStats']);
     });
 
     it('keeps the current screen visible while loading the selected screen, then switches', async () => {

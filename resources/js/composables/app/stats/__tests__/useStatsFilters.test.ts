@@ -1,5 +1,5 @@
-import type { FilterState } from '@/types/stats';
 import { index as bloggerStatsIndex } from '@/routes/blogger/stats';
+import type { FilterState } from '@/types/stats';
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick } from 'vue';
@@ -99,6 +99,32 @@ describe('useStatsFilters', () => {
 
         expect(readStatsFilterState('stats_blog_filters_test', fallback)).toEqual({ ...fallback, size: 20, blog_id: 4 });
         expect(readStatsFilterState('non_existent_key', fallback)).toEqual(fallback);
+    });
+
+    it('restores persisted filters for each stats subsection', () => {
+        const serverFilters = createServerFilters();
+        const savedFilters = {
+            blog: { ...serverFilters.blog, range: 'week' as const, size: 20 },
+            post: { ...serverFilters.post, sort: 'title_desc' as const, size: 5 },
+            visitor: { ...serverFilters.visitor, group_by: 'fingerprint' as const, blog_id: 3 },
+            specialVisitor: { ...serverFilters.specialVisitor, visitor_type: 'bots' as const, blog_id: 4 },
+        };
+        const storageKeys = getStatsFilterStorageKeys('blogger.stats.index');
+
+        Object.entries(savedFilters).forEach(([section, state]) => {
+            localStorage.setItem(storageKeys[section as keyof typeof storageKeys], JSON.stringify(state));
+        });
+
+        const filters = mountStatsFilters(serverFilters, {
+            route: bloggerStatsIndex,
+            storageKeyPrefix: 'blogger.stats.index',
+            skipInitialApply: true,
+        });
+
+        expect(filters.blogState.value).toEqual(savedFilters.blog);
+        expect(filters.postState.value).toEqual(savedFilters.post);
+        expect(filters.visitorState.value).toEqual(savedFilters.visitor);
+        expect(filters.specialVisitorState.value).toEqual(savedFilters.specialVisitor);
     });
 
     it('builds the existing query prefixes and omits unselected blog ids', () => {

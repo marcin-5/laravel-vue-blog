@@ -9,6 +9,7 @@ interface Props {
     visitorsFromSpecial: VisitorRow[];
     recentReferrers: RecentReferrerRow[];
     showRecentReferrers?: boolean;
+    storageKeyPrefix: string;
     visitorFilterConfig: StatsFilterConfig;
     specialVisitorFilterConfig: StatsFilterConfig;
 }
@@ -23,6 +24,6 @@ const specialVisitorState = defineModel<FilterState>('specialVisitor', { require
     <div class="flex flex-col gap-6">
         <AudienceStats v-model="visitorState" :data="visitorsFromPage" :filter-config="visitorFilterConfig" />
         <SpecialAudienceStats v-model="specialVisitorState" :data="visitorsFromSpecial" :filter-config="specialVisitorFilterConfig" />
-        <RecentReferrers v-if="props.showRecentReferrers" :data="props.recentReferrers" />
+        <RecentReferrers v-if="props.showRecentReferrers" :data="props.recentReferrers" :storage-key-prefix="props.storageKeyPrefix" />
     </div>
 </template>

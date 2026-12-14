@@ -127,6 +127,21 @@ export function useStatsPage(props: Readonly<StatsPageProps>) {
         loadStatsScreen(screen);
     }
 
+    function refreshStatsScreen(): void {
+        if (isLoadingScreen.value) {
+            return;
+        }
+
+        isLoadingScreen.value = true;
+
+        router.reload({
+            only: [activeScreen.value === 'audience' ? 'audienceStats' : 'blogPostStats'],
+            onFinish: () => {
+                isLoadingScreen.value = false;
+            },
+        });
+    }
+
     function restoreStatsScreen(): void {
         const currentUrl = new URL(window.location.href);
         const hasScreenParameter = currentUrl.searchParams.has('screen');
@@ -218,6 +233,7 @@ export function useStatsPage(props: Readonly<StatsPageProps>) {
         activeScreen: readonly(activeScreen),
         isLoadingScreen: readonly(isLoadingScreen),
         selectStatsScreen,
+        refreshStatsScreen,
         blogOptions,
         postBlogOptions,
         visitorBlogOptions,

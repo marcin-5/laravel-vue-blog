@@ -1,7 +1,7 @@
 import RecentReferrers from '@/components/app/stats/RecentReferrers.vue';
 import type { RecentReferrerRow } from '@/types/stats';
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent } from 'vue';
 
 vi.mock('vue-i18n', () => ({
@@ -34,9 +34,9 @@ const referrers: RecentReferrerRow[] = Array.from({ length: 12 }, (_, index) => 
     visited_at: `2025-01-02T03:${String(index).padStart(2, '0')}:05.000000Z`,
 }));
 
-function mountRecentReferrers(data: RecentReferrerRow[] = referrers) {
+function mountRecentReferrers(data: RecentReferrerRow[] = referrers, storageKeyPrefix = 'admin.stats.index') {
     return mount(RecentReferrers, {
-        props: { data },
+        props: { data, storageKeyPrefix },
         global: {
             stubs: {
                 FilterSelect: FilterSelectStub,
@@ -46,6 +46,10 @@ function mountRecentReferrers(data: RecentReferrerRow[] = referrers) {
 }
 
 describe('RecentReferrers', () => {
+    beforeEach(() => {
+        localStorage.clear();
+    });
+
     it('shows five rows by default and supports selecting ten or twenty', async () => {
         const wrapper = mountRecentReferrers();
         const selector = wrapper.get('select');
@@ -61,6 +65,29 @@ describe('RecentReferrers', () => {
         await selector.setValue('20');
 
         expect(wrapper.findAll('tbody tr')).toHaveLength(12);
+    });
+
+    it('persists and restores the selected row count for the stats page', async () => {
+        const firstVisit = mountRecentReferrers();
+
+        await firstVisit.get('select').setValue('10');
+        firstVisit.unmount();
+
+        const secondVisit = mountRecentReferrers();
+
+        expect(secondVisit.get('select').element.value).toBe('10');
+        expect(secondVisit.findAll('tbody tr')).toHaveLength(10);
+    });
+
+    it('does not reuse the selected row count between different stats pages', async () => {
+        const adminPage = mountRecentReferrers();
+
+        await adminPage.get('select').setValue('20');
+        adminPage.unmount();
+
+        const bloggerPage = mountRecentReferrers(referrers, 'blogger.stats.index');
+
+        expect(bloggerPage.get('select').element.value).toBe('5');
     });
 
     it('shows a fallback for missing origins and formats timestamps in the local timezone', () => {
