@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Post;
+use Illuminate\Support\Facades\Http;
 
 use function Pest\Laravel\get;
 
@@ -71,6 +72,19 @@ test('home page renders visible content with server-side rendering', function ()
 
     expect($app?->getAttribute('data-server-rendered'))->toBe('true');
     expect($app?->textContent)->toContain($blog->name);
+});
+
+test('application pages skip server-side rendering', function () {
+    config([
+        'inertia.ssr.enabled' => true,
+        'inertia.ssr.ensure_bundle_exists' => false,
+    ]);
+    Http::fake();
+
+    $response = get(route('login'));
+
+    $response->assertSuccessful();
+    Http::assertNothingSent();
 });
 
 test('home page preloads only critical font assets', function () {

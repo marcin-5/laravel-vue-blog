@@ -20,6 +20,38 @@ class HandleInertiaRequests extends Middleware
     protected $rootView = 'app';
 
     /**
+     * App pages may depend on browser state such as localStorage, which is unavailable during SSR.
+     *
+     * @var array<int, string>
+     */
+    protected $withoutSsr = [
+        'dashboard',
+        'admin/*',
+        'blogs',
+        'blogs/*',
+        'blogger/*',
+        'groups/*',
+        'posts/*',
+        'blog-private-conversations',
+        'blog-private-conversations/*',
+        'group-private-conversations',
+        'group-private-conversations/*',
+        'private-conversations',
+        'private-conversations/*',
+        'private-messages/*',
+        '_/*',
+        'settings/*',
+        'login',
+        'register',
+        'register/group/*',
+        'forgot-password',
+        'reset-password/*',
+        'verify-email',
+        'verify-email/*',
+        'confirm-password',
+    ];
+
+    /**
      * Determines the current asset version.
      *
      * @see https://inertiajs.com/asset-versioning
