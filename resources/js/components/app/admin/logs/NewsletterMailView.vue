@@ -1,6 +1,7 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import FailedMailHistory from '@/components/app/admin/logs/FailedMailHistory.vue';
 import NewsletterSendHistory from '@/components/app/admin/logs/NewsletterSendHistory.vue';
+import Button from '@/components/ui/button/Button.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { FailedMailJobsSource, MailJobType, MailLogFilters, NewsletterMailSource } from '@/types/admin.types';
 import type { AcceptableValue } from 'reka-ui';
@@ -115,21 +116,12 @@ function clearFilters(): void {
                     </SelectContent>
                 </Select>
             </label>
-            <button
-                class="h-10 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
-                data-testid="mail-apply-filters"
-                type="submit"
-            >
+            <Button data-testid="mail-apply-filters" type="submit">
                 {{ t('admin.logs.mail_apply_filters') }}
-            </button>
-            <button
-                class="h-10 rounded-md border bg-background px-4 text-sm font-medium"
-                data-testid="mail-clear-filters"
-                type="button"
-                @click="clearFilters"
-            >
+            </Button>
+            <Button data-testid="mail-clear-filters" type="button" @click="clearFilters">
                 {{ t('admin.logs.mail_clear_filters') }}
-            </button>
+            </Button>
         </form>
 
         <NewsletterSendHistory :page="props.newsletter" />
