@@ -4,9 +4,19 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import ApplicationErrorView from '@/components/app/admin/logs/ApplicationErrorView.vue';
 import FailedJobsView from '@/components/app/admin/logs/FailedJobsView.vue';
 import IndexNowLogs from '@/components/app/admin/logs/IndexNowLogs.vue';
+import NewsletterMailView from '@/components/app/admin/logs/NewsletterMailView.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { BreadcrumbItem } from '@/types';
-import type { ApplicationErrorFilters, ApplicationErrorsPage, FailedJobsPage, LogType, PaginatedSubmissions } from '@/types/admin.types';
+import type {
+    ApplicationErrorFilters,
+    ApplicationErrorsPage,
+    FailedJobsPage,
+    FailedMailJobsSource,
+    LogType,
+    MailLogFilters,
+    NewsletterMailSource,
+    PaginatedSubmissions,
+} from '@/types/admin.types';
 import { Head, router } from '@inertiajs/vue3';
 import type { AcceptableValue } from 'reka-ui';
 import { useI18n } from 'vue-i18n';
@@ -20,6 +30,9 @@ const props = defineProps<{
     indexNowFailureCount: number;
     appErrors?: ApplicationErrorsPage;
     failedJobs?: FailedJobsPage;
+    newsletter?: NewsletterMailSource;
+    failedMailJobs?: FailedMailJobsSource;
+    filters?: MailLogFilters;
 }>();
 
 const { t } = useI18n();
@@ -48,6 +61,12 @@ function updatePerPageFilter(value: AcceptableValue): void {
             }
 
             updateFilters(filters);
+
+            return;
+        }
+
+        if (props.type === 'mail' && props.filters) {
+            updateFilters(mailFilterQuery(Number(value)));
 
             return;
         }
@@ -93,6 +112,48 @@ function updateFailedJobFilters(queue: string | null): void {
     }
 
     updateFilters(filters);
+}
+
+function updateMailFilters(filters: MailLogFilters): void {
+    const query: Record<string, string | number> = {
+        type: 'mail',
+        per_page: props.perPage,
+    };
+
+    if (filters.jobType !== null) {
+        query.jobType = filters.jobType;
+    }
+
+    if (filters.from !== null) {
+        query.from = filters.from;
+    }
+
+    if (filters.to !== null) {
+        query.to = filters.to;
+    }
+
+    updateFilters(query);
+}
+
+function mailFilterQuery(perPage: number): Record<string, string | number> {
+    const query: Record<string, string | number> = {
+        type: 'mail',
+        per_page: perPage,
+    };
+
+    if (props.filters?.jobType !== null && props.filters?.jobType !== undefined) {
+        query.jobType = props.filters.jobType;
+    }
+
+    if (props.filters?.from !== null && props.filters?.from !== undefined) {
+        query.from = props.filters.from;
+    }
+
+    if (props.filters?.to !== null && props.filters?.to !== undefined) {
+        query.to = props.filters.to;
+    }
+
+    return query;
 }
 </script>
 
@@ -141,6 +202,14 @@ function updateFailedJobFilters(queue: string | null): void {
                 v-if="props.type === 'failed-jobs' && props.failedJobs"
                 :page="props.failedJobs"
                 @filters-changed="updateFailedJobFilters"
+            />
+
+            <NewsletterMailView
+                v-if="props.type === 'mail' && props.newsletter && props.failedMailJobs && props.filters"
+                :failed-mail-jobs="props.failedMailJobs"
+                :filters="props.filters"
+                :newsletter="props.newsletter"
+                @filters-changed="updateMailFilters"
             />
 
             <IndexNowLogs v-if="props.type === 'indexnow'" :logs="props.logs" :failure-count="props.indexNowFailureCount" />

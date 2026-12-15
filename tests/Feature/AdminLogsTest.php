@@ -2,8 +2,11 @@
 
 use App\Enums\UserRole;
 use App\Jobs\IndexNowSubmitJob;
+use App\Jobs\SendNewsletterNotification;
+use App\Jobs\SendPrivateMessageNotification;
 use App\Models\Blog;
 use App\Models\IndexNowSubmission;
+use App\Models\NewsletterLog;
 use App\Models\Post;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -34,12 +37,248 @@ test('only admins can open the logs page', function () {
         ->actingAs($user)
         ->get(route('admin.logs.index', ['type' => 'failed-jobs']))
         ->assertForbidden();
+
+    $this
+        ->actingAs($user)
+        ->get(route('admin.logs.index', ['type' => 'mail']))
+        ->assertForbidden();
 });
 
 test('guests cannot view general failed jobs', function () {
     $this
         ->get(route('admin.logs.index', ['type' => 'failed-jobs']))
         ->assertRedirect(route('login'));
+
+    $this
+        ->get(route('admin.logs.index', ['type' => 'mail']))
+        ->assertRedirect(route('login'));
+});
+
+test('admin can view newsletter history without subscriber details', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+    $blog = createBlog(['name' => 'Newsletter blog'], $admin);
+    $post = createPost($blog, ['title' => 'Newsletter post']);
+    $subscription = createSubscription($blog, ['email' => 'private-subscriber@example.test']);
+
+    NewsletterLog::create([
+        'newsletter_subscription_id' => $subscription->id,
+        'post_id' => $post->id,
+        'sent_at' => '2026-12-11 13:20:00',
+    ]);
+
+    $this
+        ->actingAs($admin)
+        ->get(route('admin.logs.index', ['type' => 'mail']))
+        ->assertOk()
+        ->assertInertia(fn(Assert $page) => $page
+            ->where('type', 'mail')
+            ->where('newsletter.available', true)
+            ->where('newsletter.logs.total', 1)
+            ->where('newsletter.logs.data.0.sent_at', '2026-12-11 13:20:00')
+            ->where('newsletter.logs.data.0.blogName', 'Newsletter blog')
+            ->where('newsletter.logs.data.0.postTitle', 'Newsletter post')
+            ->missing('newsletter.logs.data.0.newsletter_subscription_id')
+            ->where('failedMailJobs.available', true),
+        )
+        ->assertDontSee('private-subscriber@example.test');
+});
+
+test('admin sees only exact allowlisted mail job classes with redacted exception details', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+    $newsletterJobUuid = insertAdminFailedJob(
+        'mail',
+        [
+            'displayName' => SendNewsletterNotification::class,
+            'email' => 'payload-private@example.test',
+            'body' => 'private-message-body',
+        ],
+        "Symfony\\Component\\Mailer\\Exception\\TransportException: Delivery to private@example.test password=private-password, token=private-token\n#0 /private/mail-stack-secret.php(10)",
+        '2026-12-11 13:20:00',
+    );
+    insertAdminFailedJob(
+        'mail',
+        [
+            'displayName' => SendPrivateMessageNotification::class,
+        ],
+        'RuntimeException: private message notification failed',
+        '2026-12-11 13:15:00',
+    );
+    insertAdminFailedJob(
+        'mail',
+        [
+            'displayName' => 'App\\Jobs\\OtherJob',
+            'data' => ['message' => SendNewsletterNotification::class],
+        ],
+        'RuntimeException: unrelated job failed',
+        '2026-12-11 13:10:00',
+    );
+
+    DB::table('failed_jobs')->insert([
+        'uuid' => (string) Str::uuid(),
+        'connection' => 'redis',
+        'queue' => 'mail',
+        'payload' => 'not-json',
+        'exception' => 'Invalid payload exception',
+        'failed_at' => '2026-12-11 13:25:00',
+    ]);
+
+    $response = $this
+        ->actingAs($admin)
+        ->get(route('admin.logs.index', [
+            'type' => 'mail',
+            'jobType' => SendNewsletterNotification::class,
+        ]));
+
+    $response
+        ->assertOk()
+        ->assertInertia(fn(Assert $page) => $page
+            ->where('failedMailJobs.available', true)
+            ->where('filters.jobType', SendNewsletterNotification::class)
+            ->where('failedMailJobs.logs.total', 1)
+            ->where('failedMailJobs.logs.data.0.uuid', $newsletterJobUuid)
+            ->where('failedMailJobs.logs.data.0.jobType', SendNewsletterNotification::class)
+            ->where('failedMailJobs.logs.data.0.exceptionClass', 'Symfony\\Component\\Mailer\\Exception\\TransportException')
+            ->where(
+                'failedMailJobs.logs.data.0.exceptionPreview',
+                'Symfony\\Component\\Mailer\\Exception\\TransportException: Delivery to p***@example.test password=[REDACTED], token=[REDACTED]',
+            )
+            ->missing('failedMailJobs.logs.data.0.payload')
+            ->missing('failedMailJobs.logs.data.0.exception'),
+        );
+
+    $response
+        ->assertDontSee('payload-private@example.test')
+        ->assertDontSee('private-message-body')
+        ->assertDontSee('private-password')
+        ->assertDontSee('private-token')
+        ->assertDontSee('mail-stack-secret');
+
+    $longFailureUuid = insertAdminFailedJob(
+        'mail',
+        ['displayName' => SendPrivateMessageNotification::class],
+        'RuntimeException: ' . str_repeat('x', 600) . "\n#0 /private/long-mail-stack.php(10)",
+        '2026-12-11 13:30:00',
+    );
+
+    $this
+        ->actingAs($admin)
+        ->get(route('admin.logs.index', ['type' => 'mail']))
+        ->assertOk()
+        ->assertInertia(fn(Assert $page) => $page
+            ->where('failedMailJobs.logs.total', 3)
+            ->where('failedMailJobs.logs.data.0.uuid', $longFailureUuid)
+            ->where(
+                'failedMailJobs.logs.data.0.exceptionPreview',
+                fn(string $preview): bool => mb_strlen($preview) === 500 && mb_substr($preview, -1) === '…',
+            ),
+        );
+});
+
+test('mail log sources use independent paginators and include old records without a date filter', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+    $blog = createBlog([], $admin);
+    $this->travelTo('2026-12-11 13:30:00');
+
+    foreach (range(0, 10) as $number) {
+        $post = createPost($blog, ['title' => "Newsletter issue {$number}"]);
+        $subscription = createSubscription($blog);
+        $timestamp = $number === 0
+            ? '2026-01-01 10:00:00'
+            : now()->subMinutes($number)->toDateTimeString();
+
+        NewsletterLog::create([
+            'newsletter_subscription_id' => $subscription->id,
+            'post_id' => $post->id,
+            'sent_at' => $timestamp,
+        ]);
+
+        insertAdminFailedJob(
+            'mail',
+            ['displayName' => SendNewsletterNotification::class],
+            "RuntimeException: failed {$number}",
+            $timestamp,
+        );
+    }
+
+    $this
+        ->actingAs($admin)
+        ->get(route('admin.logs.index', [
+            'type' => 'mail',
+            'per_page' => 10,
+            'newsletter_page' => 2,
+            'failed_mail_page' => 1,
+        ]))
+        ->assertOk()
+        ->assertInertia(fn(Assert $page) => $page
+            ->where('newsletter.logs.total', 11)
+            ->where('newsletter.logs.current_page', 2)
+            ->where('newsletter.logs.data.0.postTitle', 'Newsletter issue 0')
+            ->where('failedMailJobs.logs.total', 11)
+            ->where('failedMailJobs.logs.current_page', 1)
+            ->where('failedMailJobs.logs.data', fn(Collection $data): bool => $data->count() === 10),
+        );
+
+    $this
+        ->actingAs($admin)
+        ->get(route('admin.logs.index', [
+            'type' => 'mail',
+            'from' => '2026-12-11',
+            'to' => '2026-12-11',
+        ]))
+        ->assertOk()
+        ->assertInertia(fn(Assert $page) => $page
+            ->where('newsletter.logs.total', 10)
+            ->where('failedMailJobs.logs.total', 10),
+        );
+});
+
+test('mail log filters reject unknown job classes and reversed date ranges', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+
+    $this
+        ->actingAs($admin)
+        ->get(route('admin.logs.index', ['type' => 'mail', 'jobType' => 'App\\Jobs\\UnknownJob']))
+        ->assertSessionHasErrors('jobType');
+
+    $this
+        ->actingAs($admin)
+        ->get(route('admin.logs.index', [
+            'type' => 'mail',
+            'from' => '2026-12-12',
+            'to' => '2026-12-11',
+        ]))
+        ->assertSessionHasErrors('to');
+});
+
+test('mail log sources are unavailable when their tables are missing', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+    Schema::drop('newsletter_logs');
+    Schema::drop('failed_jobs');
+
+    $this
+        ->actingAs($admin)
+        ->get(route('admin.logs.index', ['type' => 'mail']))
+        ->assertOk()
+        ->assertInertia(fn(Assert $page) => $page
+            ->where('newsletter.available', false)
+            ->where('newsletter.logs.total', 0)
+            ->where('failedMailJobs.available', false)
+            ->where('failedMailJobs.logs.total', 0),
+        );
+});
+
+test('failed mail jobs are unavailable when failed-job storage is disabled', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin->value]);
+    config(['queue.failed.driver' => 'null']);
+
+    $this
+        ->actingAs($admin)
+        ->get(route('admin.logs.index', ['type' => 'mail']))
+        ->assertOk()
+        ->assertInertia(fn(Assert $page) => $page
+            ->where('newsletter.available', true)
+            ->where('failedMailJobs.available', false),
+        );
 });
 
 test('admin sees newest submissions with related blog and post details', function () {

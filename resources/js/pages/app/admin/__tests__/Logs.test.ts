@@ -1,8 +1,16 @@
-import IndexNowLogs from '@/components/app/admin/logs/IndexNowLogs.vue';
 import FailedJobsView from '@/components/app/admin/logs/FailedJobsView.vue';
+import IndexNowLogs from '@/components/app/admin/logs/IndexNowLogs.vue';
+import NewsletterMailView from '@/components/app/admin/logs/NewsletterMailView.vue';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
-import type { ApplicationErrorsPage, FailedJobsPage, PaginatedSubmissions } from '@/types/admin.types';
+import type {
+    ApplicationErrorsPage,
+    FailedJobsPage,
+    FailedMailJobsSource,
+    MailLogFilters,
+    NewsletterMailSource,
+    PaginatedSubmissions,
+} from '@/types/admin.types';
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Logs from '../Logs.vue';
@@ -117,7 +125,48 @@ const defaultFailedJobs: FailedJobsPage = {
     },
 };
 
-function mountLogsPage(type = 'indexnow', appErrors?: ApplicationErrorsPage, failedJobs?: FailedJobsPage) {
+const defaultNewsletter: NewsletterMailSource = {
+    available: true,
+    logs: {
+        data: [{ sent_at: '2026-12-11 13:15:00', blogName: 'Example blog', postTitle: 'Newsletter issue' }],
+        current_page: 1,
+        last_page: 2,
+        total: 11,
+        prev_page_url: null,
+        next_page_url: '/admin/logs?type=mail&newsletter_page=2&failed_mail_page=1',
+    },
+};
+
+const defaultFailedMailJobs: FailedMailJobsSource = {
+    available: true,
+    logs: {
+        data: [
+            {
+                uuid: 'mail-failure-uuid',
+                jobType: 'App\\Jobs\\SendNewsletterNotification',
+                failed_at: '2026-12-11 13:20:00',
+                queue: 'mail',
+                connection: 'redis',
+                exceptionClass: 'RuntimeException',
+                exceptionPreview: 'RuntimeException: safe preview',
+            },
+        ],
+        current_page: 1,
+        last_page: 2,
+        total: 11,
+        prev_page_url: null,
+        next_page_url: '/admin/logs?type=mail&newsletter_page=1&failed_mail_page=2',
+    },
+};
+
+function mountLogsPage(
+    type = 'indexnow',
+    appErrors?: ApplicationErrorsPage,
+    failedJobs?: FailedJobsPage,
+    newsletter?: NewsletterMailSource,
+    failedMailJobs?: FailedMailJobsSource,
+    filters?: MailLogFilters,
+) {
     return mount(Logs, {
         props: {
             logs: emptySubmissions,
@@ -128,10 +177,14 @@ function mountLogsPage(type = 'indexnow', appErrors?: ApplicationErrorsPage, fai
                 { value: 'indexnow', label: 'IndexNow' },
                 { value: 'app-errors', label: 'Application errors' },
                 { value: 'failed-jobs', label: 'Failed jobs' },
+                { value: 'mail', label: 'Newsletter and mail' },
             ],
             indexNowFailureCount: 0,
             appErrors,
             failedJobs,
+            newsletter,
+            failedMailJobs,
+            filters,
         },
     });
 }
@@ -176,6 +229,43 @@ describe('Logs.vue', () => {
 
         expect(applicationErrorPage.findComponent(IndexNowLogs).exists()).toBe(false);
         expect(applicationErrorPage.find('[data-testid="application-error-view"]').exists()).toBe(true);
+    });
+
+    it('renders mail history and preserves its filters when changing page size', () => {
+        const filters: MailLogFilters = {
+            jobType: 'App\\Jobs\\SendPrivateMessageNotification',
+            from: '2026-12-01',
+            to: '2026-12-11',
+        };
+        const wrapper = mountLogsPage('mail', undefined, undefined, defaultNewsletter, defaultFailedMailJobs, filters);
+
+        expect(wrapper.findComponent(NewsletterMailView).exists()).toBe(true);
+
+        wrapper.findAllComponents(Select)[1].vm.$emit('update:modelValue', '10');
+
+        expect(mocks.get).toHaveBeenCalledWith(
+            expect.any(String),
+            {
+                type: 'mail',
+                per_page: 10,
+                jobType: 'App\\Jobs\\SendPrivateMessageNotification',
+                from: '2026-12-01',
+                to: '2026-12-11',
+            },
+            expect.objectContaining({ preserveState: true, preserveScroll: true, replace: true }),
+        );
+
+        wrapper.findComponent(NewsletterMailView).vm.$emit('filtersChanged', {
+            jobType: null,
+            from: '2026-12-10',
+            to: null,
+        });
+
+        expect(mocks.get).toHaveBeenLastCalledWith(
+            expect.any(String),
+            { type: 'mail', per_page: 25, from: '2026-12-10' },
+            expect.objectContaining({ preserveState: true, preserveScroll: true, replace: true }),
+        );
     });
 
     it('renders the failed jobs view and preserves its queue when changing page size', () => {

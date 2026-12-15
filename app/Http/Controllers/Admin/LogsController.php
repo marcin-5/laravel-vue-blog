@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Jobs\IndexNowSubmitJob;
 use App\Models\IndexNowSubmission;
 use App\Services\Admin\ApplicationErrorLogReader;
+use App\Services\Admin\MailLogReader;
 use App\Services\IndexNowFailureRetryService;
 use App\Support\Admin\ExceptionPreviewBuilder;
 use Carbon\CarbonImmutable;
@@ -32,10 +33,11 @@ class LogsController extends Controller
     public function index(
         Request $request,
         ApplicationErrorLogReader $errorLogReader,
+        MailLogReader $mailLogReader,
         ExceptionPreviewBuilder $exceptionPreviewBuilder,
     ): Response {
         $rules = [
-            'type' => ['sometimes', 'string', Rule::in(['indexnow', 'app-errors', 'failed-jobs'])],
+            'type' => ['sometimes', 'string', Rule::in(['indexnow', 'app-errors', 'failed-jobs', 'mail'])],
             'per_page' => ['sometimes', 'integer', Rule::in(self::PER_PAGE_OPTIONS)],
         ];
 
@@ -68,6 +70,18 @@ class LogsController extends Controller
             }
         }
 
+        if ($request->query('type') === 'mail') {
+            $rules['jobType'] = ['sometimes', 'nullable', 'string', Rule::in(MailLogReader::MAIL_JOB_TYPES)];
+            $rules['from'] = ['sometimes', 'nullable', 'date_format:Y-m-d'];
+            $rules['to'] = ['sometimes', 'nullable', 'date_format:Y-m-d'];
+            $rules['newsletter_page'] = ['sometimes', 'integer', 'min:1'];
+            $rules['failed_mail_page'] = ['sometimes', 'integer', 'min:1'];
+
+            if ($request->filled('from')) {
+                $rules['to'][] = 'after_or_equal:from';
+            }
+        }
+
         $validated = $request->validate($rules);
         $perPage = (int) ($validated['per_page'] ?? 25);
         $type = $validated['type'] ?? 'indexnow';
@@ -91,6 +105,7 @@ class LogsController extends Controller
                 ['value' => 'indexnow', 'label' => 'IndexNow'],
                 ['value' => 'app-errors', 'label' => 'Application errors'],
                 ['value' => 'failed-jobs', 'label' => 'Failed jobs'],
+                ['value' => 'mail', 'label' => 'Newsletter and mail'],
             ],
         ];
 
@@ -109,7 +124,41 @@ class LogsController extends Controller
             );
         }
 
+        if ($type === 'mail') {
+            $props = array_merge($props, $this->mailLogsProps($validated, $perPage, $mailLogReader));
+        }
+
         return Inertia::render('app/admin/Logs', $props);
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array{
+     *     newsletter: array{available: bool, logs: LengthAwarePaginator},
+     *     failedMailJobs: array{available: bool, logs: LengthAwarePaginator},
+     *     filters: array{jobType: ?string, from: ?string, to: ?string}
+     * }
+     */
+    private function mailLogsProps(array $validated, int $perPage, MailLogReader $mailLogReader): array
+    {
+        $timezone = config('app.timezone', 'UTC');
+        $from = isset($validated['from'])
+            ? CarbonImmutable::parse($validated['from'], $timezone)
+            : null;
+        $to = isset($validated['to'])
+            ? CarbonImmutable::parse($validated['to'], $timezone)
+            : null;
+        $jobType = is_string($validated['jobType'] ?? null) ? $validated['jobType'] : null;
+
+        return [
+            'newsletter' => $mailLogReader->readNewsletter($from, $to, $perPage),
+            'failedMailJobs' => $mailLogReader->readFailedMailJobs($from, $to, $jobType, $perPage),
+            'filters' => [
+                'jobType' => $jobType,
+                'from' => $validated['from'] ?? null,
+                'to' => $validated['to'] ?? null,
+            ],
+        ];
     }
 
     /**

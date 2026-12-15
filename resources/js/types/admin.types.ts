@@ -96,6 +96,49 @@ export interface FailedJobsPage {
     logs: PaginatedFailedJobs;
 }
 
+export type MailJobType = 'App\\Jobs\\SendNewsletterNotification' | 'App\\Jobs\\SendPrivateMessageNotification';
+
+export interface NewsletterLogEntry {
+    sent_at: string;
+    blogName: string | null;
+    postTitle: string | null;
+}
+
+export interface FailedMailJobLogEntry {
+    uuid: string;
+    jobType: MailJobType;
+    failed_at: string;
+    queue: string;
+    connection: string;
+    exceptionClass: string;
+    exceptionPreview: string;
+}
+
+export interface PaginatedMailLogs<T> {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    total: number;
+    prev_page_url: string | null;
+    next_page_url: string | null;
+}
+
+export interface NewsletterMailSource {
+    available: boolean;
+    logs: PaginatedMailLogs<NewsletterLogEntry>;
+}
+
+export interface FailedMailJobsSource {
+    available: boolean;
+    logs: PaginatedMailLogs<FailedMailJobLogEntry>;
+}
+
+export interface MailLogFilters {
+    jobType: MailJobType | null;
+    from: string | null;
+    to: string | null;
+}
+
 export interface LogType {
     value: string;
     label: string;
