@@ -4118,16 +4118,16 @@
         },
         {
             "name": "spatie/browsershot",
-            "version": "5.5.4",
+            "version": "5.5.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/browsershot.git",
-                "reference": "8455ac0f7f9a131e98447c7bb4b286f1f3ebfde1"
+                "reference": "9d441d56da6a0953b6a2bad219af9f2d6eabfbec"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/browsershot/zipball/8455ac0f7f9a131e98447c7bb4b286f1f3ebfde1",
-                "reference": "8455ac0f7f9a131e98447c7bb4b286f1f3ebfde1",
+                "url": "https://api.github.com/repos/spatie/browsershot/zipball/9d441d56da6a0953b6a2bad219af9f2d6eabfbec",
+                "reference": "9d441d56da6a0953b6a2bad219af9f2d6eabfbec",
                 "shasum": ""
             },
             "require": {
@@ -4174,7 +4174,7 @@
                 "webpage"
             ],
             "support": {
-                "source": "https://github.com/spatie/browsershot/tree/5.5.4"
+                "source": "https://github.com/spatie/browsershot/tree/5.5.5"
             },
             "funding": [
                 {
@@ -4182,8 +4182,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-07T15:36:36+00:00",
-            "published-time": "2026-12-07T15:37:06+00:00"
+            "time": "2026-12-15T11:11:42+00:00",
+            "published-time": "2026-12-15T11:11:59+00:00"
         },
         {
             "name": "spatie/crawler",
@@ -4622,16 +4622,16 @@
         },
         {
             "name": "spatie/laravel-translatable",
-            "version": "6.15.0",
+            "version": "6.15.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-translatable.git",
-                "reference": "7d7c3c8f7c67eb13ea4e961261dd7bfdd0cfa68e"
+                "reference": "f511dd08b2edb491fce500e10046e3e7d0416e52"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-translatable/zipball/7d7c3c8f7c67eb13ea4e961261dd7bfdd0cfa68e",
-                "reference": "7d7c3c8f7c67eb13ea4e961261dd7bfdd0cfa68e",
+                "url": "https://api.github.com/repos/spatie/laravel-translatable/zipball/f511dd08b2edb491fce500e10046e3e7d0416e52",
+                "reference": "f511dd08b2edb491fce500e10046e3e7d0416e52",
                 "shasum": ""
             },
             "require": {
@@ -4694,7 +4694,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/laravel-translatable/issues",
-                "source": "https://github.com/spatie/laravel-translatable/tree/6.15.0"
+                "source": "https://github.com/spatie/laravel-translatable/tree/6.15.1"
             },
             "funding": [
                 {
@@ -4702,8 +4702,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-19T00:09:37+00:00",
-            "published-time": "2026-10-19T00:10:15+00:00"
+            "time": "2026-12-15T11:32:32+00:00",
+            "published-time": "2026-12-15T11:32:53+00:00"
         },
         {
             "name": "spatie/laravel-typescript-transformer",
@@ -4925,16 +4925,16 @@
         },
         {
             "name": "spatie/robots-txt",
-            "version": "2.6.2",
+            "version": "2.6.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/robots-txt.git",
-                "reference": "91e181b9dafbb8803f00ae4e8bd7bb46f6f1f509"
+                "reference": "db0442c9df2a4a0f70eb2907f487c59b6e13f90b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/robots-txt/zipball/91e181b9dafbb8803f00ae4e8bd7bb46f6f1f509",
-                "reference": "91e181b9dafbb8803f00ae4e8bd7bb46f6f1f509",
+                "url": "https://api.github.com/repos/spatie/robots-txt/zipball/db0442c9df2a4a0f70eb2907f487c59b6e13f90b",
+                "reference": "db0442c9df2a4a0f70eb2907f487c59b6e13f90b",
                 "shasum": ""
             },
             "require": {
@@ -4969,7 +4969,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/robots-txt/issues",
-                "source": "https://github.com/spatie/robots-txt/tree/2.6.2"
+                "source": "https://github.com/spatie/robots-txt/tree/2.6.4"
             },
             "funding": [
                 {
@@ -4981,8 +4981,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-09T08:49:36+00:00",
-            "published-time": "2026-12-09T08:50:45+00:00"
+            "time": "2026-12-15T11:12:02+00:00",
+            "published-time": "2026-12-15T11:16:02+00:00"
         },
         {
             "name": "spatie/temporary-directory",
@@ -8225,16 +8225,16 @@
         },
         {
             "name": "composer/semver",
-            "version": "3.6.0",
+            "version": "3.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/composer/semver.git",
-                "reference": "d92543b7ede9c4ec6b59853cefb061e39866d2cf"
+                "reference": "043e838aba4411bd027634927a363aede5cf6c0e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/composer/semver/zipball/d92543b7ede9c4ec6b59853cefb061e39866d2cf",
-                "reference": "d92543b7ede9c4ec6b59853cefb061e39866d2cf",
+                "url": "https://api.github.com/repos/composer/semver/zipball/043e838aba4411bd027634927a363aede5cf6c0e",
+                "reference": "043e838aba4411bd027634927a363aede5cf6c0e",
                 "shasum": ""
             },
             "require": {
@@ -8286,7 +8286,7 @@
             "support": {
                 "irc": "ircs://irc.libera.chat:6697/composer",
                 "issues": "https://github.com/composer/semver/issues",
-                "source": "https://github.com/composer/semver/tree/3.6.0"
+                "source": "https://github.com/composer/semver/tree/3.6.1"
             },
             "funding": [
                 {
@@ -8298,8 +8298,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-29T09:13:34+00:00",
-            "published-time": "2026-10-29T09:14:11+00:00"
+            "time": "2026-12-14T15:35:00+00:00",
+            "published-time": "2026-12-14T15:37:02+00:00"
         },
         {
             "name": "doctrine/deprecations",
@@ -9064,16 +9064,16 @@
         },
         {
             "name": "laravel/pint",
-            "version": "v1.32.3",
+            "version": "v1.32.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/pint.git",
-                "reference": "1cf8e0320bed4b3c6e51df92039a5636c3887728"
+                "reference": "a7a7150d8bad0bb8e8b15abd1e33ee27e234de3f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/pint/zipball/1cf8e0320bed4b3c6e51df92039a5636c3887728",
-                "reference": "1cf8e0320bed4b3c6e51df92039a5636c3887728",
+                "url": "https://api.github.com/repos/laravel/pint/zipball/a7a7150d8bad0bb8e8b15abd1e33ee27e234de3f",
+                "reference": "a7a7150d8bad0bb8e8b15abd1e33ee27e234de3f",
                 "shasum": ""
             },
             "require": {
@@ -9084,13 +9084,13 @@
                 "php": "^8.3.0"
             },
             "require-dev": {
-                "composer/semver": "^3.6.0",
-                "friendsofphp/php-cs-fixer": "^3.95.30",
-                "illuminate/view": "^13.42.0",
-                "larastan/larastan": "^3.15.0",
-                "laravel-zero/framework": "^13.0.0",
+                "composer/semver": "^3.6.1",
+                "friendsofphp/php-cs-fixer": "^3.95.33",
+                "illuminate/view": "^13.46.0",
+                "larastan/larastan": "^3.16.0",
+                "laravel-zero/framework": "^13.1.0",
                 "laravel/agent-detector": "^2.0.5",
-                "laravel/prompts": "^0.3.27",
+                "laravel/prompts": "^0.3.29",
                 "mockery/mockery": "^1.6.15",
                 "nunomaduro/termwind": "^2.4.1",
                 "pestphp/pest": "^4.7.8"
@@ -9130,8 +9130,8 @@
                 "issues": "https://github.com/laravel/pint/issues",
                 "source": "https://github.com/laravel/pint"
             },
-            "time": "2026-11-11T16:45:13+00:00",
-            "published-time": "2026-11-11T16:45:39+00:00"
+            "time": "2026-12-14T18:13:18+00:00",
+            "published-time": "2026-12-14T18:16:10+00:00"
         },
         {
             "name": "laravel/roster",
