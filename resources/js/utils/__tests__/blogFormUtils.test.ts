@@ -1,13 +1,15 @@
-import type { AdminBlog as Blog, AdminGroup as Group } from '@/types/blog.types';
-import { describe, expect, it } from 'vitest';
+import type { AdminBlog as Blog, AdminGroup as Group, AdminPostItem as Post } from '@/types/blog.types';
 import {
     createDefaultFormData,
     createDefaultGroupFormData,
+    createDefaultPostFormData,
     createFormDataFromBlog,
     createFormDataFromGroup,
+    createFormDataFromPost,
     populateFormFromBlog,
     populateFormFromGroup,
 } from '@/utils/blogFormUtils';
+import { describe, expect, it } from 'vitest';
 
 describe('blogFormUtils', () => {
     describe('createDefaultFormData', () => {
@@ -121,6 +123,21 @@ describe('blogFormUtils', () => {
             expect(data.name).toBe('');
             expect(data.allow_registration).toBe(false);
             expect(data).not.toHaveProperty('theme');
+        });
+    });
+
+    describe('createFormDataFromPost', () => {
+        it('omits the inactive source id when creating a post', () => {
+            expect(createDefaultPostFormData(5).blog_id).toBe(5);
+            expect(createDefaultPostFormData(5).group_id).toBeNull();
+            expect(createFormDataFromPost(undefined).blog_id).toBeNull();
+            expect(createFormDataFromPost(undefined).group_id).toBeNull();
+        });
+
+        it('omits the inactive blog id when editing a group post', () => {
+            const post = { id: 1, title: 'Group post', blog_id: null, group_id: 7 } as Post;
+
+            expect(createFormDataFromPost(post)).toMatchObject({ blog_id: null, group_id: 7 });
         });
     });
 

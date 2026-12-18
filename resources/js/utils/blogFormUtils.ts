@@ -1,11 +1,4 @@
-import type {
-    EditableBlog as Blog,
-    BlogFormData,
-    AdminGroup as Group,
-    GroupFormData,
-    AdminPostItem as Post,
-    PostFormData,
-} from '@/types/blog.types';
+import type { EditableBlog as Blog, BlogFormData, AdminGroup as Group, GroupFormData, AdminPostItem as Post, PostFormData } from '@/types/blog.types';
 import type { InertiaForm } from '@inertiajs/vue3';
 
 export function createDefaultFormData(locale: string = 'en'): BlogFormData {
@@ -116,8 +109,8 @@ export function populateFormFromGroup(form: InertiaForm<GroupFormData>, group: G
 
 export function createDefaultPostFormData(blogId?: number): PostFormData {
     return {
-        blog_id: blogId ?? 0,
-        group_id: 0,
+        blog_id: blogId ?? null,
+        group_id: null,
         title: '',
         seo_title: '',
         excerpt: '',
@@ -138,8 +131,8 @@ export function createFormDataFromPost(post: Post | undefined, blogId?: number):
         return createDefaultPostFormData(blogId);
     }
     return {
-        blog_id: post.blog_id ?? blogId ?? 0,
-        group_id: post.group_id ?? 0,
+        blog_id: post.blog_id ?? blogId ?? null,
+        group_id: post.group_id ?? null,
         title: post.title,
         seo_title: post.seo_title ?? '',
         excerpt: post.excerpt ?? '',
